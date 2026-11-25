@@ -30,9 +30,14 @@ const EXAGGERATION = 1.5;
 /** Metres per texel of zoom 10 at 43.6° N. */
 const Z10_CELL_M = (40_075_016.7 * Math.cos((43.6 * Math.PI) / 180)) / (2 ** TERRAIN_MAX_ZOOM * TILE_SIZE);
 const MIN_WATER_TEXELS = 600;
+/** #1c2a30 */
+const WATER_COLOR = [28, 42, 48];
+/** The ground token of globals.css. */
+const GROUND_COLOR = [16, 23, 21];
+const EDGE = { width: 384, height: 256 };
 
 // sharp comes with Next (its image optimizer); the app itself does not depend on it.
-type Sharp = (input: Buffer | Uint8Array, options?: { raw: { width: number; height: number; channels: 1 | 3 } }) => {
+type Sharp = (input: Buffer | Uint8Array, options?: { raw: { width: number; height: number; channels: 1 | 3 | 4 } }) => {
   removeAlpha: () => ReturnType<Sharp>;
   raw: () => ReturnType<Sharp>;
   greyscale: () => ReturnType<Sharp>;
@@ -81,7 +86,9 @@ async function main() {
     pixels.set(`${id.z}/${id.x}/${id.y}`, decoded);
   }
 
-  await rm(OUT_DIR, { recursive: true, force: true });
+  // roads.json lives here too and is built by another script.
+  for (let z = TERRAIN_MIN_ZOOM; z <= TERRAIN_MAX_ZOOM; z += 1) await rm(path.join(OUT_DIR, String(z)), { recursive: true, force: true });
+  await mkdir(OUT_DIR, { recursive: true });
   const tiles: { path: string; bytes: number; sha256: string; pixelSha256: string }[] = [];
   const spikes: Record<string, number> = {};
   let top: Grid | null = null;
@@ -132,6 +139,30 @@ async function main() {
     .toBuffer();
   await writeFile(path.join(OUT_DIR, "water.webp"), waterFile);
 
+  // The same water as a picture for the flat map: one colour, the mask as transparency.
+  const waterMask = await sharp(waterFile).greyscale().raw().toBuffer();
+  const waterPicture = new Uint8Array(top.width * top.height * 4);
+  for (let i = 0; i < waterMask.length; i += 1) {
+    waterPicture.set(WATER_COLOR, 4 * i);
+    // Cut at one half like the shader, with a step of softness.
+    waterPicture[4 * i + 3] = Math.round(Math.min(1, Math.max(0, (waterMask[i] / 255 - 0.38) / 0.24)) * 255);
+  }
+  const waterFlat = await sharp(waterPicture, { raw: { width: top.width, height: top.height, channels: 4 } })
+    .webp({ lossless: true, quality: 100, effort: 6, exact: true })
+    .toBuffer();
+  await writeFile(path.join(OUT_DIR, "water-flat.webp"), waterFlat);
+
+  // Soft frame of the flat map: the land ends in the colour of the page.
+  const frame = new Uint8Array(EDGE.width * EDGE.height * 4);
+  for (let y = 0; y < EDGE.height; y += 1)
+    for (let x = 0; x < EDGE.width; x += 1) {
+      const gap = Math.min(x + 0.5, EDGE.width - x - 0.5, y + 0.5, EDGE.height - y - 0.5) / (EDGE.height * 0.14);
+      const t = Math.min(1, Math.max(0, gap));
+      frame.set([...GROUND_COLOR, Math.round((1 - t * t * (3 - 2 * t)) * 255)], (y * EDGE.width + x) * 4);
+    }
+  const edgeFile = await sharp(frame, { raw: { width: EDGE.width, height: EDGE.height, channels: 4 } }).webp({ lossless: true, effort: 6, exact: true }).toBuffer();
+  await writeFile(path.join(OUT_DIR, "edge.webp"), edgeFile);
+
   let low = Number.POSITIVE_INFINITY;
   let high = Number.NEGATIVE_INFINITY;
   for (const value of top.data) {
@@ -143,6 +174,8 @@ async function main() {
   const files = [
     { path: "sky-view.webp", bytes: skyFile.length, sha256: sha256(skyFile) },
     { path: "water.webp", bytes: waterFile.length, sha256: sha256(waterFile) },
+    { path: "edge.webp", bytes: edgeFile.length, sha256: sha256(edgeFile) },
+    { path: "water-flat.webp", bytes: waterFlat.length, sha256: sha256(waterFlat) },
   ];
   const manifest = {
     version: "1.0.0",

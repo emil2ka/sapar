@@ -26,7 +26,7 @@
   "9": 502,
   "10": 1315
  },
- "bytes": 4896966,
+ "bytes": 4902666,
  "attribution": {
   "text": "Terrain Tiles on AWS (Mapzen). Global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
   "source": "https://registry.opendata.aws/terrain-tiles/",
@@ -43,6 +43,16 @@
    "path": "water.webp",
    "bytes": 10114,
    "sha256": "179610bcd4fb70defd89951f7bdb121f4bc36651fba04a262ddda495b28594e6"
+  },
+  {
+   "path": "edge.webp",
+   "bytes": 308,
+   "sha256": "f0808d52867d0178e1414dac451af5558b5ed4bac07e20dc0b82e3241c67acb1"
+  },
+  {
+   "path": "water-flat.webp",
+   "bytes": 5392,
+   "sha256": "00eb17113bfa595b99ff017bd100b33b81583db1481579788228795e983583ef"
   }
  ],
  "tiles": [
