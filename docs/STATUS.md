@@ -11,6 +11,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
 | B01 | REVIEW | see git log | vitest 12/12, typecheck, lint, build | A to review contracts at H3 |
+| N10 | IN_PROGRESS | see git log | CI workflow (lint, typecheck, test, pack:validate, build on Node 24); fast-check engine invariants: 60 random trips (42 planned, 18 infeasible) + determinism | APK build in Actions waits for Emil's android/ (E1a); offline Playwright + /lab waits for UI |
 | N9 | DONE | see git log | pack:validate OK (demo-1.1.0); vitest 130/130 (n9-transfer.test.ts) | real transfer prices unknown |
 | N8 | DONE (optimizer part; slack/plan B/daylight shipped in C0) | see git log | vitest 108/108 (n8-night.test.ts), typecheck, lint, build | — |
 | N2 | DONE (except #3 → n4-n5-client session) | see git log | vitest 104/104 (n2-fixes.test.ts), typecheck, lint, build | — |
