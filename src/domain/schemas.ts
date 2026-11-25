@@ -153,6 +153,20 @@ export const ExpenseSchema = z.object({
   amountKzt: kzt,
   createdAt: isoDateTime,
   note: z.string().max(500).optional(),
+  /**
+   * EXTENSION (C0, PLAN §4.1): what a prepaid expense covers, so replan never counts it twice.
+   * { fromDay, toDay }: food for those trip days / lodging for the nights after those days.
+   * { liters }: fuel bought (e.g. a full tank); unused liters reduce future fuel.
+   * Without `covers` an expense is treated as paying for what was already consumed.
+   */
+  covers: z
+    .union([
+      z.object({ fromDay: z.number().int().min(1), toDay: z.number().int().min(1) }).refine((c) => c.fromDay <= c.toDay, {
+        message: "fromDay must not exceed toDay",
+      }),
+      z.object({ liters: z.number().positive().max(500) }),
+    ])
+    .optional(),
 });
 
 export const TripSchema = z.object({

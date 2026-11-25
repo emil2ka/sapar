@@ -10,7 +10,7 @@
  * - replan never mutates the trip; acceptProposal checks revision + fingerprint and returns a new trip.
  */
 import type { AcceptResult, Failure, PlanDiff, Proposal, ReplanChanges, ReplanResult } from "./contracts";
-import { composeBreakdown, fuelCostKzt, poiFeeKzt, ZERO_COST, type CostParts } from "./costs";
+import { composeBreakdown, fitsBudget, poiFeeKzt, ZERO_COST, type CostParts } from "./costs";
 import { deriveEventEffects } from "./events";
 import { DAY_START_MINUTE, searchFromSeed, WARNING } from "./optimizer";
 import { validatePack } from "./pack";
@@ -31,6 +31,8 @@ export const REASON = {
   spendingAbovePlan: "spending_above_plan",
   oldRouteUnavailable: "old_route_unavailable",
   noRouteChange: "no_route_change",
+  /** No regular plan fits; the proposal is the shortest road home (see plan warnings). */
+  emergencyRouteHome: "emergency_route_home",
 } as const;
 
 export function replan(
@@ -66,11 +68,23 @@ export function replan(
     excludedPoiIds: [...history.visitedIds, ...history.skippedIds, ...(input.avoidPoiIds ?? [])],
     requiredPoiIds: input.requiredPoiIds.filter((id) => !history.visitedIds.includes(id)),
     committed: committed.parts,
+    fuelCreditKzt: committed.fuelCreditKzt,
     allowNoAttractions: true,
   });
-  if (!result.ok) return result;
-
-  const suffix = result.plans[0];
+  let suffix: Plan;
+  let emergency = false;
+  if (result.ok) {
+    suffix = result.plans[0];
+  } else {
+    // PLAN §4.1 #2: a traveler who is late on the last day, or already past today's limit, still
+    // needs a real way home. Only then do we build the shortest-time road home and flag it.
+    const dayLimit = DAY_START_MINUTE + input.dailyMinutes;
+    const late = trip.currentDay === input.days || Math.max(trip.currentMinute, DAY_START_MINUTE) > dayLimit;
+    const home = late && result.code !== "invalid_input" ? emergencyRouteHome(trip, pack, events, now, input, committed) : null;
+    if (!home) return result;
+    suffix = home;
+    emergency = true;
+  }
   const baseRevision = trip.activePlan.revision;
   const plan: Plan = {
     id: `${trip.id}-r${baseRevision + 1}`,
@@ -86,6 +100,7 @@ export function replan(
   };
 
   const diff = computeDiff({ trip, pack, events, now, input, history, committed, suffix, changes });
+  if (emergency) diff.reasonCodes = [...new Set([...diff.reasonCodes, REASON.emergencyRouteHome])].sort();
   return { ok: true, proposal: { baseRevision, plan, diff, changes, fingerprint: tripFingerprint(trip) } };
 }
 
@@ -205,31 +220,79 @@ function deriveHistory(trip: Trip, pack: RegionPack): History {
   };
 }
 
-function committedCosts(trip: Trip, history: History, pack: RegionPack): { parts: CostParts; spendingAbovePlan: boolean } {
+type Committed = { parts: CostParts; fuelCreditKzt: number; spendingAbovePlan: boolean };
+
+/**
+ * Elapsed + fixed-future costs before the new suffix (PLAN §4.1 fix for prepaid items).
+ * - Expenses with `covers: {fromDay,toDay}` pay exactly those food days / lodging nights.
+ * - Expenses with `covers: {liters}` buy fuel; unburned liters become a credit against future fuel.
+ * - Expenses without `covers` pay for what was consumed: the elapsed part counts
+ *   max(uncovered actual, planned elapsed not covered by prepaid units).
+ * - Future units not prepaid are added at plan rates.
+ */
+function committedCosts(trip: Trip, history: History, pack: RegionPack): Committed {
   const { input } = trip;
+  const isCovered = (e: Expense) => e.covers !== undefined;
   const actual = actualSpendByCategory(trip.expenses);
+  const uncovered = actualSpendByCategory(trip.expenses.filter((e) => !isCovered(e)));
+  const covered = actualSpendByCategory(trip.expenses.filter(isCovered));
+
+  const prepaidUnits = (category: ExpenseCategory, maxUnit: number): Set<number> => {
+    const units = new Set<number>();
+    for (const e of trip.expenses) {
+      if (e.category !== category || !e.covers || !("fromDay" in e.covers)) continue;
+      for (let u = e.covers.fromDay; u <= Math.min(e.covers.toDay, maxUnit); u += 1) units.add(u);
+    }
+    return units;
+  };
+  const range = (from: number, to: number) => Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => from + i);
+  const countNot = (units: number[], paid: Set<number>) => units.filter((u) => !paid.has(u)).length;
+
+  const foodRate = input.people * input.foodPerPersonDayKzt;
+  const foodPaid = prepaidUnits("food", input.days);
+  const food =
+    covered.food +
+    Math.max(uncovered.food, foodRate * countNot(range(1, trip.currentDay), foodPaid)) +
+    foodRate * countNot(range(trip.currentDay + 1, input.days), foodPaid);
+
+  const nightRate = input.lodgingPerGroupNightKzt;
+  const nightsPaid = prepaidUnits("lodging", input.days - 1);
+  const lodging =
+    covered.lodging +
+    Math.max(uncovered.lodging, nightRate * countNot(range(1, trip.currentDay - 1), nightsPaid)) +
+    nightRate * countNot(range(trip.currentDay, input.days - 1), nightsPaid);
+
+  const litersBought = trip.expenses.reduce(
+    (sum, e) => sum + (e.category === "fuel" && e.covers && "liters" in e.covers ? e.covers.liters : 0),
+    0,
+  );
+  const litersBurned = (history.traveledDistanceM / 1000) * (input.consumptionLPer100Km / 100);
+  const fuelPlannedUncovered = Math.max(0, litersBurned - litersBought) * input.fuelPriceKztPerL;
+  const fuel = covered.fuel + Math.max(uncovered.fuel, fuelPlannedUncovered);
+  const fuelCreditKzt = Math.max(0, litersBought - litersBurned) * input.fuelPriceKztPerL;
+
   const poiById = new Map(pack.pois.map((p) => [p.id, p]));
   const visitedFees = history.visitedIds.reduce((sum, id) => {
     const poi = poiById.get(id);
     return sum + (poi ? (poiFeeKzt(poi, input.people) ?? 0) : 0);
   }, 0);
 
-  const plannedElapsed: CostParts = {
-    fuel: fuelCostKzt(history.traveledDistanceM, input),
-    food: input.people * input.foodPerPersonDayKzt * trip.currentDay,
-    lodging: input.lodgingPerGroupNightKzt * (trip.currentDay - 1),
-    fees: visitedFees,
-    transfer: 0,
-    other: 0,
+  const parts: CostParts = {
+    fuel,
+    food,
+    lodging,
+    fees: Math.max(actual.fees, visitedFees),
+    transfer: actual.transfer,
+    other: actual.other,
   };
-  const remainingDays = input.days - trip.currentDay;
-  const categories = Object.keys(ZERO_COST) as (keyof CostParts)[];
-  const parts = { ...ZERO_COST };
-  for (const c of categories) parts[c] = Math.max(actual[c], plannedElapsed[c]);
-  parts.food += input.people * input.foodPerPersonDayKzt * remainingDays;
-  parts.lodging += input.lodgingPerGroupNightKzt * remainingDays;
-
-  return { parts, spendingAbovePlan: categories.some((c) => actual[c] > Math.round(plannedElapsed[c])) };
+  const spendingAbovePlan =
+    uncovered.fuel > Math.round(fuelPlannedUncovered) ||
+    uncovered.food > foodRate * countNot(range(1, trip.currentDay), foodPaid) ||
+    uncovered.lodging > nightRate * countNot(range(1, trip.currentDay - 1), nightsPaid) ||
+    actual.fees > visitedFees ||
+    actual.transfer > 0 ||
+    actual.other > 0;
+  return { parts, fuelCreditKzt, spendingAbovePlan };
 }
 
 function computeDiff(args: {
@@ -239,7 +302,7 @@ function computeDiff(args: {
   now: string;
   input: TripInput;
   history: History;
-  committed: { parts: CostParts; spendingAbovePlan: boolean };
+  committed: Committed;
   suffix: Plan;
   changes: ReplanChanges;
 }): PlanDiff {
@@ -270,7 +333,11 @@ function computeDiff(args: {
     const poi = poiById.get(id);
     return sum + (poi ? (poiFeeKzt(poi, input.people) ?? 0) : 0);
   }, 0);
-  const oldCost = composeBreakdown(args.committed.parts, { distanceM: oldDistance, feesKzt: oldFees }, input);
+  const oldCost = composeBreakdown(
+    args.committed.parts,
+    { distanceM: oldDistance, feesKzt: oldFees, fuelCreditKzt: args.committed.fuelCreditKzt },
+    input,
+  );
 
   const effects = deriveEventEffects(args.events, args.now);
   const reasons = new Set<string>();
@@ -297,6 +364,75 @@ function computeDiff(args: {
     driveDeltaMin: suffix.driveMinutes - oldDrive,
     reasonCodes: [...reasons].sort(),
   };
+}
+
+/** Shortest-duration accessible road from the current position to the trip's end, as a plan suffix. */
+function emergencyRouteHome(
+  trip: Trip,
+  pack: RegionPack,
+  events: TravelEvent[],
+  now: string,
+  input: TripInput,
+  committed: Committed,
+): Plan | null {
+  const effects = deriveEventEffects(events, now);
+  if (effects.closedPoiIds.has(input.endId)) return null;
+  const usable = pack.edges.filter(
+    (e) => e.accessible && !effects.closedEdgeIds.has(e.id) && (!effects.closedPoiIds.has(e.to) || e.to === input.endId),
+  );
+  const path = shortestPathByTime(trip.currentPoiId, input.endId, usable);
+  if (!path) return null;
+
+  const distanceM = path.reduce((sum, e) => sum + e.distanceM, 0);
+  const driveMinutes = path.reduce((sum, e) => sum + e.durationMin, 0);
+  const cost = composeBreakdown(committed.parts, { distanceM, feesKzt: 0, fuelCreditKzt: committed.fuelCreditKzt }, input);
+  const arrival = Math.max(trip.currentMinute, DAY_START_MINUTE) + driveMinutes;
+  const warnings = [`${WARNING.overDailyLimit}:${input.endId}`];
+  if (arrival <= DAY_START_MINUTE + input.dailyMinutes) warnings.pop();
+  if (!fitsBudget(cost, input)) warnings.push(`${WARNING.overBudget}:${input.endId}`);
+  if (pack.version.startsWith("demo")) warnings.push(`${WARNING.demoData}:${pack.regionId}`);
+  return {
+    id: "emergency",
+    revision: 0,
+    stops: [],
+    edgeIds: path.map((e) => e.id),
+    cost,
+    driveMinutes,
+    distanceM,
+    score: 0,
+    warnings,
+    packVersion: pack.version,
+  };
+}
+
+function shortestPathByTime(from: string, to: string, edges: Edge[]): Edge[] | null {
+  if (from === to) return [];
+  const best = new Map<string, { time: number; via: Edge | null }>([[from, { time: 0, via: null }]]);
+  const done = new Set<string>();
+  const outgoing = new Map<string, Edge[]>();
+  for (const e of [...edges].sort((a, b) => a.id.localeCompare(b.id))) outgoing.set(e.from, [...(outgoing.get(e.from) ?? []), e]);
+  for (;;) {
+    let current: string | null = null;
+    for (const [node, { time }] of best) {
+      if (!done.has(node) && (current === null || time < (best.get(current) as { time: number }).time)) current = node;
+    }
+    if (current === null) return null;
+    if (current === to) break;
+    done.add(current);
+    const base = (best.get(current) as { time: number }).time;
+    for (const e of outgoing.get(current) ?? []) {
+      const time = base + e.durationMin;
+      if (time < (best.get(e.to)?.time ?? Infinity)) best.set(e.to, { time, via: e });
+    }
+  }
+  const path: Edge[] = [];
+  for (let node = to; node !== from; ) {
+    const via = best.get(node)?.via;
+    if (!via) return null;
+    path.unshift(via);
+    node = via.from;
+  }
+  return path;
 }
 
 function effectiveInput(input: TripInput, changes: ReplanChanges): TripInput {

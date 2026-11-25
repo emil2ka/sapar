@@ -11,6 +11,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
 | B01 | REVIEW | see git log | vitest 12/12, typecheck, lint, build | A to review contracts at H3 |
+| N2 | DONE (except #3 → n4-n5-client session) | see git log | vitest 104/104 (n2-fixes.test.ts), typecheck, lint, build | — |
 | B05 | DONE | see git log | vitest 79/79 (18 API integration), typecheck, lint, build; prod-server smoke of all 4 routes | Supabase project + AI key not provisioned (memory store / manual classification until then) |
 | B02 | DONE | see git log | pack:validate OK; vitest 61/61 incl. built-pack checks; 3-day plan ≈32 ms | — |
 | B04 | DONE | see git log | vitest 52/52 (T05, T06 + replan cases), typecheck, lint, build | A to confirm expense categories + Proposal.fingerprint |
@@ -38,6 +39,8 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 - 2026-11-25 (B): storage — with `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` reports go to Supabase via the `submit_report` RPC (migration in `supabase/migrations/`); without them an in-memory store is used (per instance, lost on restart; response header `X-Sapar-Store: memory`). AI: `AI_PROVIDER=gemini|openai`, `AI_API_KEY`, `AI_MODEL`; nothing is called without all three.
 
 - 2026-11-25 (A, pending B review): project brain in `brain/` (idea, plan, decisions, knowledge, tasks for both). Proposals: APK via Capacitor, fine-tuned Gemma 3 270M, QR relay, storage/sync ownership moves to B, session header instead of cookie. B: please mark each row in `brain/DECISIONS.md`. Five core issues found by A are in `brain/KNOWLEDGE.md`.
+
+- 2026-11-25 (B, C0 extension): `Expense.covers` — `{fromDay,toDay}` for prepaid food days / lodging nights, `{liters}` for fuel bought; replan counts prepaid units once and turns unburned liters into a fuel credit. New warnings `wait_reported`, `price_reported`, `over_daily_limit`, `over_budget`; new reason code `emergency_route_home` (late on the last day or past today's limit → shortest road home instead of infeasible). Optimizer rejects a POI that cannot fit into any single day with a readable reason; idle days cost `IDLE_DAY_PENALTY` = 0.1 score each.
 
 ## Known issues
 - Rate limiting is in-memory per instance (demo-grade, not abuse protection).

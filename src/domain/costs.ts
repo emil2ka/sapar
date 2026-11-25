@@ -63,14 +63,19 @@ export function roundBreakdown(parts: CostParts): CostBreakdown {
  */
 export function composeBreakdown(
   committed: CostParts,
-  suffix: { distanceM: number; feesKzt: number },
+  suffix: { distanceM: number; feesKzt: number; fuelCreditKzt?: number },
   input: FuelInput,
 ): CostBreakdown {
   return roundBreakdown({
     ...committed,
-    fuel: committed.fuel + fuelCostKzt(suffix.distanceM, input),
+    fuel: committed.fuel + suffixFuelKzt(suffix.distanceM, input, suffix.fuelCreditKzt ?? 0),
     fees: committed.fees + suffix.feesKzt,
   });
+}
+
+/** Fuel still to buy for a suffix, after fuel already in the tank (prepaid liters) is used up. */
+export function suffixFuelKzt(distanceM: number, input: FuelInput, fuelCreditKzt: number): number {
+  return Math.max(0, fuelCostKzt(distanceM, input) - fuelCreditKzt);
 }
 
 /** Full-trip breakdown for a fresh plan. */
