@@ -1,6 +1,6 @@
 # SAPAR — Travel Beyond Connection
 
-Offline-first PWA for planning and adapting car trips in the Almaty region. Product spec: [AGENTS.md](AGENTS.md). Roles: [FRONTEND.md](FRONTEND.md) (A), [BACKEND.md](BACKEND.md) (B), [INTEGRATION.md](INTEGRATION.md). Progress: [docs/STATUS.md](docs/STATUS.md).
+Offline-first PWA for planning and adapting car trips in the Almaty region. Product spec: [AGENTS.md](AGENTS.md). Roles: [FRONTEND.md](FRONTEND.md) (A), [BACKEND.md](BACKEND.md) (B), [INTEGRATION.md](INTEGRATION.md). Progress: [docs/STATUS.md](docs/STATUS.md). Project brain and task lists: [brain/README.md](brain/README.md).
 
 ## Setup
 

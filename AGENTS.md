@@ -8,6 +8,7 @@
 
 This file is the source of truth for product scope, architecture and acceptance criteria. Read it before changing code. User instructions take precedence. Inspect existing files and git status before implementing. Do not assume a feature exists merely because it is described here.
 
+- Start from `brain/README.md`: project memory, decisions, known issues and the task list of each developer. Extensions there marked 🟡 in `brain/DECISIONS.md` are proposed by A and not yet acknowledged by B.
 - Work on one task at a time; identify affected files, implement, test, report results and remaining issues.
 - Preserve existing working code and public contracts. Never overwrite unrelated changes or reset another developer's work.
 - Use strict TypeScript, explicit domain types, Zod validation at boundaries and small reusable functions. Avoid `any`, duplicated business logic and unnecessary dependencies.

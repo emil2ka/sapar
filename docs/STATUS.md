@@ -37,6 +37,8 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 - 2026-11-25 (B, pending A review): `ReportPayload.demo?` — demo reports are stored but their events never appear in `GET /api/events`. `explainDiff()` in `@/domain/explain` is pure, so the trip page can explain a diff offline without calling the API.
 - 2026-11-25 (B): storage — with `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` reports go to Supabase via the `submit_report` RPC (migration in `supabase/migrations/`); without them an in-memory store is used (per instance, lost on restart; response header `X-Sapar-Store: memory`). AI: `AI_PROVIDER=gemini|openai`, `AI_API_KEY`, `AI_MODEL`; nothing is called without all three.
 
+- 2026-11-25 (A, pending B review): project brain in `brain/` (idea, plan, decisions, knowledge, tasks for both). Proposals: APK via Capacitor, fine-tuned Gemma 3 270M, QR relay, storage/sync ownership moves to B, session header instead of cookie. B: please mark each row in `brain/DECISIONS.md`. Five core issues found by A are in `brain/KNOWLEDGE.md`.
+
 ## Known issues
 - Rate limiting is in-memory per instance (demo-grade, not abuse protection).
 - Supabase adapter is tested against a mocked PostgREST only; the migration has not been applied to a real project yet.
