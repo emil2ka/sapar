@@ -40,7 +40,7 @@ describe("direct engine", () => {
   });
 
   it("runEngineMethod covers every method name", () => {
-    expect(ENGINE_METHODS).toHaveLength(6);
+    expect(ENGINE_METHODS).toHaveLength(7);
     expect(() => runEngineMethod("nope" as never, [] as never)).toThrow(/Unknown engine method/);
   });
 });

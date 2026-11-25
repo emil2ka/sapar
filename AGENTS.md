@@ -237,7 +237,7 @@ The Zod schemas in `src/domain/schemas.ts` and `src/domain/contracts.ts` are can
 | `Proposal` | `fingerprint` | trip-state hash; accept rejects a stale one |
 | `ReportPayload` | `demo?` | demo reports never reach live event reads |
 
-Pure modules beyond §8: `daylight.ts` (`sunTimes`, `sunPosition`), `slack.ts` (`computeSlack`), `resilience.ts` (`computeContingencies`), `trust.ts` (`fuseTrust`), `relay.ts` (signed events over QR), `explain.ts` (`explainDiff`). Client ports: `src/lib/db.ts` (`SaparDb`), `src/lib/engine.ts` (`EnginePort`).
+Pure modules beyond §8: `daylight.ts` (`sunTimes`, `sunPosition`), `slack.ts` (`computeSlack`), `resilience.ts` (`computeContingencies`), `trust.ts` (`fuseTrust`), `relay.ts` (signed events over QR), `explain.ts` (`explainDiff`), `invariants.ts` (`checkPlanInvariants`), `lab.ts` (`runLab`, `/lab` measurements). `planTrip` takes optional `SearchOptions` (beam width, expansion cap, dominance pruning, stats), used only by `/lab`. Client ports: `src/lib/db.ts` (`SaparDb`), `src/lib/engine.ts` (`EnginePort`, including `runLab`).
 
 ## 8. Route optimization specification
 

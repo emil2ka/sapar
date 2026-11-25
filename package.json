@@ -11,7 +11,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "pack:build": "tsx scripts/build-pack.ts",
-    "pack:validate": "tsx scripts/validate-pack.ts"
+    "pack:validate": "tsx scripts/validate-pack.ts",
+    "lab": "tsx scripts/lab.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",

@@ -5,16 +5,14 @@
 import { readFileSync } from "node:fs";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { fitsBudget, sumParts } from "@/domain/costs";
-import { sunTimes, tripDate } from "@/domain/daylight";
-import { DAY_START_MINUTE, planTrip, WARNING } from "@/domain/optimizer";
+import { checkPlanInvariants } from "@/domain/invariants";
+import { planTrip } from "@/domain/optimizer";
 import type { Plan, RegionPack, TripInput } from "@/domain/types";
 
 const pack = JSON.parse(readFileSync("public/packs/almaty/pack.json", "utf8")) as RegionPack;
 const NOW = "2026-12-05T02:00:00Z";
 const bases = new Set(pack.overnightBaseIds);
 const visitable = pack.pois.filter((p) => !bases.has(p.id) && (p.access === "car" || p.access === "transfer")).map((p) => p.id);
-const edgeById = new Map(pack.edges.map((e) => [e.id, e]));
 
 const tripInput: fc.Arbitrary<TripInput> = fc.record({
   startId: fc.constant("almaty"),
@@ -36,41 +34,7 @@ const tripInput: fc.Arbitrary<TripInput> = fc.record({
 });
 
 function assertInvariants(plan: Plan, input: TripInput) {
-  // Budget with reserve; total is the sum of its parts.
-  expect(fitsBudget(plan.cost, input)).toBe(true);
-  const { total, ...parts } = plan.cost;
-  expect(total).toBe(sumParts(parts));
-
-  // Continuous road chain from start to end (return leg included).
-  const edges = plan.edgeIds.map((id) => edgeById.get(id));
-  expect(edges.every(Boolean)).toBe(true);
-  if (edges.length > 0) {
-    expect(edges[0]?.from).toBe(input.startId);
-    expect(edges.at(-1)?.to).toBe(input.endId);
-    edges.slice(1).forEach((e, i) => expect(e?.from).toBe(edges[i]?.to));
-  }
-  expect(plan.distanceM).toBe(edges.reduce((s, e) => s + (e?.distanceM ?? 0), 0));
-
-  // Daily limit, no duplicate attractions, overnights only at bases, required stops present.
-  const dayLimit = DAY_START_MINUTE + input.dailyMinutes;
-  const attractions = plan.stops.filter((s) => !bases.has(s.poiId));
-  expect(new Set(attractions.map((s) => s.poiId)).size).toBe(attractions.length);
-  for (const s of attractions) expect(s.departureMinute).toBeLessThanOrEqual(dayLimit);
-  const overnights = plan.stops.filter((s) => bases.has(s.poiId));
-  expect(overnights.map((s) => s.day)).toEqual(Array.from({ length: input.days - 1 }, (_, i) => i + 1));
-  for (const id of input.requiredPoiIds) expect(attractions.some((s) => s.poiId === id)).toBe(true);
-  expect(attractions.length).toBeGreaterThan(0);
-
-  // forbid: nothing reached by car after sunset.
-  if (input.nightDriving === "forbid") {
-    expect(plan.warnings.some((w) => w.startsWith(`${WARNING.nightDriving}:`))).toBe(false);
-    for (const s of plan.stops) {
-      const poi = pack.pois.find((p) => p.id === s.poiId);
-      if (poi?.access === "car" && !bases.has(s.poiId)) {
-        expect(s.arrivalMinute).toBeLessThanOrEqual(sunTimes(tripDate(input.startDate, s.day), poi.coordinates).sunsetMin);
-      }
-    }
-  }
+  expect(checkPlanInvariants(plan, input, pack)).toEqual([]);
 }
 
 describe("engine invariants (fast-check, built pack)", () => {

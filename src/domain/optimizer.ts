@@ -61,6 +61,21 @@ export const NIGHT_DRIVING_PENALTY_PER_HOUR = 0.15;
 /** Score penalty per day with no attraction (tunable product weight, not validated). */
 export const IDLE_DAY_PENALTY = 0.1;
 
+/**
+ * Search knobs. Production always uses the defaults; `/lab` uses an unbounded, unpruned search on
+ * small instances as an exact reference to measure the beam's optimality gap.
+ */
+export type SearchOptions = {
+  beamWidth?: number;
+  maxExpansions?: number;
+  /** Drop states dominated within the same day/node/visited set (default true). */
+  pruneDominated?: boolean;
+  /** Called once with search statistics; `capped` means the result is best-so-far, not exhaustive. */
+  onStats?: (stats: SearchStats) => void;
+};
+
+export type SearchStats = { expansions: number; capped: boolean; cut: boolean };
+
 type SearchState = {
   day: number;
   node: string;
@@ -119,7 +134,7 @@ type Context = {
   norm: { interestMax: number; categoryMax: number };
 };
 
-export function planTrip(rawInput: TripInput, pack: RegionPack, now: string): PlanResult {
+export function planTrip(rawInput: TripInput, pack: RegionPack, now: string, options: SearchOptions = {}): PlanResult {
   const parsedInput = TripInputSchema.safeParse(rawInput);
   if (!parsedInput.success) {
     return fail("invalid_input", "Некорректные параметры поездки", parsedInput.error.issues);
@@ -138,7 +153,7 @@ export function planTrip(rawInput: TripInput, pack: RegionPack, now: string): Pl
     requiredPoiIds: input.requiredPoiIds,
     committed: { ...ZERO_COST, food, lodging },
     allowNoAttractions: false,
-  });
+  }, options);
 }
 
 /** Shared search entry for planTrip and replan. Inputs must already be validated. */
@@ -148,10 +163,11 @@ export function searchFromSeed(
   events: readonly TravelEvent[],
   now: string,
   seed: SearchSeed,
+  options: SearchOptions = {},
 ): PlanResult {
   const ctxOrFailure = buildContext(input, pack, events, now, seed);
   if ("ok" in ctxOrFailure) return ctxOrFailure;
-  return search(ctxOrFailure);
+  return search(ctxOrFailure, options);
 }
 
 /** Convenience wrapper for the results page: best plans for each profile, deduplicated across profiles. */
@@ -315,8 +331,11 @@ function buildContext(
   };
 }
 
-function search(ctx: Context): PlanResult {
+function search(ctx: Context, options: SearchOptions): PlanResult {
   const { input, seed } = ctx;
+  const beamWidth = options.beamWidth ?? BEAM_WIDTH;
+  const maxExpansions = options.maxExpansions ?? MAX_EXPANSIONS;
+  const prune = options.pruneDominated ?? true;
   let frontier: SearchState[] = [
     {
       day: seed.day,
@@ -346,7 +365,7 @@ function search(ctx: Context): PlanResult {
     for (const state of frontier) {
       for (const child of expand(state, ctx)) {
         expansions += 1;
-        if (expansions > MAX_EXPANSIONS) {
+        if (expansions > maxExpansions) {
           capped = true;
           break;
         }
@@ -357,15 +376,21 @@ function search(ctx: Context): PlanResult {
     // One beam per day: "close the day" states must not be crowded out by "visit one more" states
     // of an earlier day, or multi-day plans never reach their last day.
     const byDay = new Map<number, SearchState[]>();
-    for (const state of pruneDominated(next)) byDay.set(state.day, [...(byDay.get(state.day) ?? []), state]);
+    for (const state of prune ? pruneDominated(next) : next) {
+      const group = byDay.get(state.day);
+      if (group) group.push(state);
+      else byDay.set(state.day, [state]);
+    }
     frontier = [];
     for (const day of [...byDay.keys()].sort((a, b) => a - b)) {
       const ranked = (byDay.get(day) as SearchState[]).sort((a, b) => compareStates(a, b, ctx));
-      if (ranked.length > BEAM_WIDTH) cut = true;
-      frontier.push(...ranked.slice(0, BEAM_WIDTH));
+      if (ranked.length > beamWidth) cut = true;
+      // Loop, not spread: the exhaustive /lab reference can hold more states than the call stack allows.
+      for (const state of ranked.slice(0, beamWidth)) frontier.push(state);
     }
   }
 
+  options.onStats?.({ expansions, capped, cut });
   const plans: Plan[] = [];
   const seen = new Set<string>();
   const ranked = complete

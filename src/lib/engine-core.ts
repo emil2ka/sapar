@@ -3,10 +3,14 @@
  * Imported by the main thread (`./engine`) and by the Worker (`./engine.worker`). No DOM, no Worker refs.
  */
 import type { AcceptResult, PlanResult } from "@/domain/contracts";
+import { runLab, type LabOptions, type LabReport } from "@/domain/lab";
 import { acceptProposal, planAllProfiles, planTrip, replan } from "@/domain/planner";
 import { computeContingencies, type Contingency } from "@/domain/resilience";
 import { computeSlack, type StopSlack } from "@/domain/slack";
-import type { Profile } from "@/domain/types";
+import type { Profile, RegionPack } from "@/domain/types";
+
+/** `/lab` options that cross the Worker boundary; the clock is the thread's own `performance.now`. */
+export type LabRunOptions = Omit<LabOptions, "clock">;
 
 export type ProfileResult = { profile: Profile; result: PlanResult };
 
@@ -18,6 +22,7 @@ export type EngineMethods = {
   acceptProposal: [Parameters<typeof acceptProposal>, AcceptResult];
   computeContingencies: [Parameters<typeof computeContingencies>, Contingency[]];
   computeSlack: [Parameters<typeof computeSlack>, StopSlack[]];
+  runLab: [[pack: RegionPack, options: LabRunOptions], LabReport];
 };
 export type EngineMethod = keyof EngineMethods;
 export const ENGINE_METHODS: readonly EngineMethod[] = [
@@ -27,6 +32,7 @@ export const ENGINE_METHODS: readonly EngineMethod[] = [
   "acceptProposal",
   "computeContingencies",
   "computeSlack",
+  "runLab",
 ];
 
 /** Runs one core function synchronously. */
@@ -45,6 +51,10 @@ export function runEngineMethod<M extends EngineMethod>(method: M, args: EngineM
       return computeContingencies(a[0], a[1], a[2], a[3]) as EngineMethods[M][1];
     case "computeSlack":
       return computeSlack(a[0], a[1], a[2]) as EngineMethods[M][1];
+    case "runLab": {
+      const options = a[1] as LabRunOptions;
+      return runLab(a[0], { ...options, clock: () => performance.now() }) as EngineMethods[M][1];
+    }
     default:
       throw new Error(`Unknown engine method: ${String(method)}`);
   }

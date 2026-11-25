@@ -8,11 +8,13 @@
  * Results are plain data (structured-clone safe). `now` is always passed explicitly (ISO UTC).
  */
 import type { AcceptResult, PlanResult, Proposal, ReplanChanges, ReplanResult } from "@/domain/contracts";
+import type { LabReport } from "@/domain/lab";
 import type { Contingency } from "@/domain/resilience";
 import type { StopSlack } from "@/domain/slack";
 import type { Plan, RegionPack, TravelEvent, Trip, TripInput } from "@/domain/types";
 import {
   runEngineMethod,
+  type LabRunOptions,
   type EngineMethod,
   type EngineMethods,
   type EngineRequest,
@@ -20,7 +22,7 @@ import {
   type ProfileResult,
 } from "./engine-core";
 
-export { ENGINE_METHODS, runEngineMethod, type EngineMethod, type EngineMethods, type ProfileResult } from "./engine-core";
+export { ENGINE_METHODS, runEngineMethod, type LabRunOptions, type EngineMethod, type EngineMethods, type ProfileResult } from "./engine-core";
 
 export interface EnginePort {
   /** "worker" while the Worker is healthy; "direct" otherwise (also after a crash fallback). */
@@ -35,6 +37,8 @@ export interface EnginePort {
   /** Plan B for every future attraction. Cache per trip revision with `db.saveContingencies`. */
   computeContingencies(trip: Trip, pack: RegionPack, events: TravelEvent[], now: string): Promise<Contingency[]>;
   computeSlack(plan: Plan, input: TripInput, pack: RegionPack): Promise<StopSlack[]>;
+  /** `/lab`: random trips, invariant checks, latency, gap to exhaustive search. Takes seconds; use the Worker. */
+  runLab(pack: RegionPack, options: LabRunOptions): Promise<LabReport>;
   /** Frees the Worker, if any. Further calls reject. */
   dispose(): void;
 }
@@ -52,6 +56,7 @@ function engineFromCall(kind: () => EnginePort["kind"], call: EngineCall, dispos
     acceptProposal: (trip, proposal, now) => call("acceptProposal", [trip, proposal, now]),
     computeContingencies: (trip, pack, events, now) => call("computeContingencies", [trip, pack, events, now]),
     computeSlack: (plan, input, pack) => call("computeSlack", [plan, input, pack]),
+    runLab: (pack, options) => call("runLab", [pack, options]),
     dispose,
   };
 }
