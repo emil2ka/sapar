@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
+import { formatDuration } from "@/i18n/format";
+import type { Locale } from "@/i18n/messages";
 import { clockOf, type ReportText } from "@/i18n/report";
 import { useLocale } from "@/i18n/use-locale";
 import { ConfirmAction } from "./confirm-action";
@@ -11,6 +13,7 @@ import { reportQueue } from "./queue";
 import type { QueueView } from "./report-queue";
 import { issueLabel, refusalLines, stateLabel } from "./report-labels";
 import { canDiscard, canEdit, type QueuedReport, type ReportState } from "./report-state";
+import { minutesBetween, useNow } from "./use-now";
 import { useOnline } from "./use-online";
 
 type QueueListProps = {
@@ -25,6 +28,7 @@ type QueueListProps = {
 export function QueueList({ t, queue, hiddenId, nameOf, onOpened }: QueueListProps) {
   const locale = useLocale();
   const online = useOnline();
+  const now = useNow();
   const [storeFailed, setStoreFailed] = useState(false);
   const reports = queue.reports.filter((r) => r.id !== hiddenId && (r.state !== "draft" || r.text.trim() !== ""));
 
@@ -61,7 +65,7 @@ export function QueueList({ t, queue, hiddenId, nameOf, onOpened }: QueueListPro
                   </p>
                 </div>
                 <p className="line-clamp-3 break-words whitespace-pre-line">{report.text}</p>
-                {details(report, { t, online, configured: queue.serverConfigured !== false }).map((line) => (
+                {details(report, { t, locale, now, online, configured: queue.serverConfigured !== false }).map((line) => (
                   <p key={line} className="text-sm break-words text-mute">
                     {line}
                   </p>
@@ -130,9 +134,12 @@ function openLabel(report: QueuedReport, t: ReportText): string {
 }
 
 /** What is happening and what happens next, in plain lines. */
-function details(report: QueuedReport, { t, online, configured }: { t: ReportText; online: boolean; configured: boolean }): string[] {
+function details(
+  report: QueuedReport,
+  { t, locale, now, online, configured }: { t: ReportText; locale: Locale; now: number; online: boolean; configured: boolean },
+): string[] {
   const lines: string[] = [];
-  if (report.createdAt !== null) lines.push(t.createdAt(clockOf(report.createdAt)));
+  if (report.createdAt !== null) lines.push(t.confirmedAgo(formatDuration(minutesBetween(Date.parse(report.createdAt), now), locale)));
   if (report.state === "synced") lines.push(report.demo ? t.publishedDemo : t.published(report.publishedCount ?? 0));
   if (report.state === "needs_confirmation") lines.push(...refusalLines(report, t));
   else if (report.state !== "draft" && report.issue !== null) lines.push(issueLabel(report.issue, t) ?? "");

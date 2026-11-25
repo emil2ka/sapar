@@ -131,7 +131,7 @@ export const reportMessages = defineMessages(
     stateNeedsConfirmation: "Нужно ваше решение",
     stateSynced: "Отправлен",
     stateFailed: "Не отправлен",
-    createdAt: (clock: string) => `Подтверждён в ${clock}.`,
+    confirmedAgo: (duration: string) => `Подтверждён ${duration} назад.`,
     published: (n: number) => {
       if (n === 0) return "Принят без событий.";
       if (n === 1) return "1 событие опубликовано как неподтверждённое.";
@@ -249,7 +249,7 @@ export const reportMessages = defineMessages(
     stateNeedsConfirmation: "Сіздің шешіміңіз керек",
     stateSynced: "Жіберілді",
     stateFailed: "Жіберілмеді",
-    createdAt: (clock: string) => `Расталған уақыты: ${clock}.`,
+    confirmedAgo: (duration: string) => `${duration} бұрын расталды.`,
     published: (n: number) => (n === 0 ? "Оқиғасыз қабылданды." : `${n} оқиға расталмаған ретінде жарияланды.`),
     publishedDemo: "Сынақ қабылданды. Басқаларға арналған оқиғаларға ол қосылмайды.",
     waitingNetwork: "Желі пайда болғанда жіберіледі.",
