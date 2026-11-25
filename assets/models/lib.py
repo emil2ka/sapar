@@ -35,6 +35,7 @@ KINDS = {
     "foliage": 6,
     "snow": 7,
     "terrain": 8,   # the terrain itself, continued over the model's ground
+    "shore": 9,     # terrain that turns into gravel: red = shade, green = how much gravel
 }
 
 

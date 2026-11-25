@@ -17,6 +17,8 @@ export const ModelsSchema = z.object({
       offset: z.tuple([z.number(), z.number()]).optional(),
       /** Brings its own ground; otherwise it stands on the terrain. */
       ground: z.boolean().optional(),
+      /** Digs into the ground, like a canyon. */
+      digs: z.boolean().optional(),
       /** Top above the place, kilometres: where the mark of the place goes. */
       height: z.number().optional(),
       sha256: z.string().length(64),
@@ -36,6 +38,7 @@ const view = (bearing: number, pitch: number, distance: number): PlaceView => ({
 /** Places without an entry are shown by their mark only. */
 export const PLACE_MODELS: Readonly<Record<string, PlaceModel>> = {
   charyn: { file: "charyn", view: view(226, 70, 3.6) },
+  "kolsai-1": { file: "kolsai", view: view(196, 62, 2.9) },
 };
 
 export const DEFAULT_VIEW: PlaceView = view(20, 62, 7);

@@ -20,7 +20,7 @@ rng = random.Random(5)
 ground = Elevation("charyn", OFFSET)
 ground.close(6)
 model = Model("charyn", radius=R, ao_reach=0.36, ao_strength=0.86)
-model.extras = {"offset": OFFSET, "ground": True, "height": 0.12}
+model.extras = {"offset": OFFSET, "ground": True, "digs": True, "height": 0.12}
 
 
 def curve(points, n):

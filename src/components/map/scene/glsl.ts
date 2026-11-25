@@ -218,14 +218,18 @@ Surface groundSurface(vec3 world, float distanceKm) {
   float h = metres + mottle * 220.0;
   float north = -n.z; // slopes turned away from the sun keep forest and snow
   vec3 plain = mix(${glslColor("#575043")}, ${glslColor("#524c40")}, smoothstep(500.0, 1150.0, h));
-  vec3 foothill = mix(${glslColor("#4c4a3a")}, ${glslColor("#343d31")}, smoothstep(-0.05, 0.25, north));
-  vec3 forest = mix(${glslColor("#3d4436")}, ${glslColor("#1a2922")}, smoothstep(-0.02, 0.26, north + mottle * 0.35));
+  vec3 foothill = mix(${glslColor("#4f4d3d")}, ${glslColor("#3c4538")}, smoothstep(-0.05, 0.25, north));
+  vec3 forest = mix(${glslColor("#454c3d")}, ${glslColor("#26362d")}, smoothstep(-0.02, 0.26, north + mottle * 0.35));
   vec3 meadow = ${glslColor("#414639")};
   vec3 rock = mix(${glslColor("#55524a")}, ${glslColor("#4d4e50")}, smoothstep(2700.0, 3700.0, h));
   vec3 snow = ${glslColor("#cfd8dc")};
 
   vec3 albedo = mix(plain, foothill, smoothstep(1050.0, 1550.0, h));
   albedo = mix(albedo, forest, smoothstep(1450.0, 1850.0, h));
+  // Spruce of the shaded slopes: crowns close by, a dark veil from afar.
+  float wood = smoothstep(1500.0, 1800.0, h) * (1.0 - smoothstep(2550.0, 2850.0, h)) * smoothstep(0.02, 0.30, north + mottle * 0.35) * (1.0 - smoothstep(0.42, 0.62, steep));
+  float crowns = smoothstep(0.40, 0.62, micro.w * 0.7 + fine.w * 0.3);
+  albedo *= 1.0 + wood * (crowns - 0.55) * 0.75 * uDetail * (1.0 - smoothstep(5.0, 13.0, distanceKm));
   albedo = mix(albedo, meadow, smoothstep(2650.0, 2950.0, h));
   albedo = mix(albedo, rock, smoothstep(3050.0, 3450.0, h));
   albedo = mix(albedo, rock * 0.9, smoothstep(0.15, 0.42, steep) * 0.7);
@@ -260,11 +264,10 @@ vec3 headlights(vec3 world, vec3 n) {
 
 vec3 lit(vec3 albedo, vec3 n, float sky, float sunVisible) {
   float sunward = max(dot(n, uSunDir), 0.0);
-  float valley = sky * sky;
   vec3 light = uSun * sunward * sunVisible;
-  light += hemisphere(n) * mix(0.18, 1.0, valley);
+  light += hemisphere(n) * mix(0.42, 1.0, sky * mix(sky, 1.0, 0.4));
   // Sunlit slopes throw a little of their light into the valley opposite.
-  light += uSun * 0.06 * albedo * (1.0 - sky);
+  light += uSun * (0.025 + 0.06 * albedo) * (1.0 - sky);
   return albedo * light;
 }
 `;

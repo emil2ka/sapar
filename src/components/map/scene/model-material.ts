@@ -15,6 +15,8 @@ export type ModelUniforms = {
   uGrow: IUniform<number>;
   /** 1 = the model has its own ground, 0 = it stands on the terrain. */
   uOwnGround: IUniform<number>;
+  /** 1 = the model digs into the ground, so the shadows and the sky share of the terrain do not hold inside it. */
+  uOwnShade: IUniform<number>;
 };
 
 export function modelUniforms(): ModelUniforms {
@@ -27,6 +29,7 @@ export function modelUniforms(): ModelUniforms {
     uRadius: { value: 1 },
     uGrow: { value: 1 },
     uOwnGround: { value: 1 },
+    uOwnShade: { value: 0 },
   };
 }
 
@@ -101,7 +104,7 @@ ${GROUND_COLOR}
 ${LIT}
 ${MODEL_SHADOW}
 uniform float uRadius;
-uniform float uUnit;
+uniform float uOwnShade;
 in vec3 vWorld;
 in vec3 vLocal;
 in vec3 vNormal;
@@ -142,12 +145,20 @@ void main() {
 #else
   float r = length(vLocal.xz) / uRadius;
   Surface s = groundSurface(vWorld, d);
-  // The shadow of the mountains is known for the terrain, not for the canyon of the model.
-  float far = mix(1.0, s.sun, smoothstep(0.74, 0.97, r));
-  sunVisible *= vKind == 0 || vKind == 2 || vKind == 8 ? far : s.sun;
+  // The shadow of the mountains and the share of the sky are known for the terrain, not for a canyon of the model.
+  float inside = uOwnShade * (1.0 - smoothstep(0.74, 0.97, r));
+  sunVisible *= mix(s.sun, 1.0, inside);
+  float sky = mix(s.sky, 1.0, inside);
   if (vKind == 8) {
     tint = s.albedo;
-    n = normalize(mix(n, s.normal, smoothstep(0.66, 0.94, r)));
+    n = normalize(mix(n, s.normal, smoothstep(0.60, 0.90, r)));
+  } else if (vKind == 9) {
+    // Shore of a lake: gravel at the water, the terrain above it.
+    vec4 grain = texture(uNoise, vLocal.xz * 5.3);
+    vec3 gravel = mix(${glslColor("#57524a")}, ${glslColor("#7d766a")}, grain.x) * (0.8 + 0.4 * grain.w);
+    float shore = smoothstep(0.35, 0.65, vBlend.x + (grain.x - 0.5) * 0.5);
+    tint = mix(s.albedo, gravel, shore) * mix(1.0, vTint.r, 0.7);
+    n = normalize(mix(n, s.normal, smoothstep(0.60, 0.90, r) * (1.0 - shore)));
   } else if (vKind == 0 || vKind == 2) {
     vec4 grain = texture(uNoise, vLocal.xz * 3.1 + vLocal.y * 2.3);
     float fade = smoothstep(0.64, 0.88, r + (grain.x - 0.5) * 0.14);
@@ -174,7 +185,7 @@ void main() {
     tint = mix(tint, s.albedo, fade);
     n = normalize(mix(n, s.normal, fade));
   }
-  color = lit(tint, n, 1.0, sunVisible) + tint * headlights(vWorld, n);
+  color = lit(tint, n, sky, sunVisible) + tint * headlights(vWorld, n);
 #endif
 
   vec3 view = normalize(vWorld - uCamera);

@@ -163,6 +163,7 @@ export class PlaceModels {
         uniforms.uRadius.value = placement.info.radius;
         uniforms.uGrow.value = 0;
         uniforms.uOwnGround.value = placement.info.ground === true ? 1 : 0;
+        uniforms.uOwnShade.value = placement.info.digs === true ? 1 : 0;
         uniforms.uPlace.value.set(placement.x, placement.y, placement.z);
         const materials = modelMaterials(this.stage.shared, uniforms, false, this.stage.quality.gullies);
         const mesh = new Mesh(geometry, materials.color);

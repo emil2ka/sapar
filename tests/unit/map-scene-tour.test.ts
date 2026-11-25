@@ -5,7 +5,7 @@ import { carAt, createClock } from "@/components/map/clock";
 import { buildItinerary } from "@/components/map/itinerary";
 import { cutLine, planRoads } from "@/components/map/roads";
 import { advance, buildFlight, eased, flightSeconds, skip, STOP_SECONDS, stepSeconds, TOUR_START, tourSteps } from "@/components/map/scene/flight";
-import { Path } from "@/components/map/scene/path";
+import { Path, rounded } from "@/components/map/scene/path";
 import { firstTier, FRAMES_PER_VERDICT, medianOf, QualityGovernor } from "@/components/map/scene/quality";
 import { eyeOf } from "@/components/map/scene/rig";
 import { parseRoads } from "@/components/map/scene/roads-data";
@@ -89,6 +89,17 @@ describe("Path", () => {
     const bearing = straight.bearing(corner, 2);
     expect(bearing).toBeGreaterThan(30);
     expect(bearing).toBeLessThan(60);
+  });
+
+  it("rounds a corner without leaving the road", () => {
+    const line: Coordinates[] = [[77, 43.6], [77.1, 43.6], [77.1, 43.7]];
+    const soft = rounded(line, 0.04);
+    expect(soft[0]).toEqual(line[0]);
+    expect(soft.at(-1)).toEqual(line[2]);
+    expect(soft.length).toBeGreaterThan(line.length);
+    const corner = new Path(line).at(new Path([line[0], line[1]]).length);
+    const near = new Path(soft).points.reduce((best, p) => Math.min(best, Math.hypot(p.x - corner.x, p.z - corner.z)), 9);
+    expect(near).toBeLessThan(0.06);
   });
 
   it("is resampled evenly with its corners and ends", () => {

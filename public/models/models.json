@@ -1,6 +1,6 @@
 {
  "version": "1.0.0",
- "bytes": 195916,
+ "bytes": 313964,
  "models": [
   {
    "name": "car",
@@ -12,7 +12,7 @@
   },
   {
    "name": "charyn",
-   "bytes": 119832,
+   "bytes": 119844,
    "triangles": 11409,
    "vertices": 11422,
    "radius": 1.95,
@@ -21,8 +21,19 @@
     0.3
    ],
    "ground": true,
+   "digs": true,
    "height": 0.12,
-   "sha256": "9ec940190a13cd8a6c7f6fef7519a2f1aeb22c792fa4b913501339771ae6308f"
+   "sha256": "9be8af773133aa08ea31d46c4508929727addd097b7df1408803f7eeeac62ee1"
+  },
+  {
+   "name": "kolsai",
+   "bytes": 118036,
+   "triangles": 7586,
+   "vertices": 10928,
+   "radius": 1.25,
+   "ground": true,
+   "height": 0.16,
+   "sha256": "59b84800d066d9b742b412f0f0f1a8e5c7c6d6f9a8db889b75263f886d9c8582"
   }
  ]
 }

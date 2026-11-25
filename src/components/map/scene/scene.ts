@@ -12,7 +12,7 @@ import { advance, buildFlight, eased, skip, STOP_SECONDS, TOUR_START, type Fligh
 import { toGround, type Ground } from "./geo";
 import { handleKey, listenGestures } from "./gestures";
 import { PlaceModels } from "./models";
-import { Path } from "./path";
+import { Path, rounded } from "./path";
 import { viewOf } from "./place-models";
 import { firstTier, QualityGovernor, type Tier } from "./quality";
 import { buildRibbon, type Ribbon, type RibbonPattern } from "./ribbons";
@@ -702,7 +702,7 @@ function patternOf(slot: number, dark: boolean): RibbonPattern {
 }
 
 function pathPoints(line: readonly Coordinates[], step: number) {
-  const path = new Path(line);
+  const path = new Path(rounded(line, 0.04));
   return path.resampled(0, path.length, step);
 }
 

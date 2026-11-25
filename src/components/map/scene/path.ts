@@ -75,3 +75,28 @@ export class Path {
     return result;
   }
 }
+
+/**
+ * The same line with its corners rounded. The stored lines are simplified to 8 m, so a bend is a corner; cutting it by at most
+ * `cut` kilometres keeps the road where it is and lets a wide line turn without teeth.
+ */
+export function rounded(line: readonly Coordinates[], cut: number): Coordinates[] {
+  let points = line.map((point) => [...point] as Coordinates);
+  for (let pass = 0; pass < 2; pass += 1) {
+    const next: Coordinates[] = [points[0]];
+    for (let i = 1; i < points.length - 1; i += 1) {
+      const here = points[i];
+      const g = toGround(here);
+      const towards = (other: Coordinates): Coordinates => {
+        const o = toGround(other);
+        const length = Math.hypot(o.x - g.x, o.z - g.z);
+        const t = length === 0 ? 0 : Math.min(0.28, cut / length);
+        return [here[0] + (other[0] - here[0]) * t, here[1] + (other[1] - here[1]) * t];
+      };
+      next.push(towards(points[i - 1]), towards(points[i + 1]));
+    }
+    next.push(points[points.length - 1]);
+    points = next;
+  }
+  return points;
+}
