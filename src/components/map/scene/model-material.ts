@@ -220,7 +220,8 @@ void main() {
   float sky = mix(s.sky, 1.0, inside);
   if (vKind == 1) {
     // Stone, plaster, wood and tin are never one flat colour.
-    float wear = texture(uNoise, vLocal.xz * 17.0 + vLocal.y * 23.0).x * 0.6 + texture(uNoise, vLocal.zx * 41.0 + vLocal.y * 37.0).w * 0.4;
+    vec2 side_ = abs(n.y) > 0.6 ? vLocal.xz : vec2(vLocal.x + vLocal.z, vLocal.y * 1.4);
+    float wear = texture(uNoise, side_ * 15.0).x * 0.6 + texture(uNoise, side_ * 47.0 + 0.3).w * 0.4;
     tint *= 1.0 + (wear - 0.5) * 0.34 * uDetail;
   }
   if (vKind == 8) {

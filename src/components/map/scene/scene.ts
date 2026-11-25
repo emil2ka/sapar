@@ -230,7 +230,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
     // A narrow picture needs more distance for the same place.
     const size = sizeNow();
     const narrow = Math.max(1, Math.min(1.35, 1.1 / (size.width / size.height)));
-    return limited({ x: at.x, z: at.z, bearing: view.bearing, pitch: view.pitch, distance: view.distance * narrow }, limits);
+    return limited({ x: at.x + view.focus[0], z: at.z + view.focus[1], bearing: view.bearing, pitch: view.pitch, distance: view.distance * narrow }, limits);
   };
 
   const tourInfo = (): TourInfo | null => {

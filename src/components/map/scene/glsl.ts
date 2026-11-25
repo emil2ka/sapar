@@ -249,7 +249,7 @@ Surface groundSurface(vec3 world, float distanceKm) {
     float b = step(0.30, small_.z) * (1.0 - smoothstep(0.10, 0.42, length(wayB)));
     float dome = max(a, b * 0.8);
     vec2 way = a > b * 0.8 ? wayA : wayB;
-    vec3 crown = mix(${glslColor("#18271f")}, ${glslColor("#2c4234")}, fract(big.z * 5.3 + small_.z)) * mix(0.50, 1.15, dome);
+    vec3 crown = mix(${glslColor("#21342a")}, ${glslColor("#3b5442")}, fract(big.z * 5.3 + small_.z)) * mix(0.50, 1.15, dome);
     albedo = mix(albedo, crown, crowns * mix(0.72, 0.95, dome));
     n = normalize(n + vec3(way.x, 0.0, way.y) * crowns * 0.8 * dome);
   }
@@ -297,7 +297,7 @@ vec3 headlights(vec3 world, vec3 n) {
 vec3 lit(vec3 albedo, vec3 n, float sky, float sunVisible) {
   float sunward = max(dot(n, uSunDir), 0.0);
   vec3 light = uSun * sunward * sunVisible;
-  light += hemisphere(n) * mix(0.42, 1.0, sky * mix(sky, 1.0, 0.4));
+  light += hemisphere(n) * mix(0.55, 1.0, sky * mix(sky, 1.0, 0.5));
   // Sunlit slopes throw a little of their light into the valley opposite.
   light += uSun * (0.025 + 0.06 * albedo) * (1.0 - sky);
   return albedo * light;

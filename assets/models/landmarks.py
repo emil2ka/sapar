@@ -29,7 +29,7 @@ def medeu():
 
     def height(x, z):
         real = ground.real(x, z)
-        t = smoothstep(yard, yard * 1.75, oval(x, z))
+        t = smoothstep(yard * 1.02, yard * 2.5, oval(x, z))
         return level + (real - level) * t
 
     def colour(p, n, k):
@@ -72,6 +72,9 @@ def medeu():
     model.add(ring(0.80, 0.815, level + 0.0046, level + 0.0046, "#7d97a3"))
     model.add(ring(1.0, 1.03, level + 0.004, level + 0.008, "#8f938f"))
     model.add(ring(1.03, yard * 0.985, level + 0.0032, level + 0.0032, "#5d5f5c", n=52))
+    # The terrace the rink stands on: where the gorge falls away, its wall shows.
+    wall = ring(yard * 0.985, yard * 1.02, level + 0.0032, level - 0.085, "#6b675f", n=52)
+    model.add(wall)
     # Stands: five steps along the long sides and around the western end.
     for step in range(5):
         a, b = 1.14 + step * 0.075, 1.14 + (step + 1) * 0.075

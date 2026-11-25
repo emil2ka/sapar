@@ -1,6 +1,6 @@
 {
  "version": "1.0.0",
- "bytes": 898976,
+ "bytes": 884520,
  "models": [
   {
    "name": "aktau",
@@ -147,15 +147,15 @@
   },
   {
    "name": "medeu",
-   "bytes": 38700,
-   "triangles": 4358,
-   "vertices": 3491,
+   "bytes": 39148,
+   "triangles": 4462,
+   "vertices": 3580,
    "trees": 330,
    "radius": 1.15,
    "ground": true,
    "height": 0.08,
    "level": -0.494,
-   "sha256": "5924485c84a64a2cd51febac20bbfc01c6de6c35ed08a41a86cee0c42e8da1cc"
+   "sha256": "06615c68b861de24df050f444c9ddbf9ae7fd1b5ecf443266754a49ddd5d69d5"
   },
   {
    "name": "moon-canyon",
@@ -184,17 +184,16 @@
   },
   {
    "name": "singing-dune",
-   "bytes": 34252,
-   "triangles": 4943,
-   "vertices": 2802,
+   "bytes": 19348,
+   "triangles": 2464,
+   "vertices": 1416,
    "radius": 1.95,
    "offset": [
     0.25,
     -0.05
    ],
-   "ground": true,
-   "height": 0.36,
-   "sha256": "151a93c3ab01ad91e9f2d59f4463f5548ea12a93036a90a92a445d5cd718f4e2"
+   "height": 0.34,
+   "sha256": "a1e4fda22747de927b017de34bba08342c17ed3ba50d9d5979ca9280864049f0"
   },
   {
    "name": "spruce",
