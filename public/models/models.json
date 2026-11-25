@@ -1,0 +1,28 @@
+{
+ "version": "1.0.0",
+ "bytes": 195916,
+ "models": [
+  {
+   "name": "car",
+   "bytes": 76084,
+   "triangles": 7496,
+   "vertices": 9478,
+   "radius": 2.4,
+   "sha256": "092ddb2d57451a7e42357ce035391440395ba4cc2d4aef74f591abbe165b03c7"
+  },
+  {
+   "name": "charyn",
+   "bytes": 119832,
+   "triangles": 11409,
+   "vertices": 11422,
+   "radius": 1.95,
+   "offset": [
+    0.55,
+    0.3
+   ],
+   "ground": true,
+   "height": 0.12,
+   "sha256": "9ec940190a13cd8a6c7f6fef7519a2f1aeb22c792fa4b913501339771ae6308f"
+  }
+ ]
+}
