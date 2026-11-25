@@ -59,8 +59,11 @@ export type ContingencyRecord = {
   contingencies: Contingency[];
 };
 
-/** Device pseudonym for relay signatures (N7). privateKey is a non-extractable WebCrypto key. */
-export type DeviceKeyRecord = { publicKey: string; privateKey: CryptoKey; publicCryptoKey: CryptoKey; createdAt: string };
+/**
+ * Device pseudonym for relay signatures (N7): `keyPair` from `createDeviceKeyPair()` (private key
+ * non-extractable, stored as a CryptoKey by structured clone), `publicKey` from `exportPublicKey()`.
+ */
+export type DeviceKeyRecord = { publicKey: string; keyPair: CryptoKeyPair; createdAt: string };
 
 /** Typed settings. `ui.*` keys are free for the UI (JSON-serializable values). */
 export type Settings = {

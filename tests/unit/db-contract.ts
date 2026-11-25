@@ -324,11 +324,11 @@ export function runDbContract(name: string, makeDb: () => Promise<SaparDb> | Sap
 
         expect(await db.getDeviceKey()).toBeNull();
         const pair = (await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"])) as CryptoKeyPair;
-        await db.saveDeviceKey({ publicKey: "pk", privateKey: pair.privateKey, publicCryptoKey: pair.publicKey, createdAt: T0 });
+        await db.saveDeviceKey({ publicKey: "pk", keyPair: pair, createdAt: T0 });
         const key = (await db.getDeviceKey())!;
         expect(key.publicKey).toBe("pk");
-        const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key.privateKey, bytes("x"));
-        expect(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key.publicCryptoKey, sig, bytes("x"))).toBe(true);
+        const sig = await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, key.keyPair.privateKey, bytes("x"));
+        expect(await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key.keyPair.publicKey, sig, bytes("x"))).toBe(true);
       });
 
       it("typed settings and clear()", async () => {
