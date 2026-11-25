@@ -82,6 +82,8 @@ export const ReportPayloadSchema = z.object({
   text: reportText,
   candidates: z.array(EventCandidateSchema).max(5),
   createdAt: z.iso.datetime({ offset: false }),
+  /** EXTENSION: demo reports are stored apart and their events never appear in GET /api/events. */
+  demo: z.boolean().optional(),
 });
 export type ReportPayload = z.infer<typeof ReportPayloadSchema>;
 

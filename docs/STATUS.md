@@ -11,6 +11,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
 | B01 | REVIEW | see git log | vitest 12/12, typecheck, lint, build | A to review contracts at H3 |
+| B05 | DONE | see git log | vitest 79/79 (18 API integration), typecheck, lint, build; prod-server smoke of all 4 routes | Supabase project + AI key not provisioned (memory store / manual classification until then) |
 | B02 | DONE | see git log | pack:validate OK; vitest 61/61 incl. built-pack checks; 3-day plan ≈32 ms | — |
 | B04 | DONE | see git log | vitest 52/52 (T05, T06 + replan cases), typecheck, lint, build | A to confirm expense categories + Proposal.fingerprint |
 | B03 | DONE | see git log | vitest 37/37 (T01–T04, T07, T08 partial), typecheck, lint, build; planTrip ≈10 ms on demo pack (M-series laptop) | — |
@@ -32,7 +33,14 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 - 2026-11-25 (B): region pack at `public/packs/almaty/pack.json` (RegionPack, version `demo-1.0.0`) + `geometry-demo-1.0.0.geojson` (FeatureCollection of LineStrings, `feature.id = Edge.geometryId`; sha256/bytes in `pack.assets`). Rebuild: `pnpm pack:build`; check: `pnpm pack:validate`. Interest vocabulary for the planner form: `ALMATY_INTERESTS` in `src/data/regions/almaty.catalog.ts`. POIs with `access !== "car"` are display-only (no edges).
 - 2026-11-25 (B): added dev dependency `tsx` and scripts `pack:build`, `pack:validate` (A owns package.json — FYI).
 
+- 2026-11-25 (B): API live — `POST /api/reports/extract`, `POST /api/reports`, `GET /api/events?region=almaty&since=`, `POST /api/explain` (contracts in `@/domain/contracts`). Errors use `{error:{code,message,details?}}`; extraction returns 503 `provider_unavailable` / `extraction_failed` → UI offers manual classification. Anonymous session = HttpOnly cookie `sapar_sid` (Path=/api). Reports: client UUID is the idempotency key (same session+payload → 200 with the stored result, otherwise 409). Events from reports: `unverified`, `community`, confidence 0.4, TTL per AGENTS.md §9. Paging: pass the last `serverTime` as `since`; the server overlaps 60 s, so merge by event id.
+- 2026-11-25 (B, pending A review): `ReportPayload.demo?` — demo reports are stored but their events never appear in `GET /api/events`. `explainDiff()` in `@/domain/explain` is pure, so the trip page can explain a diff offline without calling the API.
+- 2026-11-25 (B): storage — with `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` reports go to Supabase via the `submit_report` RPC (migration in `supabase/migrations/`); without them an in-memory store is used (per instance, lost on restart; response header `X-Sapar-Store: memory`). AI: `AI_PROVIDER=gemini|openai`, `AI_API_KEY`, `AI_MODEL`; nothing is called without all three.
+
 ## Known issues
+- Rate limiting is in-memory per instance (demo-grade, not abuse protection).
+- Supabase adapter is tested against a mocked PostgREST only; the migration has not been applied to a real project yet.
+- No corroboration yet: repeated reports do not raise confidence; official confirmation is not implemented (seeded/admin only per spec).
 - Ranking weights are untuned: on the built pack the 3-day economy plan does the city sights on day 1 and idles at home for two days, and no profile picks Charyn/Kolsai at 100 000 KZT (5 h drive each way). The jury demo should pass `requiredPoiIds: ["charyn"]` or we tune weights/idle-day penalty (B07).
 - Fees, visit times and trip cost inputs are demo assumptions (docs/DATA_SOURCES.md).
 

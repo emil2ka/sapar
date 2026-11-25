@@ -41,3 +41,58 @@ export function deriveEventEffects(events: readonly TravelEvent[], now: string):
   }
   return { closedPoiIds, closedEdgeIds, cautionPoiIds, cautionEdgeIds, crowdByPoi };
 }
+
+/** Heuristic TTLs from AGENTS.md §9 (minutes). Not verified durations. */
+export const EVENT_TTL_MINUTES: Record<TravelEvent["type"], number> = {
+  crowd: 120,
+  parking: 120,
+  toilet: 12 * 60,
+  price: 24 * 60,
+  closure: 6 * 60,
+  weather: 6 * 60,
+  waste: 12 * 60,
+  other: 6 * 60,
+};
+
+/** Starting confidence for a single unverified community report. Model confidence is never used. */
+export const COMMUNITY_CONFIDENCE = 0.4;
+
+/**
+ * Builds a server-side event from a user-confirmed candidate. The server, not the model or the client,
+ * assigns id, status, source, confidence and timestamps. observedAt is clamped to `now`.
+ */
+export function communityEvent(args: {
+  id: string;
+  poiId: string;
+  candidate: {
+    type: TravelEvent["type"];
+    severity: TravelEvent["severity"];
+    description: string;
+    waitMinutes: number | null;
+    priceKzt: number | null;
+  };
+  reportedAt: string;
+  now: string;
+}): TravelEvent {
+  const observedMs = Math.min(Date.parse(args.reportedAt), Date.parse(args.now));
+  const expiresMs = observedMs + EVENT_TTL_MINUTES[args.candidate.type] * 60_000;
+  const { waitMinutes, priceKzt } = args.candidate;
+  return {
+    id: args.id,
+    poiId: args.poiId,
+    type: args.candidate.type,
+    severity: args.candidate.severity,
+    status: "unverified",
+    confidence: COMMUNITY_CONFIDENCE,
+    observedAt: toIsoSeconds(observedMs),
+    expiresAt: toIsoSeconds(expiresMs),
+    source: "community",
+    description: args.candidate.description,
+    ...(waitMinutes !== null ? { waitMinutes } : {}),
+    ...(priceKzt !== null ? { priceKzt } : {}),
+  };
+}
+
+function toIsoSeconds(ms: number): string {
+  return `${new Date(ms).toISOString().slice(0, 19)}Z`;
+}
