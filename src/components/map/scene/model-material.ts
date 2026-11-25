@@ -1,0 +1,231 @@
+/** One shader for every model: the kinds of surface of assets/models/lib.py, in the light of the scene. */
+import { GLSL3, Matrix3, ShaderMaterial, Vector3, type IUniform } from "three";
+import { AIR, COMMON, GROUND_COLOR, glslColor, LIT, MODEL_SHADOW, PAD_WEIGHT } from "./glsl";
+import type { Uniforms } from "./terrain-mesh";
+
+export type ModelUniforms = {
+  /** Kilometres per unit of the file. */
+  uUnit: IUniform<number>;
+  uScale: IUniform<number>;
+  uPlace: IUniform<Vector3>;
+  /** Orientation of a rigid model; turn around the vertical of a place. */
+  uTilt: IUniform<Matrix3>;
+  uYaw: IUniform<number>;
+  uRadius: IUniform<number>;
+  uGrow: IUniform<number>;
+  /** 1 = the model has its own ground, 0 = it stands on the terrain. */
+  uOwnGround: IUniform<number>;
+};
+
+export function modelUniforms(): ModelUniforms {
+  return {
+    uUnit: { value: 1 },
+    uScale: { value: 1 },
+    uPlace: { value: new Vector3() },
+    uTilt: { value: new Matrix3() },
+    uYaw: { value: 0 },
+    uRadius: { value: 1 },
+    uGrow: { value: 1 },
+    uOwnGround: { value: 1 },
+  };
+}
+
+const TRANSFORM = /* glsl */ `
+in vec4 aAnchor;
+in vec4 aTint;
+uniform float uUnit;
+uniform float uScale;
+uniform vec3 uPlace;
+uniform mat3 uTilt;
+uniform float uYaw;
+uniform float uRadius;
+uniform float uGrow;
+uniform float uOwnGround;
+${PAD_WEIGHT}
+
+vec2 turned(vec2 v) {
+  float c = cos(uYaw);
+  float s = sin(uYaw);
+  return vec2(c * v.x - s * v.y, s * v.x + c * v.y);
+}
+
+// Point of the model in the scene; local = kilometres from its middle.
+vec3 placed(out vec3 local) {
+  vec3 anchor = aAnchor.xyz * uUnit;
+  vec3 offset = position * uUnit - anchor;
+  local = anchor + offset;
+#ifdef RIGID
+  return uPlace + uTilt * (local * uScale);
+#else
+  vec2 xz = uPlace.xz + turned(anchor.xz) * uScale;
+  float natural = toY(textureLod(uHeights, groundUv(xz), 0.0).r) + 0.004 + anchor.y * uScale * (1.0 - uOwnGround);
+  float y = mix(natural, uPlace.y + anchor.y * uScale, padWeight(length(anchor.xz) / uRadius) * uGrow * uOwnGround);
+  vec2 side = turned(offset.xz) * uScale;
+  return vec3(xz.x + side.x, y + offset.y * uScale * uGrow, xz.y + side.y);
+#endif
+}
+`;
+
+const vertexShader = /* glsl */ `
+${COMMON}
+${TRANSFORM}
+out vec3 vWorld;
+out vec3 vLocal;
+out vec3 vNormal;
+out vec3 vTint;
+out vec2 vBlend;
+flat out int vKind;
+
+void main() {
+  vec3 local;
+  vec3 world = placed(local);
+  vBlend = aTint.gb;
+  vWorld = world;
+  vLocal = local;
+#ifdef RIGID
+  vNormal = uTilt * normal;
+#else
+  vec2 n = turned(normal.xz);
+  vNormal = vec3(n.x, normal.y, n.y);
+#endif
+  vTint = aTint.rgb * aTint.rgb * (aTint.rgb * 0.305306 + 0.682171) + aTint.rgb * 0.012523;
+  vKind = int(aTint.a * 255.0 + 0.5);
+  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+const fragmentShader = /* glsl */ `
+${COMMON}
+${AIR}
+${GROUND_COLOR}
+${LIT}
+${MODEL_SHADOW}
+uniform float uRadius;
+uniform float uUnit;
+in vec3 vWorld;
+in vec3 vLocal;
+in vec3 vNormal;
+in vec3 vTint;
+in vec2 vBlend;
+flat in int vKind;
+out vec4 outColor;
+
+// Layers of the red rock, bottom to top: beds of different hardness and colour, a little bent, with thin pale seams.
+// The noise texture is read along a line, so far away the beds melt together instead of flickering.
+vec3 strata(float y, vec2 xz, out float seam) {
+  float bend = (texture(uNoise, xz * 0.22).x - 0.5) * 0.030;
+  float v = y + bend;
+  float beds = texture(uNoise, vec2(0.13 + xz.x * 0.01, v * 1.35)).x;
+  float thin = texture(uNoise, vec2(0.61 + xz.y * 0.02, v * 4.1)).w;
+  float hair = texture(uNoise, vec2(0.29, v * 11.0)).w;
+  vec3 rock = mix(${glslColor("#673425")}, ${glslColor("#884c36")}, smoothstep(0.25, 0.60, beds));
+  rock = mix(rock, ${glslColor("#a06d4c")}, smoothstep(0.58, 0.78, beds) * 0.75);
+  rock = mix(rock, ${glslColor("#c9a480")}, smoothstep(0.64, 0.78, thin) * 0.24);
+  rock *= 0.86 + 0.28 * hair;
+  seam = smoothstep(0.40, 0.28, thin);
+  return rock * (1.0 - 0.24 * seam);
+}
+
+void main() {
+  float d = distance(vWorld, uCamera);
+  vec3 n = normalize(vNormal);
+  float plateauBias = vKind == 2 ? vBlend.x : 0.0;
+  float sunVisible = modelShadow(vWorld + n * uRadius * (0.003 + 0.011 * plateauBias));
+  // Nothing stands above the plateau, so the only shadow on it would be its own facets.
+  sunVisible = mix(sunVisible, 1.0, smoothstep(0.8, 0.98, plateauBias));
+  vec3 tint = vTint;
+  vec3 color;
+
+#ifdef RIGID
+  sunVisible *= texture(uShade, groundUv(vWorld.xz)).r;
+  color = lit(tint, n, 1.0, sunVisible);
+#else
+  float r = length(vLocal.xz) / uRadius;
+  Surface s = groundSurface(vWorld, d);
+  // The shadow of the mountains is known for the terrain, not for the canyon of the model.
+  float far = mix(1.0, s.sun, smoothstep(0.74, 0.97, r));
+  sunVisible *= vKind == 0 || vKind == 2 || vKind == 8 ? far : s.sun;
+  if (vKind == 8) {
+    tint = s.albedo;
+    n = normalize(mix(n, s.normal, smoothstep(0.66, 0.94, r)));
+  } else if (vKind == 0 || vKind == 2) {
+    vec4 grain = texture(uNoise, vLocal.xz * 3.1 + vLocal.y * 2.3);
+    float fade = smoothstep(0.64, 0.88, r + (grain.x - 0.5) * 0.14);
+    if (vKind == 2) {
+      float seam;
+      float flat_ = smoothstep(0.50, 0.86, n.y);
+      vec3 rock = strata(vLocal.y, vLocal.xz, seam);
+      // Water and wind draw lines down the rock.
+      vec2 face = vec2(vLocal.x - vLocal.z, vLocal.x + vLocal.z);
+      float streak = texture(uNoise, vec2(dot(face, n.zx) * 3.4 + face.y, vLocal.y * 0.7)).x;
+      vec2 rough = texture(uNoise, vec2(face.x * 3.2, vLocal.y * 2.4)).yz - 0.5;
+      rock *= 0.80 + 0.40 * streak;
+      n = normalize(n + vec3(rough.x, rough.y * 0.5 - seam * 0.35, -rough.x) * 0.55 * uDetail * (1.0 - flat_));
+      // Where the rock lies flat there is rubble and dust instead of layers.
+      vec3 dust = mix(${glslColor("#5f4636")}, ${glslColor("#7c6049")}, grain.x);
+      rock = mix(rock, mix(dust, s.albedo, 0.7), flat_ * 0.92);
+      vec3 sand = mix(${glslColor("#6f5a43")}, ${glslColor("#8f7657")}, texture(uNoise, vLocal.xz * 1.3).x);
+      float plateau = smoothstep(0.40, 0.60, vBlend.x + (grain.x - 0.5) * 0.7 + (streak - 0.5) * 0.3);
+      float floor_ = smoothstep(0.2, 0.8, vBlend.y + (grain.x - 0.5) * 0.4);
+      rock = mix(rock, sand, floor_);
+      tint = mix(rock, s.albedo, plateau) * vTint.r;
+    }
+    tint *= 1.0 + (grain.w - 0.5) * 0.24;
+    tint = mix(tint, s.albedo, fade);
+    n = normalize(mix(n, s.normal, fade));
+  }
+  color = lit(tint, n, 1.0, sunVisible) + tint * headlights(vWorld, n);
+#endif
+
+  vec3 view = normalize(vWorld - uCamera);
+  if (vKind == 3 || vKind == 4) {
+    vec3 nn = n;
+    if (vKind == 4) {
+      vec3 ripple = texture(uNoise, vLocal.xz * 5.0).yzw - 0.5;
+      nn = normalize(vec3(n.x + ripple.x * 0.10, n.y, n.z + ripple.y * 0.10));
+    }
+    vec3 mirror = reflect(view, nn);
+    float facing = max(dot(-view, nn), 0.0);
+    float fresnel = (vKind == 4 ? 0.03 : 0.035) + (vKind == 4 ? 0.5 : 0.75) * pow(1.0 - facing, 5.0);
+    vec3 seen = mix(uGroundLight * 0.25, airColor(vec3(mirror.x, abs(mirror.y) + 0.02, mirror.z)), smoothstep(-0.15, 0.1, mirror.y));
+    color = mix(color, seen, fresnel);
+    color += uSun * pow(max(dot(mirror, uSunTrue), 0.0), vKind == 4 ? 160.0 : 70.0) * 0.35 * sunVisible;
+  }
+  if (vKind == 5) color += vTint * mix(0.25, 3.2, uNight);
+  if (vKind == 6) color += vTint * uSun * 0.10 * pow(max(dot(view, uSunDir), 0.0), 2.0) * sunVisible;
+
+  outColor = vec4(toScreen(throughAir(color, vWorld)), 1.0);
+}
+`;
+
+const depthVertex = /* glsl */ `
+${COMMON}
+${TRANSFORM}
+void main() {
+  vec3 local;
+  vec3 world = placed(local);
+#ifndef RIGID
+  // The rim lies on the terrain: as a caster it would only speckle it.
+  world.y -= 0.08 * uRadius * smoothstep(0.70, 0.86, length(aAnchor.xz) * uUnit / uRadius);
+#endif
+  gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
+}
+`;
+
+export function modelMaterials(shared: Uniforms, own: ModelUniforms, rigid: boolean, gullies: number) {
+  const uniforms = { ...shared, ...own };
+  const defines: Record<string, number> = { GULLIES: gullies, ...(rigid ? { RIGID: 1 } : {}) };
+  const color = new ShaderMaterial({ glslVersion: GLSL3, uniforms, defines, vertexShader, fragmentShader });
+  const depth = new ShaderMaterial({
+    glslVersion: GLSL3,
+    uniforms,
+    defines,
+    vertexShader: depthVertex,
+    fragmentShader: "precision highp float; out vec4 c; void main() { c = vec4(1.0); }",
+    colorWrite: false,
+    polygonOffset: true,
+    polygonOffsetFactor: 2,
+    polygonOffsetUnits: 2,
+  });
+  return { color, depth };
+}
