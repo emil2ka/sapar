@@ -6,6 +6,7 @@ import { formatClock, formatDistance, formatDuration } from "@/i18n/format";
 import { mapMessages } from "@/i18n/map";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { isOvernight, type Itinerary, type PlanDay, type PlanLeg } from "./itinerary";
+import { ROUTE_LOOK } from "./palette";
 import { PlaceGlyph } from "./place-glyph";
 import { placeKind, type PlaceKind } from "./places";
 import type { Drive } from "./scene/schedule";
@@ -69,7 +70,7 @@ function DayText({ day, poiById, edgeIdsWithoutLine, driveOf }: DayTextProps) {
                 <span className="tabular-nums">
                   {formatDistance(edge.distanceM, locale)}, {formatDuration(edge.durationMin, locale)}
                 </span>
-                {drive !== undefined && drive.dark.length > 0 ? <span className="text-warn">, {darkWords(drive, t)}</span> : null}
+                {drive !== undefined && drive.dark.length > 0 ? <span style={{ color: ROUTE_LOOK.night.color }}>, {darkWords(drive, t)}</span> : null}
                 {edgeIdsWithoutLine.has(edge.id) ? ` (${t.noLine})` : null}
               </li>
             );

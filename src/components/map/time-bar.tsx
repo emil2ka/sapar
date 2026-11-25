@@ -87,7 +87,7 @@ export function TimeBar({ clock, days, today, pois, dayLocked, onChange, action 
 
       <div className="relative">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-3 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full bg-line">
-          <div className="absolute inset-y-0 bg-mute" style={{ left: share(light.sunrise), right: `calc(100% - ${share(light.sunset)})` }} />
+          <div className="absolute inset-y-0 bg-mute/45" style={{ left: share(light.sunrise), right: `calc(100% - ${share(light.sunset)})` }} />
           {schedule?.items.map((item, i) =>
             item.kind !== "drive" ? null : (
               <div key={i}>
@@ -95,13 +95,15 @@ export function TimeBar({ clock, days, today, pois, dayLocked, onChange, action 
                 {item.dark.map((span) => (
                   <div
                     key={span.from}
-                    className="absolute inset-y-[2.75px] rounded-full"
+                    className="absolute inset-y-[1.5px] py-[1.25px]"
                     style={{
-                      background: ROUTE_LOOK.night.inside,
+                      background: ROUTE_LOOK.night.color,
                       left: share(item.start + span.from * (item.end - item.start)),
                       right: `calc(100% - ${share(item.start + span.to * (item.end - item.start))})`,
                     }}
-                  />
+                  >
+                    <div className="h-full" style={{ background: ROUTE_LOOK.night.inside }} />
+                  </div>
                 ))}
               </div>
             ),
@@ -130,7 +132,7 @@ export function TimeBar({ clock, days, today, pois, dayLocked, onChange, action 
       </div>
       <p className="mt-1 text-sm">{where ?? <span className="text-mute">{t.sunToday}</span>}</p>
       {schedule === undefined ? null : (
-        <p className={cx("text-sm", dark > 0 ? "text-warn" : "text-mute")}>{dark > 0 ? t.darkTotal(formatDuration(dark, locale)) : t.darkNone}</p>
+        <p className="text-sm text-mute" style={dark > 0 ? { color: ROUTE_LOOK.night.color } : undefined}>{dark > 0 ? t.darkTotal(formatDuration(dark, locale)) : t.darkNone}</p>
       )}
     </section>
   );

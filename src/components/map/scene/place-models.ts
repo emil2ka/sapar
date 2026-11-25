@@ -52,7 +52,7 @@ export const PLACE_MODELS: Readonly<Record<string, PlaceModel>> = {
   charyn: { file: "charyn", view: view(222, 72, 3.0, 0.5, 0.25) },
   "black-canyon": { file: "black-canyon", view: view(58, 66, 2.7, 0.15, 0.1) },
   "moon-canyon": { file: "moon-canyon", view: view(60, 70, 2.4, 0.5, 0.12) },
-  "kolsai-1": { file: "kolsai", view: view(206, 71, 2.5) },
+  "kolsai-1": { file: "kolsai", view: view(14, 70, 1.4, 0.02, -0.04) },
   "kolsai-2": { file: "kolsai-2", view: view(165, 70, 1.9) },
   kaindy: { file: "kaindy", view: view(140, 70, 1.15) },
   "big-almaty-lake": { file: "big-almaty-lake", view: view(155, 71, 2.5, 0.05, 0.1) },

@@ -67,6 +67,7 @@ const float NIGHT_WIDTH = ${night.width.toFixed(2)};
 const float NIGHT_EDGE = ${night.edge.toFixed(2)};
 const float NIGHT_OPACITY = ${night.insideOpacity.toFixed(3)};
 const vec3 NIGHT_INSIDE = ${glslColor(night.inside)};
+const vec3 NIGHT_COLOR = ${glslColor(night.color)};
 `;
 
 const fragmentShader = /* glsl */ `
@@ -102,7 +103,7 @@ void main() {
   if (night) {
     // Driven in the dark: two thin edges around a dark middle.
     float inner = 1.0 - smoothstep(edge - NIGHT_EDGE * vNarrow - 0.4, edge - NIGHT_EDGE * vNarrow + 0.4, px);
-    color = mix(color, NIGHT_INSIDE, inner);
+    color = mix(NIGHT_COLOR, NIGHT_INSIDE, inner);
     alpha *= mix(1.0, NIGHT_OPACITY, inner);
   } else {
     alpha *= ink;

@@ -240,18 +240,17 @@ Surface groundSurface(vec3 world, float distanceKm) {
   float wood = smoothstep(1500.0, 1800.0, h) * (1.0 - smoothstep(2500.0, 2800.0, h)) * smoothstep(0.02, 0.26, north + mottle * 0.35) * (1.0 - smoothstep(0.46, 0.66, steep));
   float crowns = wood * uDetail * (1.0 - smoothstep(6.0, 16.0, distanceKm));
   if (crowns > 0.01) {
-    // Two sizes of crowns over each other, some missing, so that no pattern shows.
+    // Two sizes of crowns over each other, some missing. Quiet: the trees of the models stand out from it.
     vec4 big = texture(uGrain, world.xz * 4.3);
     vec4 small_ = texture(uGrain, world.xz * 6.7 + vec2(0.31, 0.57));
     vec2 wayA = big.xy * 2.0 - 1.0;
     vec2 wayB = small_.xy * 2.0 - 1.0;
-    float a = step(0.22, big.z) * (1.0 - smoothstep(0.12, 0.46, length(wayA)));
-    float b = step(0.30, small_.z) * (1.0 - smoothstep(0.10, 0.42, length(wayB)));
+    float a = step(0.22, big.z) * (1.0 - smoothstep(0.10, 0.50, length(wayA)));
+    float b = step(0.30, small_.z) * (1.0 - smoothstep(0.08, 0.46, length(wayB)));
     float dome = max(a, b * 0.8);
-    vec2 way = a > b * 0.8 ? wayA : wayB;
-    vec3 crown = mix(${glslColor("#21342a")}, ${glslColor("#3b5442")}, fract(big.z * 5.3 + small_.z)) * mix(0.50, 1.15, dome);
-    albedo = mix(albedo, crown, crowns * mix(0.72, 0.95, dome));
-    n = normalize(n + vec3(way.x, 0.0, way.y) * crowns * 0.8 * dome);
+    vec3 crown = mix(${glslColor("#2a3d31")}, ${glslColor("#34493a")}, fract(big.z * 5.3 + small_.z)) * mix(0.84, 1.04, dome);
+    albedo = mix(albedo, crown, crowns * 0.9);
+    n = normalize(n + vec3(wayA.x, 0.0, wayA.y) * crowns * 0.22 * a);
   }
 
   // Dry ground up close: scrub with its small shadow, pebbles in between.
@@ -297,7 +296,7 @@ vec3 headlights(vec3 world, vec3 n) {
 vec3 lit(vec3 albedo, vec3 n, float sky, float sunVisible) {
   float sunward = max(dot(n, uSunDir), 0.0);
   vec3 light = uSun * sunward * sunVisible;
-  light += hemisphere(n) * mix(0.55, 1.0, sky * mix(sky, 1.0, 0.5));
+  light += hemisphere(n) * mix(0.72, 1.0, sky * mix(sky, 1.0, 0.5));
   // Sunlit slopes throw a little of their light into the valley opposite.
   light += uSun * (0.025 + 0.06 * albedo) * (1.0 - sky);
   return albedo * light;

@@ -116,7 +116,7 @@ void main() {
   float tone = fract(sin(dot(aTree.xz, vec2(269.5, 183.3))) * 43758.5453);
   vec3 leaf = mix(${glslColor("#1f3529")}, ${glslColor("#324a35")}, tone * tone);
   leaf = mix(leaf, ${glslColor("#2c4240")}, step(0.75, fract(tone * 7.1)) * 0.7);
-  vTint *= leaf * 2.8;
+  vTint *= leaf * 3.5;
 #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
 }

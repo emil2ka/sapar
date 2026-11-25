@@ -7,7 +7,7 @@ import { mapMessages } from "@/i18n/map";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { cx } from "@/components/ui/cx";
 import type { Clock } from "./clock";
-import { dayStyle } from "./palette";
+import { dayStyle, ROUTE_LOOK } from "./palette";
 import { shortName } from "./places";
 import type { TourStep } from "./scene/flight";
 import { darkSince, type Drive } from "./scene/schedule";
@@ -89,7 +89,7 @@ export function TourCard({ info, steps, pois, clock, reducedMotion, onToggle, on
             </p>
             <p className="text-sm text-mute tabular-nums">
               {formatDistance(step.drive.distanceM, locale)}, {formatDuration(step.drive.end - step.drive.start, locale)}
-              {step.drive.dark.length > 0 ? <span className="text-warn"> · {darkWords(step.drive, t)}</span> : null}
+              {step.drive.dark.length > 0 ? <span style={{ color: ROUTE_LOOK.night.color }}> · {darkWords(step.drive, t)}</span> : null}
             </p>
           </>
         )}

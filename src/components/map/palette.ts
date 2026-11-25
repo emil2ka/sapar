@@ -1,15 +1,17 @@
 /**
- * Map colours. MapLibre cannot read CSS variables, so `ground`, `accent` and `onAccent` repeat the
- * tokens of globals.css (tests/unit/map-style.test.ts compares them).
+ * Map colours. MapLibre cannot read CSS variables, so `ground` repeats the token of globals.css (tests/unit/map-style.test.ts
+ * compares them).
  */
 export const MAP_COLORS = {
   ground: "#101715",
-  accent: "#10b981",
-  onAccent: "#05231a",
   /** Quiet road network: 3:1 against the plain of the relief. */
-  network: "#7d8a82",
+  network: "#857f80",
+  /** The same on the lit ground of the 3D view. */
+  networkRelief: "#a69f99",
   /** Plan roads of a day that is not in focus. */
-  muted: "#6b8278",
+  muted: "#8a7d80",
+  /** Numbers on a mark in the colour of a day. */
+  onDay: "#191019",
 } as const;
 
 export type DayStyle = {
@@ -31,11 +33,14 @@ export const RELIEF_TINTS: readonly (readonly [number, string])[] = [
   [4900, "#d8dedf"],
 ];
 
-/** Distinct in lightness and hue for common colour vision deficiencies; the dash covers the rest. */
+/**
+ * "Свет дня": cream, peach, ember. They differ in lightness (L* 95, 80, 67), so they stay apart without colour vision; the
+ * dash covers the rest. Lavender is kept for the night.
+ */
 export const DAY_STYLES: readonly DayStyle[] = [
-  { color: MAP_COLORS.accent, dash: null },
-  { color: "#a9c1ea", dash: [4, 1.5] },
-  { color: "#d6a45f", dash: [1.5, 1.5] },
+  { color: "#fff0d9", dash: null },
+  { color: "#ffb873", dash: [4, 1.5] },
+  { color: "#f5834e", dash: [1.5, 1.5] },
 ];
 
 /**
@@ -45,13 +50,13 @@ export const DAY_STYLES: readonly DayStyle[] = [
 export const ROUTE_LOOK = {
   width: 4.5,
   /** A soft edge that keeps the line readable on snow and sand. */
-  casing: "#0a100e",
+  casing: "#191019",
   casingWidth: 7.5,
-  casingOpacity: 0.45,
+  casingOpacity: 0.6,
   /** Share of the colour left between the dashes of a day, so that a dashed line stays one line. */
   gap: 0.4,
-  /** Driven with the sun down: a hollow line, two thin edges around a dark middle. */
-  night: { width: 6, edge: 1.4, inside: "#0d1018", insideOpacity: 0.9 },
+  /** Driven with the sun down, whatever the day: a hollow line, two lavender edges around a plum middle. Also the colour of the words about it. */
+  night: { color: "#c3bcf2", width: 6, edge: 1.4, inside: "#191019", insideOpacity: 0.9 },
 } as const;
 
 /** Index into DAY_STYLES; days beyond the list reuse it from the start. */
