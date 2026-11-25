@@ -87,6 +87,7 @@ export class Stage {
       uLamp: { value: new Vector4() },
       uLampDir: { value: new Vector3(0, 0, -1) },
       uViewport: { value: new Vector2(1, 1) },
+      uFocus: { value: 10 },
       uCells: { value: this.quality.cells },
       uRange0: { value: 0 },
     };
@@ -182,6 +183,7 @@ export class Stage {
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     (this.shared.uCamera.value as Vector3).copy(camera.position);
+    this.shared.uFocus.value = view.distance;
     this.shared.uRange0.value = this.quadtree.rangeOf(0, this.quality.range);
     this.shared.uAirDensity.value = 1 / Math.max(120, view.distance * 5);
     // Contour lines help at the height where a valley is read as a map; close by they would be scratches on the ground.

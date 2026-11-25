@@ -66,7 +66,7 @@ export function PlaceGlyph({ kind, order = null, day = null, selected = false, c
           fontSize="11"
           fontWeight="600"
           className="font-sans"
-          style={{ fill: day === null ? MAP_COLORS.ground : MAP_COLORS.onAccent }}
+          style={{ fill: day === null ? MAP_COLORS.ground : MAP_COLORS.onDay }}
         >
           {order}
         </text>
@@ -95,10 +95,10 @@ export function RoadSample({ day }: { day: number | null }) {
 
 /** Legend sample of a road driven in the dark: a hollow line. */
 export function DarkSample() {
-  const { width, edge } = ROUTE_LOOK.night;
+  const { color, inside, width, edge } = ROUTE_LOOK.night;
   return (
-    <svg viewBox="0 0 28 8" aria-hidden="true" className="h-2 w-7 shrink-0 text-ink">
-      <rect x={edge / 2} y={4 - width / 2 + edge / 2} width={28 - edge} height={width - edge} rx={width / 2} fill={ROUTE_LOOK.night.inside} stroke="currentColor" strokeWidth={edge} />
+    <svg viewBox="0 0 28 8" aria-hidden="true" className="h-2 w-7 shrink-0">
+      <rect x={edge / 2} y={4 - width / 2 + edge / 2} width={28 - edge} height={width - edge} rx={width / 2} fill={inside} stroke={color} strokeWidth={edge} />
     </svg>
   );
 }

@@ -88,7 +88,7 @@ void main() {
     vec3 mirror = reflect(view, n);
     float fresnel = 0.03 + 0.97 * pow(1.0 - max(dot(-view, n), 0.0), 5.0);
     vec3 surface = color + airColor(vec3(mirror.x, abs(mirror.y), mirror.z)) * fresnel * 0.85;
-    surface += uSun * pow(max(dot(mirror, uSunTrue), 0.0), 220.0) * 0.6 * sunVisible;
+    surface += uSun * pow(max(dot(mirror, uSunTrue), 0.0), 320.0) * 0.22 * sunVisible;
     color = mix(color, surface, s.water);
   }
 

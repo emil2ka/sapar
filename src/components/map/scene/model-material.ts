@@ -19,6 +19,8 @@ export type ModelUniforms = {
   uOwnShade: IUniform<number>;
   /** Height of the water of a lake above the place, kilometres. */
   uLevel: IUniform<number>;
+  /** Which rock the layers are made of, see ROCKS. */
+  uRock: IUniform<number>;
 };
 
 export function modelUniforms(): ModelUniforms {
@@ -33,6 +35,7 @@ export function modelUniforms(): ModelUniforms {
     uOwnGround: { value: 1 },
     uOwnShade: { value: 0 },
     uLevel: { value: 0 },
+    uRock: { value: 0 },
   };
 }
 
@@ -113,7 +116,7 @@ void main() {
   float tone = fract(sin(dot(aTree.xz, vec2(269.5, 183.3))) * 43758.5453);
   vec3 leaf = mix(${glslColor("#1f3529")}, ${glslColor("#324a35")}, tone * tone);
   leaf = mix(leaf, ${glslColor("#2c4240")}, step(0.75, fract(tone * 7.1)) * 0.7);
-  vTint *= leaf * 2.8;
+  vTint *= leaf * 3.5;
 #endif
   gl_Position = projectionMatrix * viewMatrix * vec4(world, 1.0);
 }
@@ -128,6 +131,7 @@ ${MODEL_SHADOW}
 uniform float uRadius;
 uniform float uOwnShade;
 uniform float uLevel;
+uniform int uRock;
 in vec3 vWorld;
 in vec3 vLocal;
 in vec3 vNormal;
@@ -136,19 +140,41 @@ in vec2 vBlend;
 flat in int vKind;
 out vec4 outColor;
 
-// Layers of the red rock, bottom to top: beds of different hardness and colour, a little bent, with thin pale seams.
+// Layers of the rock, bottom to top: beds of different hardness and colour, a little bent, with thin pale seams.
 // The noise texture is read along a line, so far away the beds melt together instead of flickering.
 vec3 strata(float y, vec2 xz, out float seam) {
   float bend = (texture(uNoise, xz * 0.22).x - 0.5) * 0.030;
   float v = y + bend;
-  float beds = texture(uNoise, vec2(0.13 + xz.x * 0.01, v * 1.35)).x;
   float thin = texture(uNoise, vec2(0.61 + xz.y * 0.02, v * 4.1)).w;
   float hair = texture(uNoise, vec2(0.29, v * 11.0)).w;
-  vec3 rock = mix(${glslColor("#673425")}, ${glslColor("#884c36")}, smoothstep(0.25, 0.60, beds));
-  rock = mix(rock, ${glslColor("#a06d4c")}, smoothstep(0.58, 0.78, beds) * 0.75);
-  rock = mix(rock, ${glslColor("#c9a480")}, smoothstep(0.64, 0.78, thin) * 0.24);
-  rock *= 0.86 + 0.28 * hair;
   seam = smoothstep(0.40, 0.28, thin);
+  vec3 rock;
+  if (uRock == 1) {
+    // Aktau: wide beds of chalk, brick, ochre and grey-green clay.
+    float beds = texture(uNoise, vec2(0.37 + xz.x * 0.006, v * 0.95)).x;
+    rock = mix(${glslColor("#69433a")}, ${glslColor("#94734f")}, smoothstep(0.26, 0.42, beds));
+    rock = mix(rock, ${glslColor("#b3a891")}, smoothstep(0.44, 0.56, beds));
+    rock = mix(rock, ${glslColor("#8a8a78")}, smoothstep(0.64, 0.74, beds));
+    rock = mix(rock, ${glslColor("#7c4f43")}, smoothstep(0.66, 0.76, thin) * 0.45);
+  } else if (uRock == 2) {
+    // Moon canyon: pale clay, cream to mauve grey.
+    float beds = texture(uNoise, vec2(0.71 + xz.x * 0.008, v * 1.2)).x;
+    rock = mix(${glslColor("#6b625e")}, ${glslColor("#8f8474")}, smoothstep(0.28, 0.55, beds));
+    rock = mix(rock, ${glslColor("#a89b86")}, smoothstep(0.58, 0.76, beds));
+    rock = mix(rock, ${glslColor("#85706b")}, smoothstep(0.66, 0.78, thin) * 0.4);
+  } else if (uRock == 3) {
+    // Black canyon: dark volcanic rock with rusty seams.
+    float beds = texture(uNoise, vec2(0.49 + xz.x * 0.01, v * 1.5)).x;
+    rock = mix(${glslColor("#2f2b29")}, ${glslColor("#4a4039")}, smoothstep(0.25, 0.65, beds));
+    rock = mix(rock, ${glslColor("#6a4c38")}, smoothstep(0.66, 0.80, thin) * 0.5);
+  } else {
+    // Charyn: red sandstone.
+    float beds = texture(uNoise, vec2(0.13 + xz.x * 0.01, v * 1.35)).x;
+    rock = mix(${glslColor("#673425")}, ${glslColor("#884c36")}, smoothstep(0.25, 0.60, beds));
+    rock = mix(rock, ${glslColor("#a06d4c")}, smoothstep(0.58, 0.78, beds) * 0.75);
+    rock = mix(rock, ${glslColor("#c9a480")}, smoothstep(0.64, 0.78, thin) * 0.24);
+  }
+  rock *= 0.86 + 0.28 * hair;
   return rock * (1.0 - 0.24 * seam);
 }
 
@@ -192,6 +218,12 @@ void main() {
   float inside = uOwnShade * (1.0 - smoothstep(0.74, 0.97, r));
   sunVisible *= mix(s.sun, 1.0, inside);
   float sky = mix(s.sky, 1.0, inside);
+  if (vKind == 1) {
+    // Stone, plaster, wood and tin are never one flat colour.
+    vec2 side_ = abs(n.y) > 0.6 ? vLocal.xz : vec2(vLocal.x + vLocal.z, vLocal.y * 1.4);
+    float wear = texture(uNoise, side_ * 15.0).x * 0.6 + texture(uNoise, side_ * 47.0 + 0.3).w * 0.4;
+    tint *= 1.0 + (wear - 0.5) * 0.34 * uDetail;
+  }
   if (vKind == 8) {
     tint = s.albedo;
     n = normalize(mix(n, s.normal, smoothstep(0.60, 0.90, r)));
@@ -204,12 +236,23 @@ void main() {
     gravel *= mix(0.55, 1.0, smoothstep(0.0, 0.006, above));
     tint = mix(s.albedo, gravel, shore) * mix(1.0, vTint.r, 0.75);
     n = normalize(mix(n, s.normal, smoothstep(0.60, 0.90, r) * (1.0 - shore)));
+  } else if (vKind == 10) {
+    // Dune: fine wind ripples across the slope, the crest a little paler.
+    vec4 grain = texture(uNoise, vLocal.xz * 2.3);
+    float wave = vLocal.x * 330.0 + vLocal.z * 150.0 + (grain.x - 0.5) * 9.0;
+    float close = uDetail * (1.0 - smoothstep(2.0, 7.0, d));
+    vec3 sand = mix(${glslColor("#76644a")}, ${glslColor("#917c5b")}, smoothstep(0.2, 0.9, n.y) * 0.6 + grain.x * 0.4);
+    float share = smoothstep(0.12, 0.88, vBlend.x + (grain.x - 0.5) * 0.12);
+    n = normalize(n + vec3(cos(wave), 0.0, cos(wave) * 0.46) * 0.055 * close);
+    tint = mix(s.albedo, sand * (0.98 + 0.04 * sin(wave) * close), share) * mix(1.0, vTint.r, 0.6);
+    n = normalize(mix(n, s.normal, (1.0 - share) * smoothstep(0.5, 0.9, r)));
   } else if (vKind == 0 || vKind == 2) {
     vec4 grain = texture(uNoise, vLocal.xz * 3.1 + vLocal.y * 2.3);
     float fade = smoothstep(0.66, 0.86, r + (grain.x - 0.5) * 0.04);
     if (vKind == 2) {
       float seam;
-      float flat_ = smoothstep(0.50, 0.86, n.y);
+      // Clay hills show their layers on every slope, cliffs only where they are steep.
+      float flat_ = uRock == 1 || uRock == 2 ? smoothstep(0.90, 0.99, n.y) * 0.6 : smoothstep(0.50, 0.86, n.y);
       vec3 rock = strata(vLocal.y, vLocal.xz, seam);
       // Water and wind draw lines down the rock.
       vec2 face = vec2(vLocal.x - vLocal.z, vLocal.x + vLocal.z);
@@ -217,6 +260,16 @@ void main() {
       vec2 rough = texture(uNoise, vec2(face.x * 3.2, vLocal.y * 2.4)).yz - 0.5;
       rock *= 0.80 + 0.40 * streak;
       n = normalize(n + vec3(rough.x, rough.y * 0.5 - seam * 0.35, -rough.x) * 0.55 * uDetail * (1.0 - flat_));
+#if GULLIES > 0
+      if (uRock == 1 || uRock == 2) {
+        // Rain cuts small rills straight down the clay.
+        vec2 fall = n.xz;
+        vec2 across = vec2(-fall.y, fall.x) / max(length(fall), 0.05);
+        vec3 rill = gullies(vLocal.xz * 9.0, across * 1.2);
+        n = normalize(n - vec3(rill.y, 0.0, rill.z) * 0.22 * smoothstep(0.08, 0.35, length(fall)));
+        rock *= 1.0 + rill.x * 0.10;
+      }
+#endif
       // Where the rock lies flat there is rubble and dust instead of layers.
       vec3 dust = mix(${glslColor("#5f4636")}, ${glslColor("#7c6049")}, grain.x);
       rock = mix(rock, mix(dust, s.albedo, 0.7), flat_ * 0.92);
@@ -242,7 +295,7 @@ void main() {
     float facing = max(dot(-view, nn), 0.0);
     float fresnel = 0.05 + 0.75 * pow(1.0 - facing, 4.0);
     // The light that comes back out of the water is the colour of the lake; its surface mirrors the valley.
-    color = mix(color * 0.85, mirrored(vWorld, mirror), fresnel);
+    color = mix(color * 0.5, mirrored(vWorld, mirror), fresnel);
     color += uSun * pow(max(dot(mirror, uSunTrue), 0.0), 320.0) * 0.12 * sunVisible;
   }
   if (vKind == 3) {
@@ -253,6 +306,11 @@ void main() {
     color += uSun * pow(max(dot(mirror, uSunTrue), 0.0), 70.0) * 0.35 * sunVisible;
   }
   if (vKind == 5) color += vTint * mix(0.25, 3.2, uNight);
+  if (vKind == 11) {
+    vec3 mirror = reflect(view, n);
+    vec3 glass = mix(vec3(0.012, 0.016, 0.02) + color * 0.06, airColor(vec3(mirror.x, abs(mirror.y) + 0.1, mirror.z)), 0.12);
+    color = mix(glass, vTint * vec3(1.0, 0.86, 0.66) * 0.85, smoothstep(0.1, 0.6, uNight));
+  }
   if (vKind == 6) color += vTint * uSun * 0.10 * pow(max(dot(view, uSunDir), 0.0), 2.0) * sunVisible;
 
   outColor = vec4(toScreen(throughAir(color, vWorld)), 1.0);

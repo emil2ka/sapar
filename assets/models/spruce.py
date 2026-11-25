@@ -12,7 +12,7 @@ rng = random.Random(4)
 model = Model("spruce", radius=1.0, ao_reach=0.35, ao_strength=0.5, rigid=True)
 model.extras = {"part": True}
 
-SIDES = 6
+SIDES = 5
 verts, faces = [], []
 for low, high, r in ((-0.06, 0.48, 0.190), (0.26, 0.76, 0.140), (0.56, 1.0, 0.086)):
     base = len(verts)

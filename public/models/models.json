@@ -1,7 +1,59 @@
 {
  "version": "1.0.0",
- "bytes": 237304,
+ "bytes": 885116,
  "models": [
+  {
+   "name": "aktau",
+   "bytes": 61856,
+   "triangles": 6943,
+   "vertices": 4459,
+   "radius": 2.1,
+   "offset": [
+    0.55,
+    -0.85
+   ],
+   "ground": true,
+   "rock": 1,
+   "height": 0.16,
+   "sha256": "b913a9575068fff7db992c4e61698a91d3fb9bb07ea0067336f1f02188e1b9a5"
+  },
+  {
+   "name": "big-almaty-lake",
+   "bytes": 48076,
+   "triangles": 5227,
+   "vertices": 4016,
+   "trees": 440,
+   "radius": 1.6,
+   "ground": true,
+   "height": 0.12,
+   "level": 0.003,
+   "sha256": "74a16de4e4007f0c9b66fc69632beb9d2a9a258a78cd6b5d4bc06d123315218d"
+  },
+  {
+   "name": "black-canyon",
+   "bytes": 60848,
+   "triangles": 5463,
+   "vertices": 4631,
+   "radius": 1.6,
+   "offset": [
+    0.15,
+    0.12
+   ],
+   "ground": true,
+   "digs": true,
+   "rock": 3,
+   "height": 0.1,
+   "sha256": "b4ae3dd31e73b89e7501f5e2b1e5e9b76b4b59b49c4aa56cdc6dc8df674bfd79"
+  },
+  {
+   "name": "cairn",
+   "bytes": 15748,
+   "triangles": 760,
+   "vertices": 1393,
+   "radius": 0.2,
+   "height": 0.11,
+   "sha256": "000b35abc0871571d68857f662b1286bd46d76ae9a7bcfb094124ef842d64408"
+  },
   {
    "name": "car",
    "bytes": 76084,
@@ -26,25 +78,159 @@
    "sha256": "6b9beca6df3cbb67770d9322447238df7bbb4bd63fcde7a05c9c1412c97df807"
   },
   {
-   "name": "kolsai",
-   "bytes": 37712,
-   "triangles": 3808,
-   "vertices": 3186,
-   "trees": 450,
-   "radius": 1.45,
+   "name": "city",
+   "bytes": 73160,
+   "triangles": 5386,
+   "vertices": 10742,
+   "trees": 296,
+   "radius": 1.15,
+   "height": 0.16,
+   "sha256": "969b1b84d0ee913ce84fe90bc38dcc225a90a2aad027ec93a4997ed11a46978a"
+  },
+  {
+   "name": "issyk-lake",
+   "bytes": 40124,
+   "triangles": 4343,
+   "vertices": 3117,
+   "trees": 505,
+   "radius": 1.35,
+   "ground": true,
+   "height": 0.1,
+   "level": 0.006,
+   "sha256": "b2566b5c76b9e3e758d8bbbe773961b788a52045a001399f9c6d186f85324163"
+  },
+  {
+   "name": "kaindy",
+   "bytes": 52804,
+   "triangles": 5610,
+   "vertices": 5010,
+   "trees": 420,
+   "radius": 1.15,
    "ground": true,
    "height": 0.1,
    "level": 0.004,
-   "sha256": "74a3a799b47dc973a09e0151066fb08d4a0d59af5008ab6024c5250d2282d8f6"
+   "sha256": "62e25240ea957d8a03f86727fb8ac9bfe5639406c7df9caa7579d793dccdf417"
+  },
+  {
+   "name": "kok-tobe",
+   "bytes": 20656,
+   "triangles": 1448,
+   "vertices": 2202,
+   "trees": 150,
+   "radius": 0.85,
+   "height": 0.6,
+   "sha256": "33e0aac718b6a033f2ea2f1f589309e3d11a90738ad76616def645f61f1bf32c"
+  },
+  {
+   "name": "kolsai",
+   "bytes": 35612,
+   "triangles": 3308,
+   "vertices": 2927,
+   "trees": 575,
+   "radius": 1.15,
+   "ground": true,
+   "height": 0.1,
+   "level": 0.004,
+   "sha256": "befe869cbc967e63a98ebca34c61176b1addff6341c244c3aef4c478fa8294b1"
+  },
+  {
+   "name": "kolsai-2",
+   "bytes": 39940,
+   "triangles": 4178,
+   "vertices": 3118,
+   "trees": 515,
+   "radius": 1.3,
+   "ground": true,
+   "height": 0.1,
+   "level": 0.004,
+   "sha256": "5e1c19863a1bdf70c0c6bd0c4cfcc793bb7b1994c39f77117da5b939cb20b500"
+  },
+  {
+   "name": "medeu",
+   "bytes": 39980,
+   "triangles": 4462,
+   "vertices": 3580,
+   "trees": 490,
+   "radius": 1.15,
+   "ground": true,
+   "height": 0.08,
+   "level": -0.494,
+   "sha256": "6c8ef3dac7a8036ff45bfbe2b536e443a963e50ac4243a04f523ecbfa1caa990"
+  },
+  {
+   "name": "moon-canyon",
+   "bytes": 42108,
+   "triangles": 4743,
+   "vertices": 2935,
+   "radius": 1.35,
+   "offset": [
+    0.55,
+    0.15
+   ],
+   "ground": true,
+   "rock": 2,
+   "height": 0.16,
+   "sha256": "8000c5692f3fb9f3af35e295a9820f19ba65cc862fdbc526ed86b8743328c972"
+  },
+  {
+   "name": "shymbulak",
+   "bytes": 24240,
+   "triangles": 2394,
+   "vertices": 2702,
+   "trees": 190,
+   "radius": 0.95,
+   "height": 0.1,
+   "sha256": "7f33e05db4a7f7225dcbfef4ce3d80cfc6c30f676275288a1c334150b9b437b1"
+  },
+  {
+   "name": "singing-dune",
+   "bytes": 19348,
+   "triangles": 2464,
+   "vertices": 1416,
+   "radius": 1.95,
+   "offset": [
+    0.25,
+    -0.05
+   ],
+   "height": 0.34,
+   "sha256": "a1e4fda22747de927b017de34bba08342c17ed3ba50d9d5979ca9280864049f0"
   },
   {
    "name": "spruce",
-   "bytes": 2836,
-   "triangles": 18,
-   "vertices": 37,
+   "bytes": 2792,
+   "triangles": 15,
+   "vertices": 33,
    "radius": 1,
    "part": true,
-   "sha256": "2fbdcf53cc7d9a4c5612ec95643175508d1d62111ef91d40445589d98b31f467"
+   "sha256": "dd41621f6af13fa290a34187fa6d11535ef7bc680c5004cb2fd7bf28ba1bd3e2"
+  },
+  {
+   "name": "tamgaly-tas",
+   "bytes": 24684,
+   "triangles": 1196,
+   "vertices": 2602,
+   "radius": 0.5,
+   "height": 0.13,
+   "sha256": "57d7e25dc3254dc817a87192e06d40fd20e83680c6a8c11abb0bc2bc8acc421d"
+  },
+  {
+   "name": "village",
+   "bytes": 55672,
+   "triangles": 5052,
+   "vertices": 6936,
+   "radius": 0.62,
+   "height": 0.05,
+   "sha256": "3de029763ae14e5e97d183ac745b9bb4a376856791da5a6448cec0e48a9d99df"
+  },
+  {
+   "name": "waterfall",
+   "bytes": 30712,
+   "triangles": 1182,
+   "vertices": 2933,
+   "trees": 150,
+   "radius": 0.42,
+   "height": 0.16,
+   "sha256": "4443a623b2f844188bf1b4dc30c859f2db4613d90eccef0a32152848e97f92b6"
   }
  ]
 }

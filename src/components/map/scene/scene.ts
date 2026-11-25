@@ -149,7 +149,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
 
   const buildNetwork = (layer: NetworkRoads) => {
     network = replaced(network, layer.features.length === 0 ? null : buildRibbon(
-      layer.features.map((feature) => ({ points: pathPoints(feature.geometry.coordinates, 0.18), pattern: "solid", color: "#98a29a" })),
+      layer.features.map((feature) => ({ points: pathPoints(feature.geometry.coordinates, 0.18), pattern: "solid", color: MAP_COLORS.networkRelief })),
       ground,
       stage.shared,
       { width: 1.5, lane: 0, opacity: 0.5, lit: 1, pull: 0.012, order: 2 },
@@ -173,7 +173,11 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
       { width: ROUTE_LOOK.casingWidth, lane: 2.2, opacity: ROUTE_LOOK.casingOpacity, lit: 0, pull: 0.014, order: 4 },
     ));
     hidden = replaced(hidden, lines.length === 0 ? null : buildRibbon(
-      lines.map(({ feature, points: line }) => ({ points: line, pattern: "solid", color: DAY_STYLES[feature.properties.slot].color })),
+      lines.map(({ feature, points: line }) => ({
+        points: line,
+        pattern: "solid",
+        color: feature.properties.dark === true ? ROUTE_LOOK.night.color : DAY_STYLES[feature.properties.slot].color,
+      })),
       ground,
       stage.shared,
       { width: 2.4, lane: 2.2, opacity: 0.3, lit: 0, pull: 0.015, order: 3, behind: true },
@@ -230,7 +234,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
     // A narrow picture needs more distance for the same place.
     const size = sizeNow();
     const narrow = Math.max(1, Math.min(1.35, 1.1 / (size.width / size.height)));
-    return limited({ x: at.x, z: at.z, bearing: view.bearing, pitch: view.pitch, distance: view.distance * narrow }, limits);
+    return limited({ x: at.x + view.focus[0], z: at.z + view.focus[1], bearing: view.bearing, pitch: view.pitch, distance: view.distance * narrow }, limits);
   };
 
   const tourInfo = (): TourInfo | null => {

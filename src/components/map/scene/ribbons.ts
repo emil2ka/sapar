@@ -30,9 +30,12 @@ uniform vec2 uViewport;
 uniform float uWidth;
 uniform float uLane;
 uniform float uPull;
+uniform float uFocus; // distance to the middle of the picture
 out vec3 vWorld;
 out vec2 vLine;
 flat out vec4 vColor;
+out float vFull;
+out float vNarrow;
 
 void main() {
   vec3 toEye = uCamera - position;
@@ -46,9 +49,13 @@ void main() {
   vec2 dir = (b.xy / max(b.w, 1e-4) - a.xy / max(a.w, 1e-4)) * uViewport;
   dir = length(dir) > 1e-5 ? normalize(dir) : vec2(1.0, 0.0);
   vec2 normal = vec2(dir.y, -dir.x);
-  float half_ = (aColor.a > 2.5 ? max(uWidth, NIGHT_WIDTH) : uWidth) * 0.5 + 1.0;
+  // Far behind the middle of the picture the line gets thinner, as a real road would.
+  float narrow = clamp(pow(uFocus * 1.7 / d, 0.65), 0.30, 1.0);
+  vNarrow = narrow;
+  vFull = (aColor.a > 2.5 ? max(uWidth, NIGHT_WIDTH) : uWidth) * narrow;
+  float half_ = vFull * 0.5 + 1.0;
   vLine = vec2(aLine.x * half_, aLine.y);
-  a.xy += normal * (aLine.x * half_ + uLane) * 2.0 / uViewport * a.w;
+  a.xy += normal * (aLine.x * half_ + uLane * narrow) * 2.0 / uViewport * a.w;
   gl_Position = a;
 }
 `;
@@ -60,26 +67,28 @@ const float NIGHT_WIDTH = ${night.width.toFixed(2)};
 const float NIGHT_EDGE = ${night.edge.toFixed(2)};
 const float NIGHT_OPACITY = ${night.insideOpacity.toFixed(3)};
 const vec3 NIGHT_INSIDE = ${glslColor(night.inside)};
+const vec3 NIGHT_COLOR = ${glslColor(night.color)};
 `;
 
 const fragmentShader = /* glsl */ `
 ${COMMON}
 ${AIR}
 ${LOOK}
-uniform float uWidth;
 uniform float uDash;     // kilometres per unit of the pattern
 uniform float uOpacity;
 uniform float uLit;      // 0 = keeps its colour at night, 1 = lit like the ground
 in vec3 vWorld;
 in vec2 vLine;
 flat in vec4 vColor;
+in float vFull;
+in float vNarrow;
 out vec4 outColor;
 
 void main() {
   float px = abs(vLine.x);
   int pattern = int(vColor.a + 0.5);
   bool night = pattern >= 3;
-  float edge = (night ? max(uWidth, NIGHT_WIDTH) : uWidth) * 0.5;
+  float edge = vFull * 0.5;
   float alpha = 1.0 - smoothstep(edge - 0.6, edge + 0.6, px);
   float u = vLine.y / uDash;
   float aa = fwidth(u);
@@ -88,11 +97,13 @@ void main() {
   float ink = 1.0;
   if (dash == 1) ink = mix(GAP, 1.0, smoothstep(0.0, aa, abs(fract(u / 5.5) - 0.5) * 5.5 - 0.75));
   if (dash == 2) ink = mix(GAP, 1.0, smoothstep(0.0, aa, abs(fract(u / 3.0) - 0.5) * 3.0 - 0.75));
+  // Far away the dashes are closer than pixels: a plain line instead of a comb.
+  ink = mix(0.8, ink, smoothstep(0.80, 0.42, aa));
   vec3 color = vColor.rgb;
   if (night) {
     // Driven in the dark: two thin edges around a dark middle.
-    float inner = 1.0 - smoothstep(edge - NIGHT_EDGE - 0.4, edge - NIGHT_EDGE + 0.4, px);
-    color = mix(color, NIGHT_INSIDE, inner);
+    float inner = 1.0 - smoothstep(edge - NIGHT_EDGE * vNarrow - 0.4, edge - NIGHT_EDGE * vNarrow + 0.4, px);
+    color = mix(NIGHT_COLOR, NIGHT_INSIDE, inner);
     alpha *= mix(1.0, NIGHT_OPACITY, inner);
   } else {
     alpha *= ink;

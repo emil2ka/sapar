@@ -23,7 +23,7 @@ const MAX_BYTES = 120 * 1024;
 const MAX_TRIANGLES = 12_000;
 const MAX_TOTAL = 900 * 1024;
 /** Triangles of spruce.glb. */
-const TREE_TRIANGLES = 18;
+const TREE_TRIANGLES = 15;
 
 /** 2048 steps per half size: a millimetre on the car, a metre on a canyon. */
 const STEPS = 2047;

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { DAY_STYLES, daySlot, dayStyle, MAP_COLORS } from "@/components/map/palette";
+import { DAY_STYLES, daySlot, dayStyle, MAP_COLORS, ROUTE_LOOK } from "@/components/map/palette";
 import { EMPTY_NETWORK, EMPTY_PLAN_ROADS } from "@/components/map/roads";
 import { buildStyle, reliefLight, terrainBounds, TERRAIN_TILES } from "@/components/map/style";
 
@@ -73,12 +73,36 @@ describe("palette", () => {
     const css = readFileSync(path.resolve(import.meta.dirname, "../../src/app/globals.css"), "utf8");
     const token = (name: string) => css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, "i"))?.[1];
     expect(MAP_COLORS.ground).toBe(token("ground"));
-    expect(MAP_COLORS.accent).toBe(token("accent"));
-    expect(MAP_COLORS.onAccent).toBe(token("on-accent"));
   });
+
+  // Relative luminance and contrast of WCAG 2.
+  const luminance = (hex: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = Number.parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const contrast = (a: string, b: string) => {
+    const [high, low] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (high + 0.05) / (low + 0.05);
+  };
 
   it("tells days apart without colour", () => {
     expect(new Set(DAY_STYLES.map((day) => JSON.stringify(day.dash))).size).toBe(DAY_STYLES.length);
+    const light = DAY_STYLES.map((day) => luminance(day.color));
+    expect(light[0] / light[1]).toBeGreaterThan(1.4);
+    expect(light[1] / light[2]).toBeGreaterThan(1.4);
+  });
+
+  it("is readable: lines on the map, numbers on marks, words about the night", () => {
+    for (const { color } of DAY_STYLES) {
+      expect(contrast(color, MAP_COLORS.ground)).toBeGreaterThan(4.5);
+      expect(contrast(color, MAP_COLORS.onDay)).toBeGreaterThan(4.5);
+      expect(contrast(color, ROUTE_LOOK.casing)).toBeGreaterThan(4.5);
+    }
+    expect(contrast(ROUTE_LOOK.night.color, "#192420")).toBeGreaterThan(4.5);
+    expect(contrast(MAP_COLORS.network, MAP_COLORS.ground)).toBeGreaterThan(3);
   });
 
   it("maps any day to a style", () => {

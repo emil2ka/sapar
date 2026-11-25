@@ -18,7 +18,7 @@ const FOV = 36;
 const MIN_SIDE_FOV = 30;
 const MAX_FOV = 56;
 
-export const MIN_DISTANCE = 2.6;
+export const MIN_DISTANCE = 0.8;
 export const MAX_DISTANCE = 420;
 export const MIN_PITCH = 0;
 export const MAX_PITCH = 80;

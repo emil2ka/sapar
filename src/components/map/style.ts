@@ -130,7 +130,7 @@ function roadLayers(): LayerSpecification[] {
       source: PLAN_SOURCE,
       filter: ["all", active, ["get", "dark"]],
       layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": byDay, "line-width": night.width, "line-offset": LANE_OFFSET },
+      paint: { "line-color": night.color, "line-width": night.width, "line-offset": LANE_OFFSET },
     },
     {
       id: "plan-dark-inside",
