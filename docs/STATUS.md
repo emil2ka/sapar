@@ -14,7 +14,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | N10 | IN_PROGRESS | see git log | CI workflow (lint, typecheck, test, pack:validate, build on Node 24); fast-check engine invariants: 60 random trips (42 planned, 18 infeasible) + determinism | APK build in Actions waits for Emil's android/ (E1a); offline Playwright + /lab waits for UI |
 | N9 | DONE | see git log | pack:validate OK (demo-1.1.0); vitest 130/130 (n9-transfer.test.ts) | real transfer prices unknown |
 | N8 | DONE (optimizer part; slack/plan B/daylight shipped in C0) | see git log | vitest 108/108 (n8-night.test.ts), typecheck, lint, build | — |
-| N2 | DONE (except #3 → n4-n5-client session) | see git log | vitest 104/104 (n2-fixes.test.ts), typecheck, lint, build | — |
+| N2 | DONE (#3 in eac695a) | see git log | vitest 104/104 (n2-fixes.test.ts), typecheck, lint, build | — |
 | B05 | DONE | see git log | vitest 79/79 (18 API integration), typecheck, lint, build; prod-server smoke of all 4 routes | Supabase project + AI key not provisioned (memory store / manual classification until then) |
 | B02 | DONE | see git log | pack:validate OK; vitest 61/61 incl. built-pack checks; 3-day plan ≈32 ms | — |
 | B04 | DONE | see git log | vitest 52/52 (T05, T06 + replan cases), typecheck, lint, build | A to confirm expense categories + Proposal.fingerprint |
