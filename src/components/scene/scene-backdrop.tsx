@@ -18,10 +18,9 @@ type SceneBackdropProps = { scene: SceneName; phase: ScenePhase; className?: str
  */
 export function SceneBackdrop({ scene, phase, className }: SceneBackdropProps) {
   return (
-    <picture aria-hidden="true">
+    <picture>
       <source media="(min-width: 64rem)" srcSet={`/scenes/wide-${phase}.webp`} />
-      {/* A static local file with two crops: next/image would add a server the APK does not have. */}
-      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {/* A static local file with two crops: next/image would need a server the APK does not have. */}
       <img
         src={`/scenes/${PORTRAIT[scene][phase]}.webp`}
         alt=""
