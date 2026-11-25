@@ -256,24 +256,34 @@ function search(ctx: Context): PlanResult {
   ];
   const complete: SearchState[] = [];
   let expansions = 0;
-  let truncated = false;
+  /** Expansion cap hit: search stops. */
+  let capped = false;
+  /** Beam dropped states: a missing plan is not proof of infeasibility. */
+  let cut = false;
 
-  while (frontier.length > 0 && !truncated) {
+  while (frontier.length > 0 && !capped) {
     const next: SearchState[] = [];
     for (const state of frontier) {
       for (const child of expand(state, ctx)) {
         expansions += 1;
         if (expansions > MAX_EXPANSIONS) {
-          truncated = true;
+          capped = true;
           break;
         }
         (child.done ? complete : next).push(child);
       }
-      if (truncated) break;
+      if (capped) break;
     }
-    const pruned = pruneDominated(next).sort((a, b) => compareStates(a, b, ctx));
-    if (pruned.length > BEAM_WIDTH) truncated = true;
-    frontier = pruned.slice(0, BEAM_WIDTH);
+    // One beam per day: "close the day" states must not be crowded out by "visit one more" states
+    // of an earlier day, or multi-day plans never reach their last day.
+    const byDay = new Map<number, SearchState[]>();
+    for (const state of pruneDominated(next)) byDay.set(state.day, [...(byDay.get(state.day) ?? []), state]);
+    frontier = [];
+    for (const day of [...byDay.keys()].sort((a, b) => a - b)) {
+      const ranked = (byDay.get(day) as SearchState[]).sort((a, b) => compareStates(a, b, ctx));
+      if (ranked.length > BEAM_WIDTH) cut = true;
+      frontier.push(...ranked.slice(0, BEAM_WIDTH));
+    }
   }
 
   const plans: Plan[] = [];
@@ -298,7 +308,7 @@ function search(ctx: Context): PlanResult {
   }
 
   if (plans.length > 0) return { ok: true, plans };
-  return truncated
+  return capped || cut
     ? fail("search_exhausted", "Поиск остановлен по лимиту, допустимый маршрут не найден. Попробуйте ослабить ограничения.", {
         expansions,
       })
