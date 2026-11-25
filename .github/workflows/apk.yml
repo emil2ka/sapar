@@ -42,8 +42,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - if: steps.wrapper.outputs.present == 'true'
-        uses: android-actions/setup-android@v3
+      # ubuntu-latest already has the Android SDK; setup-android@v3 fails on the removed `tools` package.
       # Same debug key for every build, so a new APK installs over the previous one.
       - if: steps.wrapper.outputs.present == 'true'
         uses: actions/cache@v4
