@@ -26,7 +26,9 @@ export const PlaceMarkers = memo(function PlaceMarkers({ handle, markers, select
   useEffect(
     () =>
       handle.watchView(({ size, project }) => {
-        const next = placeLabels(markers, selectedId, size, project);
+        // Not under the buttons on the right and the attribution at the bottom.
+        const free = { width: size.width - 56, height: size.height - 30 };
+        const next = placeLabels(markers, selectedId, free, project);
         setLabels((before) => (sameLabels(before, next) ? before : next));
       }),
     [handle, markers, selectedId],
