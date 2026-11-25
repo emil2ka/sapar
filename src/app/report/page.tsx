@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
-import { ReportPlaceholder } from "@/components/shell/sections";
+import { Suspense } from "react";
+import { ReportFallback, ReportScreen } from "@/components/report/report-screen";
 
 export const metadata: Metadata = { title: "Отзыв" };
 
 export default function ReportPage() {
-  return <ReportPlaceholder />;
+  return (
+    <Suspense fallback={<ReportFallback />}>
+      <ReportScreen />
+    </Suspense>
+  );
 }
