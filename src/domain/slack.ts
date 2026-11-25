@@ -23,8 +23,13 @@ type DayNode = { poiId: string; departureMin: number | null; visitMinutes: numbe
 
 export function computeSlack(plan: Plan, input: TripInput, pack: RegionPack): StopSlack[] {
   const poiById = new Map(pack.pois.map((p) => [p.id, p]));
-  const edgeDuration = (from: string, to: string) =>
-    from === to ? 0 : (pack.edges.find((e) => e.id === `${from}__${to}`)?.durationMin ?? null);
+  // Transfer POIs (jeep, gondola) are left from their transfer point: the car is there.
+  const routeNode = (id: string) => poiById.get(id)?.transfer?.fromPoiId ?? id;
+  const edgeDuration = (fromId: string, toId: string) => {
+    const from = routeNode(fromId);
+    const to = routeNode(toId);
+    return from === to ? 0 : (pack.edges.find((e) => e.id === `${from}__${to}`)?.durationMin ?? null);
+  };
   const isBase = (id: string) => pack.overnightBaseIds.includes(id);
   const nightDriving = input.nightDriving ?? DEFAULT_NIGHT_DRIVING;
   const result: StopSlack[] = [];
@@ -42,12 +47,18 @@ export function computeSlack(plan: Plan, input: TripInput, pack: RegionPack): St
 
     const nodes: DayNode[] = [
       { poiId: dayStartNode, departureMin: startDeparture, visitMinutes: 0, isStart: true },
-      ...attractions.map((s) => ({
-        poiId: s.poiId,
-        departureMin: s.departureMinute,
-        visitMinutes: (poiById.get(s.poiId) as POI | undefined)?.visitMinutes ?? s.departureMinute - s.arrivalMinute,
-        isStart: false,
-      })),
+      ...attractions.map((s) => {
+        // Transfer stops carry times at the POI; the car leaves the transfer point after the way back.
+        const transfer = (poiById.get(s.poiId) as POI | undefined)?.transfer;
+        const half = transfer ? Math.round(transfer.durationMin / 2) : 0;
+        const back = transfer ? transfer.durationMin - half : 0;
+        return {
+          poiId: s.poiId,
+          departureMin: s.departureMinute + back,
+          visitMinutes: s.departureMinute - s.arrivalMinute + half + back,
+          isStart: false,
+        };
+      }),
     ];
     if (nodes.length === 1 && endNode === dayStartNode) {
       dayStartNode = endNode;

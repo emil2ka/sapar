@@ -10,7 +10,7 @@
  * - replan never mutates the trip; acceptProposal checks revision + fingerprint and returns a new trip.
  */
 import type { AcceptResult, Failure, PlanDiff, Proposal, ReplanChanges, ReplanResult } from "./contracts";
-import { composeBreakdown, fitsBudget, poiFeeKzt, ZERO_COST, type CostParts } from "./costs";
+import { composeBreakdown, fitsBudget, poiFeeKzt, routeNodeOf, transferCostKzt, ZERO_COST, type CostParts } from "./costs";
 import { deriveEventEffects } from "./events";
 import { DAY_START_MINUTE, searchFromSeed, WARNING } from "./optimizer";
 import { validatePack } from "./pack";
@@ -195,7 +195,13 @@ function deriveHistory(trip: Trip, pack: RegionPack): History {
   const remainingStops = stops.slice(frozenIndex + 1).filter((s) => s.status === "planned");
 
   // Path actually driven: start → visited attractions and past overnights → current position.
-  const pathNodes = [trip.input.startId, ...frozenStops.filter((s) => s.status !== "skipped").map((s) => s.poiId), trip.currentPoiId];
+  // A transfer POI was reached from its transfer point, so the car only went there.
+  const poiById = new Map(pack.pois.map((p) => [p.id, p]));
+  const pathNodes = [
+    trip.input.startId,
+    ...frozenStops.filter((s) => s.status !== "skipped").map((s) => routeNodeOf(poiById.get(s.poiId), s.poiId)),
+    routeNodeOf(poiById.get(trip.currentPoiId), trip.currentPoiId),
+  ];
   const legs = collapse(pathNodes);
   const edgeById = new Map(pack.edges.map((e) => [e.id, e]));
   const traveledEdges: Edge[] = [];
@@ -276,13 +282,17 @@ function committedCosts(trip: Trip, history: History, pack: RegionPack): Committ
     const poi = poiById.get(id);
     return sum + (poi ? (poiFeeKzt(poi, input.people) ?? 0) : 0);
   }, 0);
+  const visitedTransfers = history.visitedIds.reduce((sum, id) => {
+    const poi = poiById.get(id);
+    return sum + (poi ? transferCostKzt(poi, input.people) : 0);
+  }, 0);
 
   const parts: CostParts = {
     fuel,
     food,
     lodging,
     fees: Math.max(actual.fees, visitedFees),
-    transfer: actual.transfer,
+    transfer: Math.max(actual.transfer, visitedTransfers),
     other: actual.other,
   };
   const spendingAbovePlan =
@@ -290,7 +300,7 @@ function committedCosts(trip: Trip, history: History, pack: RegionPack): Committ
     uncovered.food > foodRate * countNot(range(1, trip.currentDay), foodPaid) ||
     uncovered.lodging > nightRate * countNot(range(1, trip.currentDay - 1), nightsPaid) ||
     actual.fees > visitedFees ||
-    actual.transfer > 0 ||
+    actual.transfer > visitedTransfers ||
     actual.other > 0;
   return { parts, fuelCreditKzt, spendingAbovePlan };
 }
@@ -324,7 +334,8 @@ function computeDiff(args: {
   // Old suffix estimate from the same position, priced with today's pack (closures ignored for comparison).
   const edgeById = new Map(pack.edges.map((e) => [e.id, e]));
   const poiById = new Map(pack.pois.map((p) => [p.id, p]));
-  const oldLegs = collapse([trip.currentPoiId, ...history.remainingStops.map((s) => s.poiId), input.endId]);
+  const routeNode = (id: string) => routeNodeOf(poiById.get(id), id);
+  const oldLegs = collapse([routeNode(trip.currentPoiId), ...history.remainingStops.map((s) => routeNode(s.poiId)), input.endId]);
   const oldEdges = oldLegs.slice(1).map((to, i) => edgeById.get(`${oldLegs[i]}__${to}`));
   const oldRouteKnown = oldEdges.every((e) => e !== undefined);
   const oldDistance = oldEdges.reduce((sum, e) => sum + (e?.distanceM ?? 0), 0);
@@ -333,9 +344,13 @@ function computeDiff(args: {
     const poi = poiById.get(id);
     return sum + (poi ? (poiFeeKzt(poi, input.people) ?? 0) : 0);
   }, 0);
+  const oldTransfers = oldIds.reduce((sum, id) => {
+    const poi = poiById.get(id);
+    return sum + (poi ? transferCostKzt(poi, input.people) : 0);
+  }, 0);
   const oldCost = composeBreakdown(
     args.committed.parts,
-    { distanceM: oldDistance, feesKzt: oldFees, fuelCreditKzt: args.committed.fuelCreditKzt },
+    { distanceM: oldDistance, feesKzt: oldFees, transferKzt: oldTransfers, fuelCreditKzt: args.committed.fuelCreditKzt },
     input,
   );
 

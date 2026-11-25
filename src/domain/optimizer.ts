@@ -14,7 +14,7 @@
  * was found, the result is `search_exhausted`, not `infeasible`.
  */
 import type { Failure, PlanResult } from "./contracts";
-import { composeBreakdown, fitsBudget, fixedTripCostsKzt, poiFeeKzt, suffixFuelKzt, sumParts, ZERO_COST, type CostParts } from "./costs";
+import { composeBreakdown, fitsBudget, fixedTripCostsKzt, poiFeeKzt, suffixFuelKzt, sumParts, transferCostKzt, ZERO_COST, type CostParts } from "./costs";
 import { DEFAULT_NIGHT_DRIVING, sunTimes, tripDate } from "./daylight";
 import { deriveEventEffects, type EventEffects } from "./events";
 import { validatePack } from "./pack";
@@ -47,6 +47,8 @@ export const WARNING = {
   priceReported: "price_reported",
   /** Emergency route home that breaks the daily limit (replan only). */
   overDailyLimit: "over_daily_limit",
+  /** Price/duration of a transfer (jeep, gondola) is a demo estimate. */
+  transferEstimate: "transfer_estimate",
   /** Emergency route home that does not fit the budget with reserve (replan only). */
   overBudget: "over_budget",
   /** A leg ends after sunset (nightDriving "avoid" or "allow"). */
@@ -70,6 +72,7 @@ type SearchState = {
   distanceM: number;
   driveMinutes: number;
   feesKzt: number;
+  transferKzt: number;
   /** Minutes driven after sunset (at the leg's destination). */
   nightDriveMin: number;
   warnings: string[];
@@ -229,9 +232,10 @@ function buildContext(
   const dayStarts = [...new Set([seed.node, input.startId, ...bases])];
   const dayEnds = [...new Set([input.endId, ...bases])];
   const minDayMinutes = (poi: POI): number => {
-    const legIn = Math.min(...dayStarts.map((s) => ctxEdge(edgeByKey, s, poi.id)?.durationMin ?? Infinity));
-    const legOut = Math.min(...dayEnds.map((e) => ctxEdge(edgeByKey, poi.id, e)?.durationMin ?? Infinity));
-    return legIn + visitOf(poi) + legOut;
+    const node = poi.transfer?.fromPoiId ?? poi.id;
+    const legIn = Math.min(...dayStarts.map((s) => ctxEdge(edgeByKey, s, node)?.durationMin ?? Infinity));
+    const legOut = Math.min(...dayEnds.map((e) => ctxEdge(edgeByKey, node, e)?.durationMin ?? Infinity));
+    return legIn + (poi.transfer?.durationMin ?? 0) + visitOf(poi) + legOut;
   };
 
   const nonAttraction = new Set([input.startId, input.endId, seed.node, ...pack.overnightBaseIds]);
@@ -240,9 +244,11 @@ function buildContext(
     if (excluded.has(poi.id)) return "уже посещено, пропущено или исключено";
     if (nonAttraction.has(poi.id)) return "это база, текущая точка или старт/финиш";
     if (effects.closedPoiIds.has(poi.id)) return "закрыто (подтверждено)";
-    if (poi.access !== "car") return "нет подтверждённого доступа на автомобиле";
+    const viaTransfer = poi.access === "transfer" && poi.transfer !== undefined;
+    if (poi.access !== "car" && !viaTransfer) return "нет подтверждённого доступа на автомобиле";
+    if (viaTransfer && effects.closedPoiIds.has(poi.transfer?.fromPoiId ?? "")) return "точка трансфера закрыта";
     if (feeOf(poi) === null) return "неизвестна стоимость входа";
-    if (!distToEnd.has(poi.id)) return "нет доступных дорог";
+    if (!distToEnd.has(poi.transfer?.fromPoiId ?? poi.id)) return "нет доступных дорог";
     const needed = minDayMinutes(poi);
     if (needed > input.dailyMinutes) {
       return Number.isFinite(needed)
@@ -261,6 +267,23 @@ function buildContext(
   }
 
   const committedTotal = sumParts(seed.committed);
+  // A required POI whose cheapest possible round trip (seed → it → end) already breaks the budget is
+  // proven infeasible; say so instead of letting the beam give up with search_exhausted.
+  const distFromSeed = shortestDistancesFrom(seed.node, pack.pois, edgeByKey);
+  const unaffordable = seed.requiredPoiIds.flatMap((id) => {
+    const poi = poiById.get(id) as POI;
+    const node = poi.transfer?.fromPoiId ?? poi.id;
+    const meters = (distFromSeed.get(node) ?? Infinity) + (distToEnd.get(node) ?? Infinity);
+    const minimum =
+      committedTotal +
+      (feeOf(poi) ?? 0) +
+      transferCostKzt(poi, input.people) +
+      suffixFuelKzt(meters, input, seed.fuelCreditKzt ?? 0);
+    return Math.round(minimum) + input.reserveKzt > input.budgetKzt
+      ? [{ id, reason: `не хватает бюджета: минимум ${Math.round(minimum)} ₸ + резерв ${input.reserveKzt} ₸ при бюджете ${input.budgetKzt} ₸` }]
+      : [];
+  });
+  if (unaffordable.length > 0) return fail("infeasible", "Обязательные точки не помещаются в бюджет", { required: unaffordable });
   if (Math.round(committedTotal) + input.reserveKzt > input.budgetKzt) {
     return fail("infeasible", "Бюджет не покрывает уже понесённые и обязательные расходы (питание, проживание) и резерв", {
       committed: seed.committed,
@@ -305,6 +328,7 @@ function search(ctx: Context): PlanResult {
       distanceM: 0,
       driveMinutes: 0,
       feesKzt: 0,
+      transferKzt: 0,
       nightDriveMin: 0,
       warnings: ctx.pack.version.startsWith("demo") ? [`${WARNING.demoData}:${ctx.pack.regionId}`] : [],
       done: false,
@@ -376,9 +400,45 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
   const dayLimit = DAY_START_MINUTE + input.dailyMinutes;
   const children: SearchState[] = [];
 
-  // 1. Visit an attraction.
+  // 1a. Visit by transfer (jeep, gondola) from the current node; the car stays and we come back here.
   for (const poi of ctx.attractions) {
-    if (state.visited.includes(poi.id)) continue;
+    const transfer = poi.transfer;
+    if (!transfer || poi.access !== "transfer" || state.visited.includes(poi.id) || transfer.fromPoiId !== state.node) continue;
+    const half = Math.round(transfer.durationMin / 2);
+    const arrival = state.clock + half;
+    const visitMinutes = ctx.visitOf(poi);
+    const visitStart = fitOpeningWindow(poi, ctx.weekdayByDay[state.day - 1], arrival, visitMinutes);
+    if (visitStart === null) continue;
+    const departure = visitStart + visitMinutes;
+    const back = departure + (transfer.durationMin - half);
+    if (back > dayLimit || !canCloseDay(state.node, back, state.day, ctx)) continue;
+    const night = Math.min(transfer.durationMin - half, Math.max(0, back - ctx.sunsetAt(state.node, state.day)));
+    if (night > 0 && ctx.nightDriving === "forbid") continue;
+    const feesKzt = state.feesKzt + (ctx.feeOf(poi) as number);
+    const transferKzt = state.transferKzt + transferCostKzt(poi, input.people);
+    if (!withinBudgetBound(state.distanceM, feesKzt + transferKzt, state.node, ctx)) continue;
+
+    const warnings = [...state.warnings, `${WARNING.transferEstimate}:${poi.id}`];
+    if (poi.openingWindows === undefined) warnings.push(`${WARNING.openingHoursUnknown}:${poi.id}`);
+    if (ctx.effects.cautionPoiIds.has(poi.id)) warnings.push(`${WARNING.unverifiedClosure}:${poi.id}`);
+    if (ctx.effects.waitByPoi.has(poi.id)) warnings.push(`${WARNING.waitReported}:${poi.id}`);
+    if (night > 0) warnings.push(`${WARNING.nightDriving}:${state.day}`);
+    children.push({
+      ...state,
+      clock: back,
+      // Stop times are at the POI itself; the round-trip transfer is outside them.
+      stops: [...state.stops, { poiId: poi.id, day: state.day, arrivalMinute: arrival, departureMinute: departure, status: "planned" }],
+      visited: [...state.visited, poi.id],
+      feesKzt,
+      transferKzt,
+      nightDriveMin: state.nightDriveMin + night,
+      warnings,
+    });
+  }
+
+  // 1b. Drive to an attraction.
+  for (const poi of ctx.attractions) {
+    if (poi.access !== "car" || state.visited.includes(poi.id)) continue;
     const edge = ctx.edgeByKey.get(edgeKey(state.node, poi.id));
     if (!edge) continue;
     const arrival = state.clock + edge.durationMin;
@@ -392,7 +452,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
     if (night > 0 && ctx.nightDriving === "forbid") continue;
     const feesKzt = state.feesKzt + (ctx.feeOf(poi) as number);
     const distanceM = state.distanceM + edge.distanceM;
-    if (!withinBudgetBound(distanceM, feesKzt, poi.id, ctx)) continue;
+    if (!withinBudgetBound(distanceM, feesKzt + state.transferKzt, poi.id, ctx)) continue;
 
     const warnings = [...state.warnings];
     if (poi.openingWindows === undefined) warnings.push(`${WARNING.openingHoursUnknown}:${poi.id}`);
@@ -427,7 +487,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
     const night = edge ? nightMinutes(arrival, edge.durationMin, target, state.day, ctx) : 0;
     if (night > 0 && ctx.nightDriving === "forbid") continue;
     const distanceM = state.distanceM + (edge?.distanceM ?? 0);
-    if (!withinBudgetBound(distanceM, state.feesKzt, target, ctx)) continue;
+    if (!withinBudgetBound(distanceM, state.feesKzt + state.transferKzt, target, ctx)) continue;
 
     const warnings = [...state.warnings];
     if (edge && ctx.effects.cautionEdgeIds.has(edge.id)) warnings.push(`${WARNING.unverifiedClosure}:${edge.id}`);
@@ -464,10 +524,10 @@ function canCloseDay(node: string, clock: number, day: number, ctx: Context): bo
 }
 
 /** Admissible bound: cost so far + cheapest possible fuel home must leave room for the reserve. */
-function withinBudgetBound(distanceM: number, feesKzt: number, node: string, ctx: Context): boolean {
+function withinBudgetBound(distanceM: number, spentKzt: number, node: string, ctx: Context): boolean {
   const remaining = ctx.distToEnd.get(node);
   if (remaining === undefined) return false;
-  const lowerBound = ctx.committedTotal + feesKzt + suffixFuelKzt(distanceM + remaining, ctx.input, ctx.seed.fuelCreditKzt ?? 0);
+  const lowerBound = ctx.committedTotal + spentKzt + suffixFuelKzt(distanceM + remaining, ctx.input, ctx.seed.fuelCreditKzt ?? 0);
   return Math.round(lowerBound) + ctx.input.reserveKzt <= ctx.input.budgetKzt;
 }
 
@@ -498,6 +558,7 @@ function pruneDominated(states: SearchState[]): SearchState[] {
           other.clock <= state.clock &&
           other.distanceM <= state.distanceM &&
           other.feesKzt <= state.feesKzt &&
+          other.transferKzt <= state.transferKzt &&
           other.nightDriveMin <= state.nightDriveMin &&
           (other.clock < state.clock ||
             other.distanceM < state.distanceM ||
@@ -539,7 +600,7 @@ function scoreState(state: SearchState, ctx: Context): number {
       ? 0
       : visited.reduce((s, p) => s + [p.infrastructure.parking, p.infrastructure.toilet, p.infrastructure.food].filter((v) => v === true).length / 3, 0) / n;
   const fuel = suffixFuelKzt(state.distanceM, input, ctx.seed.fuelCreditKzt ?? 0);
-  const cost = clamp01((ctx.committedTotal + state.feesKzt + fuel) / input.budgetKzt);
+  const cost = clamp01((ctx.committedTotal + state.feesKzt + state.transferKzt + fuel) / input.budgetKzt);
   const drive = clamp01(state.driveMinutes / (input.dailyMinutes * input.days));
   const crowd = visited.reduce((s, p) => s + (effects.crowdByPoi.get(p.id) ?? 0), 0) / n;
   const uncertainty =
@@ -589,7 +650,7 @@ function idleDays(state: SearchState, ctx: Context): number {
 function toPlan(state: SearchState, ctx: Context): Plan {
   const cost = composeBreakdown(
     ctx.seed.committed,
-    { distanceM: state.distanceM, feesKzt: state.feesKzt, fuelCreditKzt: ctx.seed.fuelCreditKzt },
+    { distanceM: state.distanceM, feesKzt: state.feesKzt, transferKzt: state.transferKzt, fuelCreditKzt: ctx.seed.fuelCreditKzt },
     ctx.input,
   );
   const key = routeKey(state.stops);
@@ -625,6 +686,26 @@ function shortestDistancesTo(target: string, pois: POI[], edges: Map<string, Edg
     for (const edge of incoming.get(current) ?? []) {
       const candidate = (dist.get(current) as number) + edge.distanceM;
       if (candidate < (dist.get(edge.from) ?? Infinity)) dist.set(edge.from, candidate);
+    }
+  }
+  return dist;
+}
+
+function shortestDistancesFrom(source: string, pois: POI[], edges: Map<string, Edge>): Map<string, number> {
+  const dist = new Map<string, number>([[source, 0]]);
+  const done = new Set<string>();
+  const outgoing = new Map<string, Edge[]>();
+  for (const edge of edges.values()) outgoing.set(edge.from, [...(outgoing.get(edge.from) ?? []), edge]);
+  while (done.size < pois.length) {
+    let current: string | null = null;
+    for (const [node, d] of dist) {
+      if (!done.has(node) && (current === null || d < (dist.get(current) as number))) current = node;
+    }
+    if (current === null) break;
+    done.add(current);
+    for (const edge of outgoing.get(current) ?? []) {
+      const candidate = (dist.get(current) as number) + edge.distanceM;
+      if (candidate < (dist.get(edge.to) ?? Infinity)) dist.set(edge.to, candidate);
     }
   }
   return dist;

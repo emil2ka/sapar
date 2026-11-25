@@ -23,6 +23,15 @@ export function findPackIntegrityIssues(pack: RegionPack): string[] {
     if (!poiIds.has(edge.to)) issues.push(`edge ${edge.id} references unknown to: ${edge.to}`);
   }
 
+  const poiById = new Map(pack.pois.map((p) => [p.id, p]));
+  for (const poi of pack.pois) {
+    if (!poi.transfer) continue;
+    const from = poiById.get(poi.transfer.fromPoiId);
+    if (!from) issues.push(`POI ${poi.id} transfer starts at unknown POI ${poi.transfer.fromPoiId}`);
+    else if (from.access !== "car") issues.push(`POI ${poi.id} transfer starts at non-car POI ${from.id}`);
+    if (poi.access !== "transfer") issues.push(`POI ${poi.id} has a transfer but access is ${poi.access}`);
+  }
+
   for (const baseId of pack.overnightBaseIds) {
     if (!poiIds.has(baseId)) issues.push(`unknown overnight base: ${baseId}`);
   }

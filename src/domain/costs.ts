@@ -63,13 +63,14 @@ export function roundBreakdown(parts: CostParts): CostBreakdown {
  */
 export function composeBreakdown(
   committed: CostParts,
-  suffix: { distanceM: number; feesKzt: number; fuelCreditKzt?: number },
+  suffix: { distanceM: number; feesKzt: number; fuelCreditKzt?: number; transferKzt?: number },
   input: FuelInput,
 ): CostBreakdown {
   return roundBreakdown({
     ...committed,
     fuel: committed.fuel + suffixFuelKzt(suffix.distanceM, input, suffix.fuelCreditKzt ?? 0),
     fees: committed.fees + suffix.feesKzt,
+    transfer: committed.transfer + (suffix.transferKzt ?? 0),
   });
 }
 
@@ -92,6 +93,16 @@ export function buildCostBreakdown(args: {
     { distanceM: args.distanceM, feesKzt: args.feesKzt },
     args.input,
   );
+}
+
+/** Group cost of a POI's transfer (e.g. jeep from Saty), 0 when the POI has none. */
+export function transferCostKzt(poi: Pick<POI, "transfer">, people: number): number {
+  return poi.transfer ? poi.transfer.priceKzt * people : 0;
+}
+
+/** Where a vehicle actually goes for a POI: the transfer's departure point, or the POI itself. */
+export function routeNodeOf(poi: Pick<POI, "id" | "transfer"> | undefined, fallbackId: string): string {
+  return poi?.transfer?.fromPoiId ?? fallbackId;
 }
 
 /** Hard budget constraint: planned expenses plus reserve must fit the budget. */
