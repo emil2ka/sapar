@@ -3,18 +3,35 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { DAY_STYLES, daySlot, dayStyle, MAP_COLORS } from "@/components/map/palette";
 import { EMPTY_NETWORK, EMPTY_PLAN_ROADS } from "@/components/map/roads";
-import { buildStyle } from "@/components/map/style";
+import { buildStyle, reliefLight, terrainBounds, TERRAIN_TILES } from "@/components/map/style";
 
-const style = buildStyle({ network: EMPTY_NETWORK, plan: EMPTY_PLAN_ROADS });
+const style = buildStyle({ network: EMPTY_NETWORK, plan: EMPTY_PLAN_ROADS }, "");
+const terrain = JSON.parse(readFileSync(path.resolve(import.meta.dirname, "../../public/packs/almaty/terrain/terrain.json"), "utf8"));
 
 describe("buildStyle", () => {
   it("needs nothing from the network", () => {
     expect(JSON.stringify(style)).not.toMatch(/https?:/);
     expect(style.glyphs).toBeUndefined();
     expect(style.sprite).toBeUndefined();
-    expect(Object.values(style.sources).map((source) => source.type)).toEqual(["geojson", "geojson"]);
+    expect(Object.values(style.sources).map((source) => source.type)).toEqual(["raster-dem", "image", "image", "geojson", "geojson"]);
     // Symbol layers need glyphs or sprites; names are HTML.
     expect(style.layers.some((layer) => layer.type === "symbol")).toBe(false);
+  });
+
+  it("describes the elevation tiles that are in the pack", () => {
+    expect(TERRAIN_TILES).toEqual({ minZoom: terrain.minZoom, maxZoom: terrain.maxZoom, grid: terrain.grid });
+    const [west, south, east, north] = terrainBounds();
+    const [w, s, e, n] = terrain.bounds;
+    expect(west <= w && south <= s && east >= e && north >= n).toBe(true);
+  });
+
+  it("marks roads driven in the dark by pattern, above every day", () => {
+    const ids = style.layers.map((layer) => layer.id);
+    const dark = ids.filter((id) => id.startsWith("plan-dark-"));
+    expect(dark).toEqual(["plan-dark-edge", "plan-dark-inside", "plan-dark-rungs"]);
+    expect(Math.min(...dark.map((id) => ids.indexOf(id)))).toBeGreaterThan(ids.indexOf("plan-day-2"));
+    const rungs = style.layers.find((layer) => layer.id === "plan-dark-rungs");
+    expect(rungs?.type === "line" && rungs.paint?.["line-dasharray"]).toBeTruthy();
   });
 
   it("has unique layers over existing sources, ground first and the plan above the network", () => {
@@ -35,6 +52,16 @@ describe("buildStyle", () => {
       layer.type === "line" ? JSON.stringify([layer.paint?.["line-color"], layer.paint?.["line-dasharray"]]) : "",
     );
     expect(new Set(looks).size).toBe(DAY_STYLES.length);
+  });
+});
+
+describe("reliefLight", () => {
+  it("follows the sun and gets weaker after sunset", () => {
+    const noon = reliefLight(180, 24);
+    const night = reliefLight(250, -12);
+    expect(noon.direction).toBe(180);
+    expect(night.exaggeration).toBeLessThan(noon.exaggeration);
+    expect(night.highlight).not.toBe(noon.highlight);
   });
 });
 

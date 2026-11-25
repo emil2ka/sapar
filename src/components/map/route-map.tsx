@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -8,14 +8,32 @@ import { cx } from "@/components/ui/cx";
 import type { Plan, RegionPack } from "@/domain/types";
 import { mapMessages } from "@/i18n/map";
 import { useMessages } from "@/i18n/use-locale";
+import { prefersReducedMotion, type CameraView } from "./camera";
+import { almatyToday, carAt, createClock, type Moment } from "./clock";
 import { buildItinerary } from "./itinerary";
-import { DemoBadge, MapAttribution, MapControls, MapLegend } from "./map-overlay";
+import { DemoBadge, MapAttribution, MapControls, MapLegend, ModeSwitch, type MapMode } from "./map-overlay";
 import { PlaceMarker } from "./place-marker";
 import { placeLabels, placeMarkers, type LabelSide, type PlaceKind } from "./places";
-import { EMPTY_NETWORK, EMPTY_PLAN_ROADS, focusBounds, networkRoads, planRoads, type RoadLayers } from "./roads";
+import {
+  arcRoads,
+  EMPTY_NETWORK,
+  EMPTY_PLAN_ROADS,
+  focusBounds,
+  networkRoads,
+  planRoads,
+  type GeometryIndex,
+  type RoadLayers,
+} from "./roads";
 import { RouteText } from "./route-text";
+import { tourSteps, type TourStep } from "./scene/flight";
+import { buildSchedule, type Drive } from "./scene/schedule";
+import type { TourInfo } from "./scene/scene";
+import { addDays, sunTimes } from "./scene/sun";
+import { TimeBar } from "./time-bar";
+import { TourCard } from "./tour-card";
 import { useMap } from "./use-map";
 import { usePackGeometry } from "./use-pack-geometry";
+import { useScene } from "./use-scene";
 
 export type RouteMapProps = {
   pack: RegionPack;
@@ -31,10 +49,23 @@ export type RouteMapProps = {
   visiblePoiIds?: ReadonlySet<string>;
   /** "external" = the page already shows the same information as text next to the map. */
   textAlternative?: "own" | "external";
+  /** First day of the trip (`TripInput.startDate`), for the sun. Without it: today. */
+  startDate?: string;
+  /** View the map opens with when the person has not chosen one before. */
+  initialMode?: MapMode;
+  /** false = no time slider and no fly-through under the map. */
+  timeControls?: boolean;
 };
 
 const KINDS: readonly PlaceKind[] = ["attraction", "base", "display"];
 const NO_LABELS: ReadonlyMap<string, LabelSide> = new Map();
+const NO_LINES: GeometryIndex = new Map();
+const NO_DRIVES: readonly Drive[] = [];
+const NO_STEPS: readonly TourStep[] = [];
+const MODE_KEY = "sapar.map.view";
+/** Late morning: the sun is up everywhere and still low enough to shape the relief. */
+const OPENING_MINUTE = 11 * 60;
+const REGION_CENTRE: [number, number] = [78.05, 43.6];
 
 /** Map of the region and a plan. Works without a network; without WebGL it becomes a list. */
 export function RouteMap({
@@ -46,21 +77,37 @@ export function RouteMap({
   className,
   visiblePoiIds,
   textAlternative = "own",
+  startDate,
+  initialMode = "flat",
+  timeControls = true,
 }: RouteMapProps) {
   const t = useMessages(mapMessages);
-  const { status: geometryStatus, lines, retry: retryGeometry } = usePackGeometry(pack.geometryAssetUrl);
+  const { status: geometryStatus, geometry, retry: retryGeometry } = usePackGeometry(pack.geometryAssetUrl, pack.version);
+  const lines = geometry?.lines ?? null;
+  const today = useToday();
+  const firstDate = startDate ?? today;
+  const reducedMotion = useReducedMotion();
 
   const itinerary = useMemo(() => (plan === null ? null : buildItinerary(plan, pack.edges)), [plan, pack]);
-  const network = useMemo(
-    () => (lines === null ? { roads: EMPTY_NETWORK, missing: [] } : networkRoads(pack.edges, lines)),
-    [pack, lines],
+  const schedule = useMemo(
+    () => (itinerary === null || firstDate === null ? [] : buildSchedule({ itinerary, pois: pack.pois, lines: lines ?? NO_LINES, startDate: firstDate })),
+    [itinerary, pack, lines, firstDate],
   );
+  const drives = useMemo(
+    () => (schedule.length === 0 ? NO_DRIVES : schedule.flatMap((item) => item.items.filter((entry): entry is Drive => entry.kind === "drive"))),
+    [schedule],
+  );
+  const network = useMemo(() => {
+    if (geometry === null) return { roads: EMPTY_NETWORK, missing: [] };
+    const whole = networkRoads(pack.edges, geometry.lines);
+    return geometry.arcs === null ? whole : { roads: arcRoads(geometry.arcs), missing: whole.missing };
+  }, [pack, geometry]);
   const planLines = useMemo(
     () =>
       lines === null || itinerary === null
         ? { roads: EMPTY_PLAN_ROADS, missing: [] }
-        : planRoads(itinerary.legs, lines, day),
-    [itinerary, lines, day],
+        : planRoads(itinerary.legs, lines, day, (leg) => drives[leg]?.dark ?? []),
+    [itinerary, lines, day, drives],
   );
   const roads = useMemo<RoadLayers>(() => ({ network: network.roads, plan: planLines.roads }), [network, planLines]);
   const markers = useMemo(() => placeMarkers(pack, itinerary, day), [pack, itinerary, day]);
@@ -75,9 +122,42 @@ export function RouteMap({
         : markers.filter((marker) => visiblePoiIds.has(marker.id) || marker.id === selectedPoiId),
     [markers, visiblePoiIds, selectedPoiId],
   );
-
   const label = plan === null ? t.regionMap : t.planMap;
-  const { containerRef, handle, status, retry } = useMap({ places: pack.pois, roads, bounds, label });
+
+  // ---- Flat map and 3D view, one WebGL context at a time ----
+  const [mode, setMode] = useMode(initialMode);
+  const viewRef = useRef<CameraView | null>(null);
+  const [tour, setTour] = useState<TourInfo | null>(null);
+  const [clock] = useState(() => createClock({ day: 1, minute: OPENING_MINUTE }));
+  const {
+    containerRef: sceneRef,
+    handle: scene,
+    status: sceneStatus,
+    progress,
+  } = useScene({
+    enabled: mode === "relief",
+    places: pack.pois,
+    roads,
+    bounds,
+    label,
+    viewRef,
+    currentView: () => flat?.view() ?? null,
+    onTour: (info) => {
+      setTour((before) => (info === null || before === null || info.index !== before.index || info.playing !== before.playing || info.done !== before.done ? info : before));
+      if (info !== null) clock.set({ day: info.day, minute: Math.round(info.minute) });
+    },
+  });
+  const reliefReady = mode === "relief" && sceneStatus === "ready";
+  const reliefFailed = mode === "relief" && sceneStatus === "failed";
+  // The flat map stays on the screen until the 3D view has its first picture, and comes back when that fails.
+  const {
+    containerRef,
+    handle: flat,
+    status: flatStatus,
+    retry,
+  } = useMap({ enabled: !reliefReady, places: pack.pois, roads, bounds, label, viewRef });
+  const handle = reliefReady ? scene : flat;
+  const status = reliefReady ? "ready" : flatStatus;
 
   // Fit once per plan and day. After the page was hidden the previous camera is kept instead.
   const fitKey = `${pack.regionId}@${pack.version}|${plan === null ? "" : `${plan.id}#${plan.revision}`}|${day ?? ""}`;
@@ -92,7 +172,7 @@ export function RouteMap({
   useEffect(() => {
     if (handle === null) return;
     handle.raise(selected?.id ?? null);
-    if (selected !== null) handle.reveal(selected.coordinates);
+    if (selected !== null) handle.visit(selected.id);
   }, [handle, selected]);
 
   const [labels, setLabels] = useState(NO_LABELS);
@@ -101,33 +181,103 @@ export function RouteMap({
     return handle.watchView(({ size, project }) => setLabels(placeLabels(shown, selectedPoiId, size, project)));
   }, [handle, shown, selectedPoiId]);
 
+  // ---- Time of day ----
+  const dateOf = useCallback((planDay: number) => (firstDate === null ? null : addDays(firstDate, planDay - 1)), [firstDate]);
+  const showMoment = useEffectEvent((moment: Moment) => {
+    if (handle === null) return;
+    const date = dateOf(moment.day);
+    if (date !== null) handle.setTime(date, moment.minute);
+    handle.setCar(carAt(schedule.find((item) => item.day === moment.day), moment.minute, lines ?? NO_LINES, pack.pois));
+  });
+  useEffect(() => {
+    showMoment(clock.get());
+    return clock.subscribe(() => {
+      // The fly-through moves the sun and the car itself, every frame.
+      if (tour === null || !tour.playing) showMoment(clock.get());
+    });
+  }, [clock, handle, schedule, lines, tour]);
+
+  // The day in focus is the day of the clock.
+  useEffect(() => {
+    if (day === null || clock.get().day === day) return;
+    clock.set({ day, minute: clock.get().minute });
+  }, [clock, day]);
+
+  const steps = useMemo(() => {
+    const inFocus = schedule.filter((item) => day === null || item.day === day);
+    return inFocus.length === 0 ? NO_STEPS : tourSteps(inFocus);
+  }, [schedule, day]);
+  const canTour = lines !== null && steps.some((step) => step.kind === "drive");
+  // The fly-through was asked for on the flat map: it starts when the 3D view is there.
+  const pendingTour = useRef(false);
+  const startTour = () => {
+    if (scene !== null && reliefReady) {
+      scene.tour.start(steps, lines ?? NO_LINES, new Map(schedule.map((item) => [item.day, item.date])));
+      return;
+    }
+    pendingTour.current = true;
+    setMode("relief");
+  };
+  const beginPending = useEffectEvent(() => {
+    if (!pendingTour.current) return;
+    pendingTour.current = false;
+    startTour();
+  });
+  useEffect(() => {
+    if (reliefReady && scene !== null) beginPending();
+  }, [reliefReady, scene]);
+
+  const changeMode = (next: MapMode) => {
+    if (next === mode) return;
+    pendingTour.current = false;
+    setTour(null);
+    setMode(next);
+  };
+  const changeTime = (planDay: number, minute: number) => {
+    scene?.tour.stop();
+    setTour(null);
+    clock.set({ day: planDay, minute });
+  };
+
   const demo = pack.version.startsWith("demo");
   const edgeIdsWithoutLine = useMemo(
     () => new Set(planLines.missing.map((leg) => leg.edge.id)),
     [planLines],
   );
-  const text = <RouteText pack={pack} itinerary={itinerary} edgeIdsWithoutLine={edgeIdsWithoutLine} />;
+  const text = <RouteText pack={pack} itinerary={itinerary} edgeIdsWithoutLine={edgeIdsWithoutLine} drives={drives} />;
   const failed = status === "failed";
   const days = (itinerary?.days ?? []).filter((planDay) => planDay.distanceM > 0).map((planDay) => planDay.day);
+  const anyDark = planLines.roads.features.some((feature) => feature.properties.dark === true);
 
   return (
     <section aria-label={label} className={cx("flex min-w-0 flex-col gap-3", className)}>
       {/* Kept in the DOM while failed, so a retry has a container to start in. */}
       <div
         hidden={failed}
-        className="relative min-h-72 flex-1 overflow-hidden rounded-card border border-line bg-ground"
+        className="relative min-h-[22rem] flex-1 overflow-hidden rounded-card border border-line bg-ground lg:min-h-[32rem]"
       >
         {/* MapLibre's CSS sets `position: relative` on its container, so this wrapper gives the size;
             `isolate` keeps raised markers below the controls. */}
-        <div className="absolute inset-0 isolate">
+        <div className={cx("absolute inset-0 isolate", reliefReady && "invisible")}>
           <div ref={containerRef} className="h-full w-full" />
         </div>
-        {status === "starting" ? (
+        <div ref={sceneRef} className={cx("absolute inset-0 isolate", !reliefReady && "invisible")} />
+        {status === "starting" && !reliefReady ? (
           <p role="status" className="absolute inset-0 grid place-items-center bg-ground text-mute">
             {t.loading}
           </p>
         ) : null}
-        {demo ? <DemoBadge className="pointer-events-none absolute top-2 left-2" /> : null}
+        <div className="pointer-events-none absolute top-2 left-2 flex flex-col items-start gap-2">
+          <div className="pointer-events-auto">
+            <ModeSwitch mode={mode} onChange={changeMode} />
+          </div>
+          {demo ? <DemoBadge className="" /> : null}
+          {mode === "relief" && sceneStatus === "loading" ? (
+            <p role="status" className="rounded-control bg-ground px-2.5 py-1 text-sm text-ink tabular-nums">
+              {t.reliefLoading(progress)}
+            </p>
+          ) : null}
+        </div>
         <MapControls
           disabled={status !== "ready"}
           fitLabel={plan === null ? t.fitRegion : t.fitPlan}
@@ -135,7 +285,25 @@ export function RouteMap({
           onFit={() => {
             if (bounds !== null) handle?.fit(bounds, true);
           }}
+          {...(reliefReady && scene !== null
+            ? {
+                onNorth: () => scene.rotate(-scene.view().bearing),
+                onTilt: (degrees: number) => scene.tilt(degrees),
+              }
+            : {})}
         />
+        {tour !== null && reliefReady && scene !== null ? (
+          <TourCard
+            info={tour}
+            steps={steps}
+            pois={pack.pois}
+            clock={clock}
+            reducedMotion={reducedMotion}
+            onToggle={scene.tour.toggle}
+            onSkip={scene.tour.skip}
+            onStop={scene.tour.stop}
+          />
+        ) : null}
         <MapAttribution className="absolute right-0 bottom-0 max-w-full rounded-tl-control bg-ground/90 px-2 py-0.5 text-xs text-mute" />
       </div>
 
@@ -170,12 +338,37 @@ export function RouteMap({
         </Card>
       ) : (
         <>
+          {reliefFailed ? (
+            <p role="status" className="text-sm text-warn">
+              {t.reliefFailed}
+            </p>
+          ) : null}
+          {timeControls && firstDate !== null ? (
+            <TimeBar
+              clock={clock}
+              days={day === null ? schedule : schedule.filter((item) => item.day === day)}
+              today={sunOf(firstDate)}
+              pois={pack.pois}
+              dayLocked={day !== null}
+              onChange={changeTime}
+              action={
+                canTour && tour === null ? (
+                  <Button onClick={startTour} disabled={reliefFailed}>
+                    {t.tour}
+                  </Button>
+                ) : null
+              }
+            />
+          ) : null}
           <MapLegend
             kinds={KINDS.filter((kind) => shown.some((marker) => marker.kind === kind))}
             days={days}
+            dark={anyDark}
           />
           <Notes>
-            {geometryStatus === "ready" ? <li>{t.simplified}</li> : null}
+            {reliefReady ? <li>{t.reliefNote}</li> : null}
+            {reliefReady ? <li className="sr-only">{t.reliefHelp}</li> : null}
+            {geometryStatus === "ready" ? <li>{geometry?.arcs === null ? t.simplified : t.notNavigation}</li> : null}
             {geometryStatus === "loading" ? <li>{t.geometryLoading}</li> : null}
             {geometryStatus === "none" ? <li className="text-warn">{t.geometryNone}</li> : null}
             {geometryStatus === "error" ? (
@@ -212,6 +405,72 @@ function markerDay(days: readonly number[], focus: number | null): number | null
   return days[0] ?? null;
 }
 
+function sunOf(date: string) {
+  const { sunriseMin, sunsetMin } = sunTimes(date, REGION_CENTRE);
+  return { sunrise: sunriseMin, sunset: sunsetMin };
+}
+
+const subscribeNever = () => () => {};
+
+/** Today in Almaty; null while the page is prerendered, where the date would be the date of the build. */
+function useToday(): string | null {
+  return useSyncExternalStore(
+    subscribeNever,
+    () => almatyToday(new Date()),
+    () => null,
+  );
+}
+
+function useReducedMotion(): boolean {
+  return useSyncExternalStore(
+    (listener) => {
+      const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+      query.addEventListener("change", listener);
+      return () => query.removeEventListener("change", listener);
+    },
+    prefersReducedMotion,
+    () => false,
+  );
+}
+
+const modeListeners = new Set<() => void>();
+let chosenMode: MapMode | null | undefined;
+
+function readMode(): MapMode | null {
+  if (chosenMode !== undefined) return chosenMode;
+  chosenMode = null;
+  try {
+    const stored = window.localStorage.getItem(MODE_KEY);
+    if (stored === "flat" || stored === "relief") chosenMode = stored;
+  } catch {
+    // Storage can be blocked; the choice then lives until the page is closed.
+  }
+  return chosenMode;
+}
+
+/** The person's choice, shared by all maps of the app. */
+function useMode(initial: MapMode): [MapMode, (mode: MapMode) => void] {
+  const chosen = useSyncExternalStore(
+    (listener) => {
+      modeListeners.add(listener);
+      return () => modeListeners.delete(listener);
+    },
+    readMode,
+    () => null,
+  );
+  const set = useCallback((mode: MapMode) => {
+    chosenMode = mode;
+    try {
+      window.localStorage.setItem(MODE_KEY, mode);
+    } catch {
+      // Not persisted, but applied for this visit.
+    }
+    for (const listener of modeListeners) listener();
+  }, []);
+  return [chosen ?? initial, set];
+}
+
 function Notes({ children }: { children: ReactNode }) {
   return <ul className="flex flex-col gap-1 text-sm text-mute">{children}</ul>;
 }
+

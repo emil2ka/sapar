@@ -1,13 +1,13 @@
 "use client";
 
 /**
- * Lifecycle of one MapLibre map.
+ * Lifecycle of the flat MapLibre map.
  *
- * Next keeps left pages hidden (React Activity): effects are cleaned up on leaving and run again on
- * return. The map is therefore destroyed and created again each time, which frees the WebGL context
- * of a hidden page; the camera survives in a ref.
+ * Next keeps left pages hidden (React Activity): effects are cleaned up on leaving and run again on return. The map is therefore
+ * destroyed and created again each time, which frees the WebGL context of a hidden page; the camera survives in a ref. It is also
+ * destroyed while the 3D view is on.
  */
-import { useCallback, useEffect, useEffectEvent, useRef, useState } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, type RefObject } from "react";
 import type { POI } from "@/domain/types";
 import type { Bounds, CameraView } from "./camera";
 import type { MapHandle } from "./engine";
@@ -15,11 +15,18 @@ import type { RoadLayers } from "./roads";
 
 export type MapStatus = "starting" | "ready" | "failed";
 
-type UseMapOptions = { places: readonly POI[]; roads: RoadLayers; bounds: Bounds | null; label: string };
+type UseMapOptions = {
+  enabled: boolean;
+  places: readonly POI[];
+  roads: RoadLayers;
+  bounds: Bounds | null;
+  label: string;
+  /** Camera shared with the 3D view. */
+  viewRef: RefObject<CameraView | null>;
+};
 
-export function useMap({ places, roads, bounds, label }: UseMapOptions) {
+export function useMap({ enabled, places, roads, bounds, label, viewRef }: UseMapOptions) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const viewRef = useRef<CameraView | null>(null);
   const [handle, setHandle] = useState<MapHandle | null>(null);
   const [status, setStatus] = useState<MapStatus>("starting");
   const [attempt, setAttempt] = useState(0);
@@ -28,7 +35,7 @@ export function useMap({ places, roads, bounds, label }: UseMapOptions) {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (container === null) return;
+    if (container === null || !enabled) return;
     let active = true;
     let map: MapHandle | null = null;
 
@@ -64,7 +71,7 @@ export function useMap({ places, roads, bounds, label }: UseMapOptions) {
       stop();
       setStatus("starting");
     };
-  }, [places, attempt]);
+  }, [enabled, places, attempt, viewRef]);
 
   useEffect(() => {
     handle?.setRoads(roads);

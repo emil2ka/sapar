@@ -6,8 +6,8 @@ export const MAP_COLORS = {
   ground: "#101715",
   accent: "#10b981",
   onAccent: "#05231a",
-  /** Quiet road network: 2:1 against the ground. */
-  network: "#3d5048",
+  /** Quiet road network: 3:1 against the plain of the relief. */
+  network: "#7d8a82",
   /** Plan roads of a day that is not in focus. */
   muted: "#6b8278",
 } as const;
@@ -17,6 +17,19 @@ export type DayStyle = {
   /** Dash pattern in line widths; null = solid. A second cue next to the colour. */
   dash: readonly [number, number] | null;
 };
+
+/** Elevation → colour of the flat map, metres: graphite plain, dark forest belt, grey rock, snow. */
+export const RELIEF_TINTS: readonly (readonly [number, string])[] = [
+  [300, "#1d211d"],
+  [700, "#232722"],
+  [1200, "#272d27"],
+  [1800, "#222f28"],
+  [2500, "#2c3a32"],
+  [3000, "#48524c"],
+  [3500, "#6f7873"],
+  [4000, "#aab3b1"],
+  [4900, "#d8dedf"],
+];
 
 /** Distinct in lightness and hue for common colour vision deficiencies; the dash covers the rest. */
 export const DAY_STYLES: readonly DayStyle[] = [

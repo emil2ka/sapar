@@ -5,36 +5,46 @@ import type { POI, RegionPack } from "@/domain/types";
 import { formatClock, formatDistance, formatDuration } from "@/i18n/format";
 import { mapMessages } from "@/i18n/map";
 import { useLocale, useMessages } from "@/i18n/use-locale";
-import { isOvernight, type Itinerary, type PlanDay } from "./itinerary";
+import { isOvernight, type Itinerary, type PlanDay, type PlanLeg } from "./itinerary";
 import { PlaceGlyph } from "./place-glyph";
 import { placeKind, type PlaceKind } from "./places";
+import type { Drive } from "./scene/schedule";
+import { darkWords } from "./tour-card";
 
 type RouteTextProps = {
   pack: RegionPack;
   itinerary: Itinerary | null;
   /** Legs that the map could not draw. */
   edgeIdsWithoutLine: ReadonlySet<string>;
+  /** Roads of the plan in order, with their parts in the dark. */
+  drives: readonly Drive[];
 };
 
 /** Everything the map shows, as text: days, stops and legs, or the places when there is no plan. */
-export function RouteText({ pack, itinerary, edgeIdsWithoutLine }: RouteTextProps) {
+export function RouteText({ pack, itinerary, edgeIdsWithoutLine, drives }: RouteTextProps) {
   const t = useMessages(mapMessages);
   if (itinerary === null) return <PlaceGroups pack={pack} />;
   if (itinerary.days.length === 0) return <p className="text-mute">{t.emptyPlan}</p>;
 
   const poiById = new Map(pack.pois.map((poi) => [poi.id, poi]));
+  const driveOf = new Map(itinerary.legs.map((leg, i) => [leg, drives[i]]));
   return (
     <div className="flex flex-col gap-5">
       {itinerary.days.map((day) => (
-        <DayText key={day.day} day={day} poiById={poiById} edgeIdsWithoutLine={edgeIdsWithoutLine} />
+        <DayText key={day.day} day={day} poiById={poiById} edgeIdsWithoutLine={edgeIdsWithoutLine} driveOf={driveOf} />
       ))}
     </div>
   );
 }
 
-type DayTextProps = { day: PlanDay; poiById: ReadonlyMap<string, POI>; edgeIdsWithoutLine: ReadonlySet<string> };
+type DayTextProps = {
+  day: PlanDay;
+  poiById: ReadonlyMap<string, POI>;
+  edgeIdsWithoutLine: ReadonlySet<string>;
+  driveOf: ReadonlyMap<PlanLeg, Drive | undefined>;
+};
 
-function DayText({ day, poiById, edgeIdsWithoutLine }: DayTextProps) {
+function DayText({ day, poiById, edgeIdsWithoutLine, driveOf }: DayTextProps) {
   const t = useMessages(mapMessages);
   const locale = useLocale();
   const headingId = useId();
@@ -52,12 +62,14 @@ function DayText({ day, poiById, edgeIdsWithoutLine }: DayTextProps) {
         {day.items.map((item, index) => {
           if (item.kind === "leg") {
             const { edge } = item.leg;
+            const drive = driveOf.get(item.leg);
             return (
               <li key={`leg-${index}`} className="text-sm text-mute">
                 {t.drive}: {name(edge.from)} → {name(edge.to)},{" "}
                 <span className="tabular-nums">
                   {formatDistance(edge.distanceM, locale)}, {formatDuration(edge.durationMin, locale)}
                 </span>
+                {drive !== undefined && drive.dark.length > 0 ? <span className="text-warn">, {darkWords(drive, t)}</span> : null}
                 {edgeIdsWithoutLine.has(edge.id) ? ` (${t.noLine})` : null}
               </li>
             );

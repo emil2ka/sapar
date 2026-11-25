@@ -1,6 +1,6 @@
 /**
- * Camera: bounds, padding and the few moves the map makes. Every move goes through this file, so
- * terrain and the fly-through (E9) add pitch and bearing here and nowhere else.
+ * Camera: bounds, padding and the few moves the map makes. Every move goes through this file; the
+ * 3D scene has its own camera in `scene/rig.ts`.
  */
 import type { Map as MapLibreMap, PaddingOptions } from "maplibre-gl";
 
@@ -12,8 +12,8 @@ export type CameraView = { center: [number, number]; zoom: number; bearing: numb
 export type Size = { width: number; height: number };
 
 export const MIN_ZOOM = 5;
-/** Road lines in the pack are simplified, so closer zooms would show a road that is not there. */
-export const MAX_ZOOM = 12;
+/** Elevation has a point every 111 m and road lines are within 8 m, so closer zooms would add nothing. */
+export const MAX_ZOOM = 12.5;
 /** Fitting a single place or a very short day must not jump to the closest zoom. */
 export const FIT_MAX_ZOOM = 10.5;
 

@@ -92,3 +92,13 @@ export function RoadSample({ day }: { day: number | null }) {
     </svg>
   );
 }
+
+/** Legend sample of a road driven in the dark: a hollow line with rungs. */
+export function DarkSample() {
+  return (
+    <svg viewBox="0 0 28 8" aria-hidden="true" className="h-2 w-7 shrink-0 text-ink">
+      <path d="M1 1.250h26M1 6.750h26" stroke="currentColor" strokeWidth="1.500" />
+      <path d="M4 1v6m6.500-6v6M17 1v6m6.500-6v6" stroke="currentColor" strokeWidth="1.500" />
+    </svg>
+  );
+}
