@@ -1,6 +1,6 @@
 {
  "version": "1.0.0",
- "bytes": 313964,
+ "bytes": 237304,
  "models": [
   {
    "name": "car",
@@ -12,9 +12,9 @@
   },
   {
    "name": "charyn",
-   "bytes": 119844,
-   "triangles": 11409,
-   "vertices": 11422,
+   "bytes": 120672,
+   "triangles": 11530,
+   "vertices": 11383,
    "radius": 1.95,
    "offset": [
     0.55,
@@ -23,17 +23,28 @@
    "ground": true,
    "digs": true,
    "height": 0.12,
-   "sha256": "9be8af773133aa08ea31d46c4508929727addd097b7df1408803f7eeeac62ee1"
+   "sha256": "6b9beca6df3cbb67770d9322447238df7bbb4bd63fcde7a05c9c1412c97df807"
   },
   {
    "name": "kolsai",
-   "bytes": 118036,
-   "triangles": 7586,
-   "vertices": 10928,
-   "radius": 1.25,
+   "bytes": 37712,
+   "triangles": 3808,
+   "vertices": 3186,
+   "trees": 450,
+   "radius": 1.45,
    "ground": true,
-   "height": 0.16,
-   "sha256": "59b84800d066d9b742b412f0f0f1a8e5c7c6d6f9a8db889b75263f886d9c8582"
+   "height": 0.1,
+   "level": 0.004,
+   "sha256": "74a3a799b47dc973a09e0151066fb08d4a0d59af5008ab6024c5250d2282d8f6"
+  },
+  {
+   "name": "spruce",
+   "bytes": 2836,
+   "triangles": 18,
+   "vertices": 37,
+   "radius": 1,
+   "part": true,
+   "sha256": "2fbdcf53cc7d9a4c5612ec95643175508d1d62111ef91d40445589d98b31f467"
   }
  ]
 }

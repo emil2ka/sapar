@@ -293,6 +293,8 @@ class Model:
         # One solid thing: everything hangs on the middle of the model.
         self.rigid = rigid
         self.parts = []
+        # Trees: (x, ground y, z, size). One tree mesh is drawn for all of them, so a forest costs a few bytes per tree.
+        self.trees = []
         self.extras = {}
 
     def add(self, *parts):
@@ -410,6 +412,7 @@ class Model:
             "extras": self.extras,
             "vertices": len(data["anchor"]),
             "triangles": len(indices),
+            "trees": [[round(v, 5) for v in tree] for tree in self.trees],
         }
         with open(os.path.join(OUT, f"{self.name}.json"), "w") as f:
             json.dump(raw, f)
@@ -418,7 +421,7 @@ class Model:
                 f.write(struct.pack("<6f3b4Bx", *anchor, *offset, *normal, *colour))
             for tri in indices:
                 f.write(struct.pack("<3I", *tri))
-        print(f"MODEL {self.name}: {raw['triangles']} triangles, {raw['vertices']} vertices")
+        print(f"MODEL {self.name}: {raw['triangles']} triangles, {raw['vertices']} vertices, {len(self.trees)} trees")
 
 
 def face_normal(part, f):

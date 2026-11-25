@@ -66,6 +66,7 @@ uniform vec3 uHorizon;
 uniform vec3 uHorizonSun;
 uniform vec3 uZenith;
 uniform float uNight;
+uniform float uSaturation;
 uniform float uAirDensity;
 
 vec3 airColor(vec3 dir) {
@@ -112,7 +113,9 @@ vec3 encode(vec3 c) {
 }
 
 vec3 toScreen(vec3 color) {
-  return encode(film(color));
+  vec3 c = film(color);
+  float grey = dot(c, vec3(0.2126, 0.7152, 0.0722));
+  return encode(clamp(mix(vec3(grey), c, uSaturation), 0.0, 1.0));
 }
 
 // Sky from above, bounced light from below, and a brighter half of the sky on the side of the sun: that is what
@@ -130,6 +133,7 @@ uniform sampler2D uNormals;
 uniform sampler2D uMasks;   // share of the sky, water
 uniform sampler2D uShade;   // shadows of the mountains
 uniform sampler2D uNoise;   // value, d/dx, d/dz, fine value
+uniform sampler2D uGrain;   // cells: way from the middle, random number, pebbles
 
 struct Surface { vec3 albedo; vec3 normal; float sky; float sun; float water; };
 
@@ -181,9 +185,7 @@ Surface groundSurface(vec3 world, float distanceKm) {
   float near = uDetail * (1.0 - smoothstep(7.0, 22.0, distanceKm));
   float mottle = (patchy.x - 0.5) * 0.6 + broad * 0.8;
 
-  // Up close: grass, gravel, small washes.
-  float close = uDetail * (1.0 - smoothstep(3.0, 9.0, distanceKm));
-  vec4 micro = texture(uNoise, world.xz * 7.3 + 0.11);
+  float close = uDetail * (1.0 - smoothstep(2.5, 8.0, distanceKm));
 
   float carve = 0.0;
 #if GULLIES > 0
@@ -204,7 +206,7 @@ Surface groundSurface(vec3 world, float distanceKm) {
     carve = g.x * tilt * reach;
   }
 #endif
-  n.xz += (fine.yz - 0.5) * near * (0.035 + 0.22 * smoothstep(0.05, 0.4, steep)) + (patchy.yz - 0.5) * uDetail * 0.05 + (micro.yz - 0.5) * close * 0.09;
+  n.xz += (fine.yz - 0.5) * near * (0.035 + 0.22 * smoothstep(0.05, 0.4, steep)) + (patchy.yz - 0.5) * uDetail * 0.05;
   n = normalize(n);
 
   // Ridges are dry and pale, hollows hold soil and scrub: how the slope turns around the point.
@@ -221,22 +223,52 @@ Surface groundSurface(vec3 world, float distanceKm) {
   vec3 foothill = mix(${glslColor("#4f4d3d")}, ${glslColor("#3c4538")}, smoothstep(-0.05, 0.25, north));
   vec3 forest = mix(${glslColor("#454c3d")}, ${glslColor("#26362d")}, smoothstep(-0.02, 0.26, north + mottle * 0.35));
   vec3 meadow = ${glslColor("#414639")};
-  vec3 rock = mix(${glslColor("#55524a")}, ${glslColor("#4d4e50")}, smoothstep(2700.0, 3700.0, h));
+  vec3 rock = mix(${glslColor("#6a5142")}, mix(${glslColor("#57534a")}, ${glslColor("#4d4e50")}, smoothstep(2700.0, 3700.0, h)), smoothstep(1250.0, 1700.0, h));
   vec3 snow = ${glslColor("#cfd8dc")};
 
   vec3 albedo = mix(plain, foothill, smoothstep(1050.0, 1550.0, h));
   albedo = mix(albedo, forest, smoothstep(1450.0, 1850.0, h));
-  // Spruce of the shaded slopes: crowns close by, a dark veil from afar.
-  float wood = smoothstep(1500.0, 1800.0, h) * (1.0 - smoothstep(2550.0, 2850.0, h)) * smoothstep(0.02, 0.30, north + mottle * 0.35) * (1.0 - smoothstep(0.42, 0.62, steep));
-  float crowns = smoothstep(0.40, 0.62, micro.w * 0.7 + fine.w * 0.3);
-  albedo *= 1.0 + wood * (crowns - 0.55) * 0.75 * uDetail * (1.0 - smoothstep(5.0, 13.0, distanceKm));
   albedo = mix(albedo, meadow, smoothstep(2650.0, 2950.0, h));
   albedo = mix(albedo, rock, smoothstep(3050.0, 3450.0, h));
-  albedo = mix(albedo, rock * 0.9, smoothstep(0.15, 0.42, steep) * 0.7);
+  albedo = mix(albedo, rock * 0.9, smoothstep(mix(0.05, 0.15, smoothstep(1250.0, 1700.0, h)), 0.42, steep) * 0.75);
   float snowLine = 3640.0 - north * 420.0;
   float cover = smoothstep(snowLine - 140.0, snowLine + 240.0, metres + (fine.x - 0.5) * 240.0 * near + mottle * 240.0 - carve * 60.0);
   albedo = mix(albedo, snow, cover * (1.0 - 0.8 * smoothstep(0.32, 0.6, steep)));
-  albedo *= 1.0 + bend * 0.30 + mottle * 0.34 + carve * 0.12 + (fine.w - 0.5) * 0.2 * near + (patchy.w - 0.5) * 0.14 * uDetail + ((micro.x - 0.5) * 0.22 + (micro.w - 0.5) * 0.30) * close;
+  albedo *= 1.0 + bend * 0.30 + mottle * 0.34 + carve * 0.12 + (fine.w - 0.5) * 0.16 * near + (patchy.w - 0.5) * 0.14 * uDetail;
+
+  // Spruce of the shaded slopes: crowns seen from above, lit like small domes.
+  float wood = smoothstep(1500.0, 1800.0, h) * (1.0 - smoothstep(2500.0, 2800.0, h)) * smoothstep(0.02, 0.26, north + mottle * 0.35) * (1.0 - smoothstep(0.46, 0.66, steep));
+  float crowns = wood * uDetail * (1.0 - smoothstep(6.0, 16.0, distanceKm));
+  if (crowns > 0.01) {
+    // Two sizes of crowns over each other, some missing, so that no pattern shows.
+    vec4 big = texture(uGrain, world.xz * 4.3);
+    vec4 small_ = texture(uGrain, world.xz * 6.7 + vec2(0.31, 0.57));
+    vec2 wayA = big.xy * 2.0 - 1.0;
+    vec2 wayB = small_.xy * 2.0 - 1.0;
+    float a = step(0.22, big.z) * (1.0 - smoothstep(0.12, 0.46, length(wayA)));
+    float b = step(0.30, small_.z) * (1.0 - smoothstep(0.10, 0.42, length(wayB)));
+    float dome = max(a, b * 0.8);
+    vec2 way = a > b * 0.8 ? wayA : wayB;
+    vec3 crown = mix(${glslColor("#18271f")}, ${glslColor("#2c4234")}, fract(big.z * 5.3 + small_.z)) * mix(0.50, 1.15, dome);
+    albedo = mix(albedo, crown, crowns * mix(0.72, 0.95, dome));
+    n = normalize(n + vec3(way.x, 0.0, way.y) * crowns * 0.8 * dome);
+  }
+
+  // Dry ground up close: scrub with its small shadow, pebbles in between.
+  if (close > 0.01) {
+    float open_ = close * (1.0 - wood) * (1.0 - cover) * (1.0 - smoothstep(0.16, 0.40, steep)) * mix(1.0, 0.25, smoothstep(1250.0, 1650.0, h)) * (1.0 - smoothstep(2300.0, 2900.0, h));
+    vec4 cell = texture(uGrain, world.xz * 7.1 + 0.37);
+    vec2 way = cell.xy * 2.0 - 1.0;
+    float there = step(0.52, cell.z + mottle * 0.7 + (patchy.x - 0.5) * 0.9);
+    float size = mix(0.08, 0.23, fract(cell.z * 7.3));
+    float tuft = there * (1.0 - smoothstep(size * 0.72, size, length(way)));
+    float shade = there * (1.0 - smoothstep(size * 0.6, size * 1.25, length(way + uSunDir.xz / max(uSunDir.y, 0.25) * 0.11)));
+    albedo *= 1.0 - shade * 0.34 * open_ * (1.0 - tuft);
+    albedo = mix(albedo, mix(${glslColor("#38372a")}, ${glslColor("#4c4934")}, fract(cell.z * 3.7)), tuft * 0.7 * open_);
+    n = normalize(n + vec3(way.x, 0.0, way.y) * tuft * open_ * 0.8);
+    float pebbles = texture(uGrain, world.xz * 13.0).a;
+    albedo *= 1.0 + (0.45 - pebbles) * 0.30 * close;
+  }
 
   s.water = smoothstep(0.42, 0.58, masks.g);
   s.albedo = mix(albedo, ${glslColor("#132228")}, s.water);

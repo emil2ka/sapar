@@ -28,10 +28,13 @@ describe("buildStyle", () => {
   it("marks roads driven in the dark by pattern, above every day", () => {
     const ids = style.layers.map((layer) => layer.id);
     const dark = ids.filter((id) => id.startsWith("plan-dark-"));
-    expect(dark).toEqual(["plan-dark-edge", "plan-dark-inside", "plan-dark-rungs"]);
+    expect(dark).toEqual(["plan-dark-edge", "plan-dark-inside"]);
     expect(Math.min(...dark.map((id) => ids.indexOf(id)))).toBeGreaterThan(ids.indexOf("plan-day-2"));
-    const rungs = style.layers.find((layer) => layer.id === "plan-dark-rungs");
-    expect(rungs?.type === "line" && rungs.paint?.["line-dasharray"]).toBeTruthy();
+    const width = (id: string) => {
+      const layer = style.layers.find((item) => item.id === id);
+      return layer?.type === "line" ? Number(layer.paint?.["line-width"]) : 0;
+    };
+    expect(width("plan-dark-inside")).toBeLessThan(width("plan-dark-edge"));
   });
 
   it("has unique layers over existing sources, ground first and the plan above the network", () => {

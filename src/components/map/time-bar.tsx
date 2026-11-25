@@ -7,7 +7,7 @@ import { formatClock, formatDuration } from "@/i18n/format";
 import { mapMessages } from "@/i18n/map";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import type { Clock } from "./clock";
-import { dayStyle } from "./palette";
+import { dayStyle, ROUTE_LOOK } from "./palette";
 import { shortName } from "./places";
 import { darkMinutes, momentAt, sliderRange, type DaySchedule } from "./scene/schedule";
 
@@ -95,8 +95,9 @@ export function TimeBar({ clock, days, today, pois, dayLocked, onChange, action 
                 {item.dark.map((span) => (
                   <div
                     key={span.from}
-                    className="absolute inset-y-[1.5px] bg-[repeating-linear-gradient(90deg,var(--color-ground)_0_3px,transparent_3px_6px)]"
+                    className="absolute inset-y-[2.75px] rounded-full"
                     style={{
+                      background: ROUTE_LOOK.night.inside,
                       left: share(item.start + span.from * (item.end - item.start)),
                       right: `calc(100% - ${share(item.start + span.to * (item.end - item.start))})`,
                     }}

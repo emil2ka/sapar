@@ -9,9 +9,9 @@ import { ModelShadow } from "./model-shadow";
 import { MountainShade } from "./mountain-shade";
 import { Quadtree, type Plane } from "./quadtree";
 import { QUALITY, type Quality, type Tier } from "./quality";
-import { FOV, kmPerPixel, type Eye } from "./rig";
+import { fovFor, kmPerPixel, type Eye } from "./rig";
 import { Sky } from "./sky";
-import { buildGround, noiseTexture, terrainTextures, type Uniforms } from "./terrain-mesh";
+import { buildGround, grainTexture, noiseTexture, terrainTextures, type Uniforms } from "./terrain-mesh";
 import type { Terrain } from "./terrain-load";
 
 export type ShadowSubject = { centre: Vector3; radius: number };
@@ -26,11 +26,12 @@ export class Stage {
   readonly scene = new Scene();
   readonly casters = new Scene();
   readonly sampler: GroundSampler;
-  readonly camera = new PerspectiveCamera(FOV, 1, 0.1, 1000);
+  readonly camera = new PerspectiveCamera(36, 1, 0.1, 1000);
   quality: Quality;
 
   private readonly textures: ReturnType<typeof terrainTextures>;
   private readonly noise = noiseTexture();
+  private readonly grain = grainTexture();
   private readonly quadtree: Quadtree;
   private readonly sky: Sky;
   private ground: ReturnType<typeof buildGround>;
@@ -62,6 +63,7 @@ export class Stage {
       uNormals: { value: this.textures.normals },
       uMasks: { value: this.textures.masks },
       uNoise: { value: this.noise },
+      uGrain: { value: this.grain },
       uShade: { value: null },
       uDetail: { value: this.quality.detail },
       uPads: { value: Array.from({ length: MAX_PADS }, () => new Vector4()) },
@@ -75,6 +77,7 @@ export class Stage {
       uHorizonSun: vector(),
       uZenith: vector(),
       uNight: { value: 0 },
+      uSaturation: { value: 1 },
       uAirDensity: { value: 0 },
       uContours: { value: 0 },
       uVoid: { value: new Vector3(...linear(MAP_COLORS.ground)) },
@@ -126,6 +129,7 @@ export class Stage {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, this.quality.maxPixelRatio));
     this.renderer.setSize(this.size.width, this.size.height, false);
     this.camera.aspect = this.size.width / this.size.height;
+    this.camera.fov = fovFor(this.size);
     (this.shared.uViewport.value as Vector2).set(this.size.width, this.size.height);
   }
 
@@ -139,6 +143,7 @@ export class Stage {
     set("uHorizonSun", light.horizonSun);
     set("uZenith", light.zenith);
     this.shared.uNight.value = light.night;
+    this.shared.uSaturation.value = light.saturation;
     const from = lightDirection(azimuthDeg, altitudeDeg);
     (this.shared.uSunDir.value as Vector3).set(from.x, from.y, from.z);
     const azimuth = (azimuthDeg * Math.PI) / 180;
@@ -179,7 +184,9 @@ export class Stage {
     (this.shared.uCamera.value as Vector3).copy(camera.position);
     this.shared.uRange0.value = this.quadtree.rangeOf(0, this.quality.range);
     this.shared.uAirDensity.value = 1 / Math.max(120, view.distance * 5);
-    this.shared.uContours.value = 1 - Math.min(1, Math.max(0, (view.distance - 18) / 30));
+    // Contour lines help at the height where a valley is read as a map; close by they would be scratches on the ground.
+    const near = Math.min(1, Math.max(0, (view.distance - 8) / 6));
+    this.shared.uContours.value = near * (1 - Math.min(1, Math.max(0, (view.distance - 20) / 28)));
   }
 
   /** Returns true when something is left to draw in the next frame. */
@@ -239,7 +246,7 @@ export class Stage {
 
   /** Kilometres per CSS pixel at a distance from the eye. */
   kmPerPixel(distance: number): number {
-    return kmPerPixel(distance, this.size.height);
+    return kmPerPixel(distance, this.size);
   }
 
   get viewport(): Size {
@@ -262,6 +269,7 @@ export class Stage {
     this.shade.dispose();
     this.shadow.dispose();
     this.noise.dispose();
+    this.grain.dispose();
     for (const texture of Object.values(this.textures)) texture.dispose();
     this.renderer.dispose();
     this.renderer.forceContextLoss();

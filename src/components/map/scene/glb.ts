@@ -21,7 +21,14 @@ const ViewSchema = z.object({
 });
 
 const GltfSchema = z.object({
-  nodes: z.array(z.object({ scale: z.tuple([z.number(), z.number(), z.number()]) })).min(1),
+  nodes: z
+    .array(
+      z.object({
+        scale: z.tuple([z.number(), z.number(), z.number()]),
+        extras: z.object({ trees: z.number().int().optional(), treeSizeScale: z.number().positive().optional() }).optional(),
+      }),
+    )
+    .min(1),
   meshes: z
     .array(z.object({ primitives: z.array(z.object({ attributes: z.record(z.string(), z.number().int()), indices: z.number().int() })).min(1) }))
     .min(1),
@@ -40,7 +47,12 @@ const ARRAYS: Record<number, new (buffer: ArrayBuffer) => TypedArray> = {
 };
 const ATTRIBUTE_NAMES: Record<string, string> = { POSITION: "position", _ANCHOR: "aAnchor", NORMAL: "normal", COLOR_0: "aTint" };
 
-export type Glb = { geometry: BufferGeometry; scale: number };
+export type Glb = {
+  geometry: BufferGeometry;
+  scale: number;
+  /** Place (x, y, z) and size of every tree, kilometres. */
+  trees: Float32Array<ArrayBuffer> | null;
+};
 
 export async function readGlb(data: ArrayBuffer): Promise<Glb> {
   const view = new DataView(data);
@@ -69,7 +81,15 @@ export async function readGlb(data: ArrayBuffer): Promise<Glb> {
     geometry.setAttribute(target, new BufferAttribute(array, itemSize, normalized));
   }
   geometry.setIndex(new BufferAttribute(decode(primitive.indices).array, 1));
-  return { geometry, scale: gltf.nodes[0].scale[0] };
+  const node = gltf.nodes[0];
+  const scale = node.scale[0];
+  let trees: Float32Array<ArrayBuffer> | null = null;
+  if (node.extras?.trees !== undefined) {
+    const { array } = decode(node.extras.trees);
+    const sizeScale = node.extras.treeSizeScale ?? 1;
+    trees = Float32Array.from(array as Int16Array, (value, i) => ((value / 32767) * scale) / (i % 4 === 3 ? sizeScale : 1));
+  }
+  return { geometry, scale, trees };
 }
 
 export async function loadGlb(url: string): Promise<Glb> {

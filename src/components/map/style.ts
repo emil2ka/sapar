@@ -5,7 +5,7 @@
  * Layers come in groups, bottom to top: ground, relief, roads.
  */
 import type { LayerSpecification, SourceSpecification, StyleSpecification } from "maplibre-gl";
-import { DAY_STYLES, MAP_COLORS, RELIEF_TINTS } from "./palette";
+import { DAY_STYLES, MAP_COLORS, RELIEF_TINTS, ROUTE_LOOK } from "./palette";
 import type { RoadLayers } from "./roads";
 
 export const NETWORK_SOURCE = "network";
@@ -115,37 +115,30 @@ function roadLayers(): LayerSpecification[] {
       layout: { "line-join": "round", "line-cap": style.dash === null ? "round" : "butt" },
       paint: {
         "line-color": style.color,
-        "line-width": 4,
+        "line-width": ROUTE_LOOK.width,
         "line-offset": LANE_OFFSET,
         ...(style.dash === null ? {} : { "line-dasharray": [...style.dash] }),
       },
     }),
   );
-  // Driven in the dark: a hollow line with rungs, so it is told apart without colour.
+  // Driven in the dark: a hollow line, so it is told apart without colour.
+  const { night } = ROUTE_LOOK;
   const dark: LayerSpecification[] = [
     {
       id: "plan-dark-edge",
       type: "line",
       source: PLAN_SOURCE,
       filter: ["all", active, ["get", "dark"]],
-      layout: { "line-join": "round", "line-cap": "butt" },
-      paint: { "line-color": byDay, "line-width": 5.5, "line-offset": LANE_OFFSET },
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": byDay, "line-width": night.width, "line-offset": LANE_OFFSET },
     },
     {
       id: "plan-dark-inside",
       type: "line",
       source: PLAN_SOURCE,
       filter: ["all", active, ["get", "dark"]],
-      layout: { "line-join": "round", "line-cap": "butt" },
-      paint: { "line-color": "#070b0a", "line-width": 3, "line-offset": LANE_OFFSET },
-    },
-    {
-      id: "plan-dark-rungs",
-      type: "line",
-      source: PLAN_SOURCE,
-      filter: ["all", active, ["get", "dark"]],
-      layout: { "line-join": "round", "line-cap": "butt" },
-      paint: { "line-color": byDay, "line-width": 3, "line-offset": LANE_OFFSET, "line-dasharray": [0.5, 1.6] },
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": night.inside, "line-width": night.width - 2 * night.edge, "line-offset": LANE_OFFSET },
     },
   ];
 
@@ -171,7 +164,15 @@ function roadLayers(): LayerSpecification[] {
       source: PLAN_SOURCE,
       filter: active,
       layout: { "line-join": "round", "line-cap": "round" },
-      paint: { "line-color": MAP_COLORS.ground, "line-width": 8, "line-offset": LANE_OFFSET, "line-opacity": 0.85 },
+      paint: { "line-color": ROUTE_LOOK.casing, "line-width": ROUTE_LOOK.casingWidth, "line-offset": LANE_OFFSET, "line-opacity": ROUTE_LOOK.casingOpacity },
+    },
+    {
+      id: "plan-gap",
+      type: "line",
+      source: PLAN_SOURCE,
+      filter: active,
+      layout: { "line-join": "round", "line-cap": "round" },
+      paint: { "line-color": byDay, "line-width": ROUTE_LOOK.width, "line-offset": LANE_OFFSET, "line-opacity": ROUTE_LOOK.gap },
     },
     ...days,
     ...dark,

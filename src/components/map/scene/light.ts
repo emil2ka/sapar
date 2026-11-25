@@ -16,73 +16,80 @@ export type Light = {
   zenith: Rgb;
   /** 0 = day, 1 = full night: headlights, windows, stars. */
   night: number;
+  /** Strength of colours on the screen: a low sun and the blue hour are richer than noon. */
+  saturation: number;
 };
 
 type Look = { altitude: number; sun: string; power: number } & Record<
   "skyLight" | "groundLight" | "horizon" | "horizonSun" | "zenith",
   string
-> & { fill: number; night: number };
+> & { fill: number; night: number; saturation: number };
 
 const LOOKS: readonly Look[] = [
   {
     altitude: -14,
     sun: "#8ea6cf",
     power: 0.55,
-    skyLight: "#4b5d7d",
-    groundLight: "#1e262c",
+    skyLight: "#49548c",
+    groundLight: "#1d2230",
     fill: 0.95,
-    horizon: "#1d2835",
-    horizonSun: "#212c39",
-    zenith: "#0b1119",
+    horizon: "#1c2340",
+    horizonSun: "#232a48",
+    zenith: "#0b1024",
     night: 1,
+    saturation: 1.12,
   },
   {
     altitude: -7,
     sun: "#8fa3c8",
     power: 0.75,
-    skyLight: "#6077a0",
-    groundLight: "#2b3138",
+    skyLight: "#5c69a8",
+    groundLight: "#2c2f3f",
     fill: 1.15,
-    horizon: "#35445a",
-    horizonSun: "#7a6566",
-    zenith: "#16202f",
+    horizon: "#3a4268",
+    horizonSun: "#856a78",
+    zenith: "#151c3d",
     night: 0.85,
+    saturation: 1.2,
   },
   {
     altitude: -2.5,
     sun: "#c98f86",
     power: 1.5,
-    skyLight: "#7c93bd",
-    groundLight: "#454850",
+    skyLight: "#7a83c4",
+    groundLight: "#4a4752",
     fill: 1.6,
-    horizon: "#5f708b",
-    horizonSun: "#c98e70",
-    zenith: "#2a3d5b",
+    horizon: "#676d95",
+    horizonSun: "#d4946f",
+    zenith: "#2b3560",
     night: 0.45,
+    saturation: 1.24,
   },
   {
     altitude: 1.5,
     sun: "#ff9a58",
     power: 3.2,
-    skyLight: "#7b92ba",
-    groundLight: "#4a4740",
+    skyLight: "#7d88c0",
+    groundLight: "#514a44",
     fill: 1.45,
-    horizon: "#75808f",
-    horizonSun: "#cf976a",
-    zenith: "#354a69",
+    horizon: "#777f99",
+    horizonSun: "#d69c6f",
+    zenith: "#37476f",
     night: 0.12,
+    saturation: 1.18,
   },
   {
     altitude: 5,
     sun: "#ffb476",
     power: 4.6,
-    skyLight: "#829bc2",
+    skyLight: "#8394c6",
     groundLight: "#5a5448",
     fill: 1.45,
     horizon: "#8794a2",
     horizonSun: "#c3a07e",
     zenith: "#42618a",
     night: 0,
+    saturation: 1.12,
   },
   {
     altitude: 12,
@@ -95,6 +102,7 @@ const LOOKS: readonly Look[] = [
     horizonSun: "#b0a898",
     zenith: "#44688f",
     night: 0,
+    saturation: 1.08,
   },
   {
     altitude: 24,
@@ -107,6 +115,7 @@ const LOOKS: readonly Look[] = [
     horizonSun: "#a3adb2",
     zenith: "#436b95",
     night: 0,
+    saturation: 1.06,
   },
   {
     altitude: 60,
@@ -119,6 +128,7 @@ const LOOKS: readonly Look[] = [
     horizonSun: "#a4b2ba",
     zenith: "#406e9b",
     night: 0,
+    saturation: 1.04,
   },
 ];
 
@@ -143,6 +153,7 @@ export function lightAt(altitude: number): Light {
     horizonSun: colour("horizonSun"),
     zenith: colour("zenith"),
     night: a.night * (1 - t) + b.night * t,
+    saturation: a.saturation * (1 - t) + b.saturation * t,
   };
 }
 

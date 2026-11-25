@@ -216,6 +216,58 @@ export function noiseTexture(size = 256): Texture {
   return texture;
 }
 
+/**
+ * Cells for everything that stands on the ground in numbers: crowns of a forest, scrub, pebbles. Tileable. Red and green = way from
+ * the middle of the cell (in cells), blue = a random number of the cell, alpha = distance to the nearest of four times finer cells.
+ */
+export function grainTexture(size = 512, cells = 12): Texture {
+  const points = (count: number, seed: number) => {
+    const hash = (x: number, y: number, k: number) => {
+      let h = Math.imul(x * 374761393 + y * 668265263 + k * 1442695040 + seed * 1274126177, 1103515245);
+      h = Math.imul(h ^ (h >>> 13), 1274126177);
+      return ((h ^ (h >>> 16)) >>> 0) / 4294967295;
+    };
+    return Array.from({ length: count * count }, (_, i) => {
+      const x = i % count;
+      const y = Math.floor(i / count);
+      return { dx: 0.15 + 0.7 * hash(x, y, 1), dy: 0.15 + 0.7 * hash(x, y, 2), id: hash(x, y, 3) };
+    });
+  };
+  const nearest = (set: ReturnType<typeof points>, count: number, u: number, v: number) => {
+    const cx = Math.floor(u);
+    const cy = Math.floor(v);
+    let best = { x: 0, y: 0, d: 9, id: 0 };
+    for (let j = -1; j <= 1; j += 1)
+      for (let i = -1; i <= 1; i += 1) {
+        const point = set[((cy + j + count) % count) * count + ((cx + i + count) % count)];
+        const x = u - (cx + i + point.dx);
+        const y = v - (cy + j + point.dy);
+        const d = Math.hypot(x, y);
+        if (d < best.d) best = { x, y, d, id: point.id };
+      }
+    return best;
+  };
+  const coarse = points(cells, 3);
+  const fineCount = cells * 4;
+  const fine = points(fineCount, 17);
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y += 1)
+    for (let x = 0; x < size; x += 1) {
+      const a = nearest(coarse, cells, (x / size) * cells, (y / size) * cells);
+      const b = nearest(fine, fineCount, (x / size) * fineCount, (y / size) * fineCount);
+      data.set([(a.x * 0.5 + 0.5) * 255, (a.y * 0.5 + 0.5) * 255, a.id * 255, Math.min(1, b.d) * 255], (y * size + x) * 4);
+    }
+  const texture = new DataTexture(data, size, size, RGBAFormat, UnsignedByteType);
+  texture.wrapS = RepeatWrapping;
+  texture.wrapT = RepeatWrapping;
+  texture.generateMipmaps = true;
+  texture.minFilter = LinearMipmapLinearFilter;
+  texture.magFilter = LinearFilter;
+  texture.anisotropy = 8;
+  texture.needsUpdate = true;
+  return texture;
+}
+
 function tileableNoise(size: number, frequencies: readonly number[], seed: number): Float32Array {
   const hash = (x: number, y: number, f: number) => {
     let h = Math.imul(x * 374761393 + y * 668265263 + f * 2147483647 + seed * 1274126177, 1103515245);

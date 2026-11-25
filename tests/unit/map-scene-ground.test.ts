@@ -7,6 +7,7 @@ import { Quadtree, NODE_STRIDE } from "@/components/map/scene/quadtree";
 import {
   distanceForZoom,
   eyeOf,
+  fovFor,
   limited,
   MAX_DISTANCE,
   maxPitchAt,
@@ -198,7 +199,13 @@ describe("rig", () => {
     const back = viewFromPose(poseFromView(view, size), size);
     expect(back.zoom).toBeCloseTo(view.zoom, 6);
     expect(back.center[0]).toBeCloseTo(view.center[0], 6);
-    expect(distanceForZoom(10, 600)).toBeCloseTo(distanceForZoom(9, 600) / 2, 6);
+    expect(distanceForZoom(10, size)).toBeCloseTo(distanceForZoom(9, size) / 2, 6);
+  });
+
+  it("opens the angle of a tall picture", () => {
+    expect(fovFor({ width: 1400, height: 800 })).toBe(36);
+    expect(fovFor({ width: 390, height: 844 })).toBeGreaterThan(48);
+    expect(fovFor({ width: 10, height: 4000 })).toBeLessThanOrEqual(56);
   });
 
   it("stays over the region and above the horizon", () => {
@@ -217,8 +224,8 @@ describe("rig", () => {
 
   it("moves the ground with the finger", () => {
     const north = { ...pose, bearing: 0 };
-    expect(panned(north, 50, 0, 600).x).toBeLessThan(north.x);
-    expect(panned(north, 0, 50, 600).z).toBeLessThan(north.z);
+    expect(panned(north, 50, 0, size).x).toBeLessThan(north.x);
+    expect(panned(north, 0, 50, size).z).toBeLessThan(north.z);
   });
 
   it("zooms towards the pointer", () => {

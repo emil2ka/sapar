@@ -95,52 +95,28 @@ def water_surface(shore, level, colour, pale=0.30):
     return part
 
 
-SPRUCE = [srgb("#1d3327"), srgb("#264031"), srgb("#2f4c37")]
-
-
-def spruce(rng, x, y, z, size, snow=0.0):
-    """Tien Shan spruce: a narrow spire of three skirts of branches."""
-    sides = 5
-    verts, faces = [], []
-    tone = mix(SPRUCE[rng.randrange(3)], SPRUCE[rng.randrange(3)], rng.random())
-    spin = rng.random() * 6.28
-    lean = (rng.random() - 0.5) * 0.05
-    for low, high, r in ((-0.04, 0.50, 0.185), (0.30, 0.76, 0.138), (0.58, 1.0, 0.088)):
-        base = len(verts)
-        for i in range(sides):
-            a = 2 * math.pi * i / sides + spin + low * 2
-            rr = r * (0.86 + 0.28 * rng.random())
-            verts.append((math.cos(a) * rr, low + (rng.random() - 0.5) * 0.03, math.sin(a) * rr))
-        verts.append((lean * high, high, 0.0))
-        for i in range(sides):
-            faces.append((base + i, base + sides, base + (i + 1) % sides))
-
-    def colour(p, n, k):
-        h = (p.y - y) / size
-        c = mix(tuple(v * 0.70 for v in tone), tuple(min(1.0, v * 1.25) for v in tone), smoothstep(0.0, 0.9, h))
-        return mix(c, srgb("#c9d3d6"), snow * smoothstep(0.3, 0.8, n.y))
-
-    part = Part([(vx * size + x, vy * size + y, vz * size + z) for vx, vy, vz in verts], faces, colour, "foliage", smooth=80, ao=0.55)
-    part.anchors = [Vector((x, y, z))] * len(part.verts)
-    return part
-
-
-def forest(rng, height, accept, count, radius, size, spacing=0.034):
-    """Trees where `accept(x, z)` says how likely one stands there."""
-    placed, parts = [], []
+def forest(rng, height, accept, count, radius, size, spacing=0.028, tries_per_tree=90):
+    """Trees (x, y, z, size) where `accept(x, z)` says how likely one stands there. Big ones keep their distance."""
+    placed = []
+    cell = spacing * 1.6
+    buckets = {}
     tries = 0
-    while len(placed) < count and tries < count * 60:
+    while len(placed) < count and tries < count * tries_per_tree:
         tries += 1
         a, r = rng.random() * 2 * math.pi, math.sqrt(rng.random()) * radius
         x, z = math.cos(a) * r, math.sin(a) * r
         if rng.random() > accept(x, z):
             continue
-        s = size * (0.68 + 0.5 * rng.random())
-        if any((x - px) ** 2 + (z - pz) ** 2 < (spacing * (0.7 + 0.6 * rng.random())) ** 2 for px, pz in placed):
+        # A few old giants, many of middle height, some young ones.
+        s = size * (0.55 + 0.75 * rng.random() ** 1.6)
+        keep = spacing * (0.55 + 0.5 * s / size)
+        bx, bz = int(x // cell), int(z // cell)
+        near = (p for i in (-1, 0, 1) for j in (-1, 0, 1) for p in buckets.get((bx + i, bz + j), ()))
+        if any((x - px) ** 2 + (z - pz) ** 2 < keep * keep for px, pz in near):
             continue
-        placed.append((x, z))
-        parts.append(spruce(rng, x, height(x, z), z, s))
-    return parts
+        placed.append((x, height(x, z), z, s))
+        buckets.setdefault((bx, bz), []).append((x, z))
+    return placed
 
 
 def rock(rng, x, y, z, size, colour="#6b6760"):

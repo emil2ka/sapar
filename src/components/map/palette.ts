@@ -38,6 +38,22 @@ export const DAY_STYLES: readonly DayStyle[] = [
   { color: "#d6a45f", dash: [1.5, 1.5] },
 ];
 
+/**
+ * How the route is drawn, for the flat map, the 3D view, the legend and the time bar. The colours of the days are above; this is
+ * everything else about the line, in CSS pixels.
+ */
+export const ROUTE_LOOK = {
+  width: 4.5,
+  /** A soft edge that keeps the line readable on snow and sand. */
+  casing: "#0a100e",
+  casingWidth: 7.5,
+  casingOpacity: 0.45,
+  /** Share of the colour left between the dashes of a day, so that a dashed line stays one line. */
+  gap: 0.4,
+  /** Driven with the sun down: a hollow line, two thin edges around a dark middle. */
+  night: { width: 6, edge: 1.4, inside: "#0d1018", insideOpacity: 0.9 },
+} as const;
+
 /** Index into DAY_STYLES; days beyond the list reuse it from the start. */
 export function daySlot(day: number): number {
   return Math.max(0, day - 1) % DAY_STYLES.length;

@@ -5,7 +5,7 @@
 import type { Coordinates } from "@/domain/types";
 import { prefersReducedMotion, type Bounds, type CameraView, type Size } from "../camera";
 import type { MapHandle, ViewSnapshot } from "../engine";
-import { DAY_STYLES, MAP_COLORS } from "../palette";
+import { DAY_STYLES, MAP_COLORS, ROUTE_LOOK } from "../palette";
 import type { NetworkRoads, PlanRoads, RoadLayers } from "../roads";
 import { Car, type CarPose } from "./car";
 import { advance, buildFlight, eased, skip, STOP_SECONDS, TOUR_START, type Flight, type TourState, type TourStep } from "./flight";
@@ -167,10 +167,10 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
       { width: 2.2, lane: 2, opacity: 0.85, lit: 0, pull: 0.013, order: 3 },
     ));
     casing = replaced(casing, lines.length === 0 ? null : buildRibbon(
-      lines.map((line) => ({ points: line.points, pattern: "solid", color: "#0a100e" })),
+      lines.map((line) => ({ points: line.points, pattern: "solid", color: ROUTE_LOOK.casing })),
       ground,
       stage.shared,
-      { width: 7.5, lane: 2.2, opacity: 0.7, lit: 0, pull: 0.014, order: 4 },
+      { width: ROUTE_LOOK.casingWidth, lane: 2.2, opacity: ROUTE_LOOK.casingOpacity, lit: 0, pull: 0.014, order: 4 },
     ));
     hidden = replaced(hidden, lines.length === 0 ? null : buildRibbon(
       lines.map(({ feature, points: line }) => ({ points: line, pattern: "solid", color: DAY_STYLES[feature.properties.slot].color })),
@@ -182,7 +182,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
       lines.map(({ feature, points: line }) => ({ points: line, pattern: patternOf(feature.properties.slot, feature.properties.dark === true), color: DAY_STYLES[feature.properties.slot].color })),
       ground,
       stage.shared,
-      { width: 4.5, lane: 2.2, opacity: 1, lit: 0, pull: 0.015, order: 5 },
+      { width: ROUTE_LOOK.width, lane: 2.2, opacity: 1, lit: 0, pull: 0.015, order: 5 },
     ));
   };
   const replaced = (before: Ribbon | null, after: Ribbon | null): Ribbon | null => {
@@ -229,7 +229,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
     const view = viewOf(id);
     // A narrow picture needs more distance for the same place.
     const size = sizeNow();
-    const narrow = Math.max(1, Math.min(1.7, 1.15 / (size.width / size.height)));
+    const narrow = Math.max(1, Math.min(1.35, 1.1 / (size.width / size.height)));
     return limited({ x: at.x, z: at.z, bearing: view.bearing, pitch: view.pitch, distance: view.distance * narrow }, limits);
   };
 
@@ -359,7 +359,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
       again = true;
     } else {
       if (velocity !== null && !held) {
-        pose = limited(panned(pose, velocity.x * seconds * 1000, velocity.y * seconds * 1000, stage.viewport.height), limits);
+        pose = limited(panned(pose, velocity.x * seconds * 1000, velocity.y * seconds * 1000, stage.viewport), limits);
         const fade = Math.exp(-seconds * 4.2);
         velocity = { x: velocity.x * fade, y: velocity.y * fade };
         if (Math.hypot(velocity.x, velocity.y) < 0.02) velocity = null;
@@ -449,7 +449,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
 
   // ---- People ----
   const target = {
-    pan: (dx: number, dy: number) => moveTo(panned(pose, dx, dy, stage.viewport.height)),
+    pan: (dx: number, dy: number) => moveTo(panned(pose, dx, dy, stage.viewport)),
     zoom: (factor: number, x: number, y: number) => {
       const under = stage.groundAt(x, y);
       moveTo(zoomedTo(pose, factor, under));
@@ -475,7 +475,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
     const used = handleKey(event, {
       ...target,
       began: giveBack,
-      pan: (dx, dy) => flyTo(panned(pose, dx, dy, stage.viewport.height), true),
+      pan: (dx, dy) => flyTo(panned(pose, dx, dy, stage.viewport), true),
       step: (factor) => flyTo(zoomedTo(pose, factor, null), true),
       rotate: (degrees) => flyTo({ ...pose, bearing: pose.bearing + degrees }, true),
       tilt: (degrees) => flyTo({ ...pose, pitch: pose.pitch + degrees }, true),

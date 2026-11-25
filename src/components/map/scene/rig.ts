@@ -12,7 +12,12 @@ export type Pose = Ground & {
   pitch: number;
 };
 
-export const FOV = 36;
+/** Vertical angle of view of a wide picture, degrees. */
+const FOV = 36;
+/** A tall narrow picture gets a wider angle, so that it is not a keyhole: at least this much from side to side. */
+const MIN_SIDE_FOV = 30;
+const MAX_FOV = 56;
+
 export const MIN_DISTANCE = 2.6;
 export const MAX_DISTANCE = 420;
 export const MIN_PITCH = 0;
@@ -50,29 +55,40 @@ export function eyeOf(pose: Pose, lookY: number): Eye {
   };
 }
 
+export function fovFor(size: Size): number {
+  const aspect = size.width / Math.max(1, size.height);
+  const needed = (2 * Math.atan(Math.tan((MIN_SIDE_FOV * RAD) / 2) / Math.max(aspect, 0.1))) / RAD;
+  return Math.min(MAX_FOV, Math.max(FOV, needed));
+}
+
+/** Tangent of half the vertical angle of view. */
+function halfTan(size: Size): number {
+  return Math.tan((fovFor(size) * RAD) / 2);
+}
+
 /** Kilometres on the ground per CSS pixel at the point in the middle of the picture. */
-export function kmPerPixel(distance: number, viewportHeight: number): number {
-  return (2 * distance * Math.tan((FOV * RAD) / 2)) / Math.max(1, viewportHeight);
+export function kmPerPixel(distance: number, size: Size): number {
+  return (2 * distance * halfTan(size)) / Math.max(1, size.height);
 }
 
 /** MapLibre zoom ↔ distance, so that the flat map and the scene show the same area. */
-export function distanceForZoom(zoom: number, viewportHeight: number): number {
+export function distanceForZoom(zoom: number, size: Size): number {
   const kmPerPx = PLANE_KM / (512 * 2 ** zoom);
-  return (kmPerPx * viewportHeight) / (2 * Math.tan((FOV * RAD) / 2));
+  return (kmPerPx * size.height) / (2 * halfTan(size));
 }
 
-export function zoomForDistance(distance: number, viewportHeight: number): number {
-  return Math.log2(PLANE_KM / (512 * kmPerPixel(distance, viewportHeight)));
+export function zoomForDistance(distance: number, size: Size): number {
+  return Math.log2(PLANE_KM / (512 * kmPerPixel(distance, size)));
 }
 
 export function poseFromView(view: CameraView, size: Size): Pose {
-  return { ...toGround(view.center), distance: distanceForZoom(view.zoom, size.height), bearing: view.bearing, pitch: view.pitch };
+  return { ...toGround(view.center), distance: distanceForZoom(view.zoom, size), bearing: view.bearing, pitch: view.pitch };
 }
 
 export function viewFromPose(pose: Pose, size: Size): CameraView {
   return {
     center: toLngLat(pose),
-    zoom: zoomForDistance(pose.distance, size.height),
+    zoom: zoomForDistance(pose.distance, size),
     bearing: pose.bearing,
     pitch: pose.pitch,
   };
@@ -98,7 +114,7 @@ export function poseFor(points: readonly Coordinates[], size: Size, margin: numb
   }
   const a = (minA + maxA) / 2;
   const b = (minB + maxB) / 2;
-  const tan = Math.tan((FOV * RAD) / 2);
+  const tan = halfTan(size);
   const usable = Math.max(0.2, 1 - margin);
   const acrossNeeded = (maxA - minA) / 2 / (tan * (size.width / Math.max(1, size.height)) * usable);
   // Depth shrinks with the pitch, but the far edge is further from the eye.
@@ -113,8 +129,8 @@ export function poseFor(points: readonly Coordinates[], size: Size, margin: numb
 }
 
 /** Same look, some pixels away: the ground follows the finger. */
-export function panned(pose: Pose, dx: number, dy: number, viewportHeight: number): Pose {
-  const km = kmPerPixel(pose.distance, viewportHeight);
+export function panned(pose: Pose, dx: number, dy: number, size: Size): Pose {
+  const km = kmPerPixel(pose.distance, size);
   const forward = bearingVector(pose.bearing);
   const right = { x: -forward.z, z: forward.x };
   // A low camera sees a longer stretch of ground per pixel.

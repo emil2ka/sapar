@@ -38,7 +38,7 @@ def curve(points, n):
 
 
 # x, z, half width. The line of the river is read off the elevation data.
-RIVER = curve([(-1.27, 2.70, 0.30), (-1.10, 2.05, 0.31), (-0.80, 1.55, 0.34), (-0.60, 0.98, 0.36), (-0.44, 0.54, 0.35), (-0.04, 0.22, 0.33), (0.30, -0.14, 0.35), (0.70, -0.46, 0.36), (1.02, -0.84, 0.35), (1.46, -1.04, 0.32), (1.95, -1.26, 0.30)], 10)
+RIVER = curve([(-1.27, 2.70, 0.30), (-1.10, 2.05, 0.31), (-0.80, 1.55, 0.34), (-0.60, 0.98, 0.36), (-0.44, 0.54, 0.35), (-0.04, 0.22, 0.33), (0.30, -0.14, 0.35), (0.70, -0.46, 0.36), (1.02, -0.84, 0.35), (1.46, -1.04, 0.32), (1.95, -1.26, 0.30)], 14)
 VALLEY = curve([(-1.22, -1.16, 0.05), (-0.95, -1.10, 0.15), (-0.58, -0.92, 0.20), (-0.18, -0.98, 0.23), (0.24, -0.84, 0.25), (0.62, -0.62, 0.26)], 12)
 FLOOR = -0.36
 
@@ -115,13 +115,14 @@ def colour(p, n, kind):
 def freedom(p):
     r = math.hypot(p.x, p.z) / R
     share = min(wall(RIVER, p.x, p.z, 3.0)[0], wall(VALLEY, p.x, p.z, 41.0)[0])
-    inside = 1.0 if share > 0.99 else 0.8 if share < 0.02 else 0.42
+    near = min(nearest(RIVER, p.x, p.z)[0] / 0.8, nearest(VALLEY, p.x, p.z)[0] / 0.6)
+    inside = (0.5 if near < 1.0 else 1.0) if share > 0.99 else 0.8 if share < 0.02 else 0.42
     return inside * (1 - 0.5 * smoothstep(0.66, 0.76, r))
 
 
 field = heightfield(R, 92, 208, height, colour, "strata", smooth=40)
 # The outer rings lie on the terrain and need no more detail than the terrain has.
-field = decimate(field, 3900, freedom)
+field = decimate(field, 4100, freedom)
 print('MODEL rim verts', sum(1 for v in field.verts if math.hypot(v.x, v.z) > R * 0.76), 'of', len(field.verts))
 field.kind, field.colour, field.smooth, field.shade_only = "strata", colour, 46, True
 model.add(field)
@@ -131,10 +132,10 @@ model.add(skirt(R * 0.999, 80, 0.06, "#808080", height, "terrain"))
 # ---- Castles: groups of pinnacles in front of the walls ----
 def pinnacle(x, z, base, top, radius, direction, stretch, seed):
     """Layered rock worn into a tooth: flutes down the sides, hard layers that stick out, a broken crown."""
-    sides = 8
+    sides = 7
     t_noise = Noise(seed)
     local = random.Random(seed)
-    levels = [-0.38, 0.10, 0.31, 0.355, 0.50, 0.62, 0.67, 0.84, 1.0]
+    levels = [-0.34, -0.02, 0.10, 0.31, 0.355, 0.50, 0.62, 0.67, 0.84, 1.0]
     flute = [0.80 + 0.36 * local.random() for _ in range(sides)]
     lean = (local.random() - 0.5) * 0.16, (local.random() - 0.5) * 0.16
     crown = [0.90 + 0.12 * local.random() for _ in range(sides)]
@@ -143,7 +144,12 @@ def pinnacle(x, z, base, top, radius, direction, stretch, seed):
     tall = top - base
     for level, t in enumerate(levels):
         taper = 1.45 - 0.98 * max(0.0, t) ** 0.72
-        ledge = 1.0 + (0.11 if level in (3, 6) else -0.07 if level in (2, 5) else 0.0)
+        # A fan of rubble around the foot.
+        if level == 0:
+            taper = 2.0
+        elif level == 1:
+            taper = 1.62
+        ledge = 1.0 + (0.11 if level in (4, 7) else -0.07 if level in (3, 6) else 0.0)
         for i in range(sides):
             a = 2 * math.pi * (i + 0.28 * (local.random() - 0.5 if level == 0 else 0)) / sides
             r = radius * taper * ledge * (flute[i] * (0.86 + 0.28 * t_noise(i * 1.7, t * 4.3)))
@@ -160,7 +166,7 @@ def pinnacle(x, z, base, top, radius, direction, stretch, seed):
     for i in range(sides):
         faces.append((last + i, middle, last + (i + 1) % sides))
 
-    part = Part(verts, faces, "#ff0000", "strata", smooth=58)
+    part = Part(verts, faces, lambda p, n, k: (1.0, 0.0, smoothstep(0.10, -0.06, (p.y - base) / tall)), "strata", smooth=58)
     part.shade_only = True
     part.anchors = [Vector((x, base, z))] * len(part.verts)
     return outward(part)
@@ -201,7 +207,7 @@ def castle(line, i, side, t_target, size, count, seed):
 
 
 seed = 100
-for line, first, step, limit in ((RIVER, 14, 4, 30), (VALLEY, 14, 3, 43)):
+for line, first, step, limit in ((RIVER, 20, 5, 30), (VALLEY, 14, 3, 43)):
     order = list(range(first, len(line) - 3, step))
     rng.shuffle(order)
     for i in order:
@@ -218,14 +224,14 @@ for i, p in enumerate(shown):
     a, b = shown[max(0, i - 1)], shown[min(len(shown) - 1, i + 1)]
     dx, dz = b[0] - a[0], b[1] - a[1]
     length = math.hypot(dx, dz)
-    w = 0.011 + 0.004 * math.sin(i * 1.3)
-    wander = 0.016 * math.sin(i * 0.7)
+    w = 0.011 + 0.0035 * math.sin(i * 0.61) + 0.003 * math.sin(i * 0.23 + 1.0)
+    wander = 0.020 * math.sin(i * 0.36) + 0.006 * math.sin(i * 0.9)
     for s in (-1, 1):
         x, z = p[0] - dz / length * (w * s + wander), p[1] + dx / length * (w * s + wander)
         verts.append((x, FLOOR + 0.008, z))
 for i in range(len(shown) - 1):
     faces.append((2 * i, 2 * i + 1, 2 * i + 3, 2 * i + 2))
-river = Part(verts, faces, "#37443b", "water", smooth=80, ao=0.5)
+river = Part(verts, faces, lambda p, n, k: mix(srgb("#2f3d36"), srgb("#5a6352"), noise.fbm(p.x * 7, p.z * 7, 2) ** 1.5), "water", smooth=80, ao=0.5)
 if face_normal(river, river.faces[0]).y < 0:
     river.faces = [tuple(reversed(f)) for f in river.faces]
 model.add(river)

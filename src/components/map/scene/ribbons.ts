@@ -2,7 +2,8 @@
 import { BufferAttribute, BufferGeometry, GLSL3, GreaterDepth, LessEqualDepth, Mesh, NormalBlending, ShaderMaterial } from "three";
 import { linear } from "./light";
 import type { Ground } from "./geo";
-import { AIR, COMMON } from "./glsl";
+import { ROUTE_LOOK } from "../palette";
+import { AIR, COMMON, glslColor } from "./glsl";
 import type { Uniforms } from "./terrain-mesh";
 
 /** Above the ground; with the pull towards the eye it keeps the line out of the terrain at every detail level. */
@@ -21,6 +22,7 @@ const PATTERN_ID: Record<RibbonPattern, number> = { solid: 0, long: 1, short: 2,
 
 const vertexShader = /* glsl */ `
 ${COMMON}
+const float NIGHT_WIDTH = ${ROUTE_LOOK.night.width.toFixed(2)};
 in vec3 aTangent;
 in vec4 aColor; // rgb, pattern
 in vec2 aLine;  // side, distance along
@@ -44,16 +46,26 @@ void main() {
   vec2 dir = (b.xy / max(b.w, 1e-4) - a.xy / max(a.w, 1e-4)) * uViewport;
   dir = length(dir) > 1e-5 ? normalize(dir) : vec2(1.0, 0.0);
   vec2 normal = vec2(dir.y, -dir.x);
-  float half_ = uWidth * 0.5 + 1.0;
+  float half_ = (aColor.a > 2.5 ? max(uWidth, NIGHT_WIDTH) : uWidth) * 0.5 + 1.0;
   vLine = vec2(aLine.x * half_, aLine.y);
   a.xy += normal * (aLine.x * half_ + uLane) * 2.0 / uViewport * a.w;
   gl_Position = a;
 }
 `;
 
+const { night } = ROUTE_LOOK;
+const LOOK = /* glsl */ `
+const float GAP = ${ROUTE_LOOK.gap.toFixed(3)};
+const float NIGHT_WIDTH = ${night.width.toFixed(2)};
+const float NIGHT_EDGE = ${night.edge.toFixed(2)};
+const float NIGHT_OPACITY = ${night.insideOpacity.toFixed(3)};
+const vec3 NIGHT_INSIDE = ${glslColor(night.inside)};
+`;
+
 const fragmentShader = /* glsl */ `
 ${COMMON}
 ${AIR}
+${LOOK}
 uniform float uWidth;
 uniform float uDash;     // kilometres per unit of the pattern
 uniform float uOpacity;
@@ -65,20 +77,25 @@ out vec4 outColor;
 
 void main() {
   float px = abs(vLine.x);
-  float edge = uWidth * 0.5;
-  float alpha = 1.0 - smoothstep(edge - 0.6, edge + 0.6, px);
   int pattern = int(vColor.a + 0.5);
+  bool night = pattern >= 3;
+  float edge = (night ? max(uWidth, NIGHT_WIDTH) : uWidth) * 0.5;
+  float alpha = 1.0 - smoothstep(edge - 0.6, edge + 0.6, px);
   float u = vLine.y / uDash;
   float aa = fwidth(u);
   int dash = pattern % 3;
-  if (dash == 1) alpha *= smoothstep(0.0, aa, abs(fract(u / 5.5) - 0.5) * 5.5 - 0.75);
-  if (dash == 2) alpha *= smoothstep(0.0, aa, abs(fract(u / 3.0) - 0.5) * 3.0 - 0.75);
+  // Between the dashes the line gets weaker but stays a line.
+  float ink = 1.0;
+  if (dash == 1) ink = mix(GAP, 1.0, smoothstep(0.0, aa, abs(fract(u / 5.5) - 0.5) * 5.5 - 0.75));
+  if (dash == 2) ink = mix(GAP, 1.0, smoothstep(0.0, aa, abs(fract(u / 3.0) - 0.5) * 3.0 - 0.75));
   vec3 color = vColor.rgb;
-  if (pattern >= 3) {
-    // Driven in the dark: a hollow line with rungs.
-    float inner = 1.0 - smoothstep(edge - 1.9, edge - 1.1, px);
-    float rung = smoothstep(0.0, aa, 0.22 - abs(fract(u / 1.7) - 0.5) * 1.7 * 0.6);
-    color = mix(color, vec3(0.006, 0.009, 0.012), inner * (1.0 - rung));
+  if (night) {
+    // Driven in the dark: two thin edges around a dark middle.
+    float inner = 1.0 - smoothstep(edge - NIGHT_EDGE - 0.4, edge - NIGHT_EDGE + 0.4, px);
+    color = mix(color, NIGHT_INSIDE, inner);
+    alpha *= mix(1.0, NIGHT_OPACITY, inner);
+  } else {
+    alpha *= ink;
   }
   if (alpha < 0.01) discard;
   vec3 light = clamp(uSun * max(uSunDir.y, 0.12) + uSkyLight, 0.12, 1.5);

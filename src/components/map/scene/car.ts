@@ -36,7 +36,7 @@ export class Car {
     const { geometry, scale } = await loadGlb(`${MODELS_URL}/car.glb`);
     const uniforms = modelUniforms();
     uniforms.uUnit.value = scale * 0.001;
-    const materials = modelMaterials(stage.shared, uniforms, true, 0);
+    const materials = modelMaterials(stage.shared, uniforms, "rigid", 0);
     const mesh = new Mesh(geometry, materials.color);
     const caster = new Mesh(geometry, materials.depth);
     for (const object of [mesh, caster]) {

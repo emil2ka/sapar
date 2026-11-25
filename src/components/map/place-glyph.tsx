@@ -1,5 +1,5 @@
 import { cx } from "@/components/ui/cx";
-import { dayStyle, MAP_COLORS } from "./palette";
+import { dayStyle, MAP_COLORS, ROUTE_LOOK } from "./palette";
 import type { PlaceKind } from "./places";
 
 type PlaceGlyphProps = {
@@ -93,12 +93,12 @@ export function RoadSample({ day }: { day: number | null }) {
   );
 }
 
-/** Legend sample of a road driven in the dark: a hollow line with rungs. */
+/** Legend sample of a road driven in the dark: a hollow line. */
 export function DarkSample() {
+  const { width, edge } = ROUTE_LOOK.night;
   return (
     <svg viewBox="0 0 28 8" aria-hidden="true" className="h-2 w-7 shrink-0 text-ink">
-      <path d="M1 1.250h26M1 6.750h26" stroke="currentColor" strokeWidth="1.500" />
-      <path d="M4 1v6m6.500-6v6M17 1v6m6.500-6v6" stroke="currentColor" strokeWidth="1.500" />
+      <rect x={edge / 2} y={4 - width / 2 + edge / 2} width={28 - edge} height={width - edge} rx={width / 2} fill={ROUTE_LOOK.night.inside} stroke="currentColor" strokeWidth={edge} />
     </svg>
   );
 }

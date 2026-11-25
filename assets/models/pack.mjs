@@ -22,9 +22,14 @@ await encoder.ready;
 const MAX_BYTES = 120 * 1024;
 const MAX_TRIANGLES = 12_000;
 const MAX_TOTAL = 900 * 1024;
+/** Triangles of spruce.glb. */
+const TREE_TRIANGLES = 18;
 
 /** 2048 steps per half size: a millimetre on the car, a metre on a canyon. */
 const STEPS = 2047;
+
+/** Tree sizes are small next to the model: stored ten times larger. */
+const TREE_SIZE_SCALE = 10;
 
 const pad4 = (n) => (n + 3) & ~3;
 
@@ -76,6 +81,18 @@ function pack(name) {
     { data: bytes(colour), count: unique, stride: 4, mode: "ATTRIBUTES", accessor: { componentType: 5121, type: "VEC4", normalized: true } },
     { data: bytes(index16), count: indices.length, stride: index16.BYTES_PER_ELEMENT, mode: "TRIANGLES", accessor: { componentType: index16.BYTES_PER_ELEMENT === 2 ? 5123 : 5125, type: "SCALAR" } },
   ];
+  // Trees: place and size as one more stream. Not a vertex attribute, so other viewers simply ignore it.
+  const trees = meta.trees ?? [];
+  if (trees.length > 0) {
+    // In the order of a walk over the ground, so that neighbours in the file are neighbours on the slope.
+    const order = [...trees].sort((a, b) => Math.round(a[2] * 12) - Math.round(b[2] * 12) || a[0] - b[0]);
+    const packed = new Int16Array(order.length * 4);
+    order.forEach((tree, i) => {
+      for (let c = 0; c < 3; c += 1) packed[i * 4 + c] = q(tree[c]);
+      packed[i * 4 + 3] = q(tree[3] * TREE_SIZE_SCALE);
+    });
+    streams.push({ data: bytes(packed), count: order.length, stride: 8, mode: "ATTRIBUTES", accessor: { componentType: 5122, type: "VEC4", normalized: true }, trees: true });
+  }
   // min/max of a normalized accessor are stored as the raw integers.
   streams[0].accessor.min = min;
   streams[0].accessor.max = max;
@@ -96,7 +113,7 @@ function pack(name) {
       buffer: 1,
       byteOffset: plain,
       byteLength: stream.count * stream.stride,
-      ...(triangles ? { target: 34963 } : { byteStride: stream.stride, target: 34962 }),
+      ...(triangles ? { target: 34963 } : stream.trees ? { byteStride: stream.stride } : { byteStride: stream.stride, target: 34962 }),
       extensions: {
         EXT_meshopt_compression: { buffer: 0, byteOffset: offset, byteLength: encoded.length, byteStride: stream.stride, count: stream.count, mode: stream.mode },
       },
@@ -112,7 +129,7 @@ function pack(name) {
     extensionsRequired: ["EXT_meshopt_compression", "KHR_mesh_quantization"],
     scene: 0,
     scenes: [{ nodes: [0] }],
-    nodes: [{ mesh: 0, name, scale: new Array(3).fill((reach * 32767) / STEPS), extras: { radius: meta.radius, ...meta.extras } }],
+    nodes: [{ mesh: 0, name, scale: new Array(3).fill((reach * 32767) / STEPS), extras: { radius: meta.radius, ...meta.extras, ...(trees.length > 0 ? { trees: 5, treeSizeScale: TREE_SIZE_SCALE } : {}) } }],
     meshes: [{ primitives: [{ attributes: { POSITION: 0, _ANCHOR: 1, NORMAL: 2, COLOR_0: 3 }, indices: 4, material: 0 }] }],
     materials: [{ name: "sapar", pbrMetallicRoughness: { roughnessFactor: 0.9, metallicFactor: 0 } }],
     accessors,
@@ -133,7 +150,7 @@ function pack(name) {
   glb.writeUInt32LE(bin.length, 20 + jsonChunk.length);
   glb.writeUInt32LE(0x004e4942, 24 + jsonChunk.length);
   bin.copy(glb, 28 + jsonChunk.length);
-  return { glb, entry: { name, bytes: glb.length, triangles: meta.triangles, vertices: unique, radius: meta.radius, ...meta.extras, sha256: createHash("sha256").update(glb).digest("hex") } };
+  return { glb, entry: { name, bytes: glb.length, triangles: meta.triangles, vertices: unique, ...(trees.length > 0 ? { trees: trees.length } : {}), radius: meta.radius, ...meta.extras, sha256: createHash("sha256").update(glb).digest("hex") } };
 }
 
 mkdirSync(OUT, { recursive: true });
@@ -143,8 +160,9 @@ for (const name of names) {
   const { glb, entry } = pack(name);
   writeFileSync(path.join(OUT, `${name}.glb`), glb);
   models.push(entry);
-  const over = [glb.length > MAX_BYTES ? "TOO LARGE" : "", entry.triangles > MAX_TRIANGLES ? "TOO MANY TRIANGLES" : ""].join(" ").trim();
-  console.log(`${name.padEnd(16)} ${String(entry.triangles).padStart(6)} triangles ${String(entry.vertices).padStart(6)} vertices ${(glb.length / 1024).toFixed(1).padStart(7)} KB ${over}`);
+  const drawn = entry.triangles + (entry.trees ?? 0) * TREE_TRIANGLES;
+  const over = [glb.length > MAX_BYTES ? "TOO LARGE" : "", drawn > MAX_TRIANGLES ? "TOO MANY TRIANGLES" : ""].join(" ").trim();
+  console.log(`${name.padEnd(16)} ${String(entry.triangles).padStart(6)} triangles ${String(entry.vertices).padStart(6)} vertices ${String(entry.trees ?? 0).padStart(4)} trees ${(glb.length / 1024).toFixed(1).padStart(7)} KB ${over}`);
 }
 const bytes = models.reduce((sum, model) => sum + model.bytes, 0);
 writeFileSync(path.join(OUT, "models.json"), `${JSON.stringify({ version: "1.0.0", bytes, models }, null, 1)}\n`);

@@ -128,7 +128,8 @@ describe("models", () => {
   it("stay within their budgets", () => {
     for (const model of models.models) {
       expect(model.bytes, model.name).toBeLessThanOrEqual(120 * 1024);
-      expect(model.triangles, model.name).toBeLessThanOrEqual(12_000);
+      // A forest is one tree of 18 triangles drawn many times.
+      expect(model.triangles + (model.trees ?? 0) * 18, model.name).toBeLessThanOrEqual(12_000);
     }
     expect(models.bytes).toBeLessThanOrEqual(900 * 1024);
     expect(models.bytes).toBe(models.models.reduce((sum, model) => sum + model.bytes, 0));
