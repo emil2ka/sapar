@@ -36,6 +36,8 @@ KINDS = {
     "snow": 7,
     "terrain": 8,   # the terrain itself, continued over the model's ground
     "shore": 9,     # terrain that turns into gravel: red = shade, green = how much gravel
+    "sand": 10,     # dune sand with ripples: red = shade, green = how much sand, the rest is terrain
+    "window": 11,   # dark glass by day, lit at night
 }
 
 

@@ -5,7 +5,7 @@ import { toGround } from "./geo";
 import { loadGlb, type Glb } from "./glb";
 import { MAX_PADS, type Pad } from "./ground";
 import { modelMaterials, modelUniforms, type ModelUniforms, type ModelVariant } from "./model-material";
-import { MODELS_URL, ModelsSchema, PLACE_MODELS, type ModelInfo, type PlaceModel } from "./place-models";
+import { DEFAULT_MODEL, DEFAULT_VIEW, MODELS_URL, ModelsSchema, PLACE_MODELS, type ModelInfo, type PlaceModel } from "./place-models";
 import type { ShadowSubject, Stage } from "./stage";
 
 /** Seen from this many radii a model is a few dozen pixels wide: closer it is shown. */
@@ -51,20 +51,21 @@ export class PlaceModels {
     if (!response.ok) throw new Error(`models.json: HTTP ${response.status}`);
     const infos = new Map(ModelsSchema.parse(await response.json()).models.map((info) => [info.name, info]));
     for (const place of places) {
-      const model = PLACE_MODELS[place.id];
-      const info = model === undefined ? undefined : infos.get(model.file);
-      if (model === undefined || info === undefined) continue;
+      const model = PLACE_MODELS[place.id] ?? { file: DEFAULT_MODEL, view: DEFAULT_VIEW };
+      const info = infos.get(model.file);
+      if (info === undefined) continue;
       const at = toGround(place.coordinates);
       const [dx, dz] = info.offset ?? [0, 0];
+      const [ax, az] = model.at ?? [0, 0];
       const scale = model.scale ?? 1;
       models.placements.push({
         id: place.id,
         model,
         info,
-        x: at.x + dx * scale,
-        z: at.z + dz * scale,
+        x: at.x + ax + dx * scale,
+        z: at.z + az + dz * scale,
         // Heights in the file are relative to the place, not to the middle of the model.
-        y: stage.sampler.at(at.x, at.z),
+        y: stage.sampler.at(at.x + ax, at.z + az),
         radius: info.radius * scale,
         grow: 0,
         wanted: false,
@@ -128,7 +129,7 @@ export class PlaceModels {
   /** How high the mark of a place has to float so that it does not stand in the model. */
   topOf(id: string): number {
     const placement = this.placements.find((item) => item.id === id);
-    if (placement === undefined || placement.shown === null) return 0;
+    if (placement === undefined || placement.shown === null || placement.model.at !== undefined) return 0;
     return (placement.info.height ?? 0) * (placement.model.scale ?? 1) * smooth(placement.grow);
   }
 
@@ -156,6 +157,7 @@ export class PlaceModels {
     uniforms.uOwnGround.value = info.ground === true ? 1 : 0;
     uniforms.uOwnShade.value = info.digs === true ? 1 : 0;
     uniforms.uLevel.value = info.level ?? 0;
+    uniforms.uRock.value = info.rock ?? 0;
     uniforms.uPlace.value.set(placement.x, placement.y, placement.z);
     const materials = modelMaterials(this.stage.shared, uniforms, variant, this.stage.quality.gullies);
     const mesh = new Mesh(geometry, materials.color);
