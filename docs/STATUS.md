@@ -5,7 +5,9 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 ## Frontend (A)
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
-| FE01 | TODO | — | not run | — |
+| FE01 (E1) | REVIEW | feat/ui-shell | typecheck, lint, vitest 79/79, build, pack:validate OK (2026-11-25 18:08) | Emil to review on screen; `/plan` and `/explore` arrive with E2/E3 |
+| FE02 (E2) | IN_PROGRESS | own branch | — | real trip store waits for N4 |
+| FE03 (E3) | IN_PROGRESS | own branch | — | — |
 
 ## Backend (B)
 | ID | State | Commit | Tests | Blocker |
