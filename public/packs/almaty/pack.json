@@ -1,0 +1,5494 @@
+{
+  "regionId": "almaty",
+  "version": "demo-1.0.0",
+  "generatedAt": "2026-11-25T12:00:38Z",
+  "pois": [
+    {
+      "id": "almaty",
+      "name": "Алматы",
+      "category": "city",
+      "tags": [
+        "base"
+      ],
+      "coordinates": [
+        76.94573,
+        43.23639
+      ],
+      "visitMinutes": 0,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/relation/2465058",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Старт и финиш, база для ночёвки."
+    },
+    {
+      "id": "saty",
+      "name": "Саты",
+      "category": "village",
+      "tags": [
+        "base"
+      ],
+      "coordinates": [
+        78.40878,
+        43.07059
+      ],
+      "visitMinutes": 0,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/38804464",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Село у Кольсая и Каинды, база для ночёвки."
+    },
+    {
+      "id": "kegen",
+      "name": "Кеген",
+      "category": "village",
+      "tags": [
+        "base"
+      ],
+      "coordinates": [
+        79.22316,
+        43.0217
+      ],
+      "visitMinutes": 0,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/38804393",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Райцентр у Чарына и Чёрного каньона, база для ночёвки."
+    },
+    {
+      "id": "esik",
+      "name": "Есик",
+      "category": "town",
+      "tags": [
+        "base"
+      ],
+      "coordinates": [
+        77.45075,
+        43.35461
+      ],
+      "visitMinutes": 0,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/relation/2479316",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Город у Иссыкского озера, база для ночёвки."
+    },
+    {
+      "id": "basshi",
+      "name": "Басши",
+      "category": "village",
+      "tags": [
+        "base"
+      ],
+      "coordinates": [
+        78.75441,
+        44.15957
+      ],
+      "visitMinutes": 0,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/395100860",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Село у Алтын-Эмеля, база для ночёвки."
+    },
+    {
+      "id": "qonaev",
+      "name": "Конаев",
+      "category": "town",
+      "tags": [
+        "base"
+      ],
+      "coordinates": [
+        77.05498,
+        43.86505
+      ],
+      "visitMinutes": 0,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/201668779",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Город у Капшагайского водохранилища, база для ночёвки."
+    },
+    {
+      "id": "charyn",
+      "name": "Чарынский каньон (Долина замков)",
+      "category": "canyon",
+      "tags": [
+        "nature",
+        "canyon",
+        "hiking",
+        "photo"
+      ],
+      "coordinates": [
+        79.07012,
+        43.35237
+      ],
+      "visitMinutes": 150,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/597165208",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Каньон реки Чарын, Долина замков. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "black-canyon",
+      "name": "Чёрный каньон",
+      "category": "canyon",
+      "tags": [
+        "nature",
+        "canyon",
+        "photo"
+      ],
+      "coordinates": [
+        78.89772,
+        43.24699
+      ],
+      "visitMinutes": 60,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/1328316042",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Смотровая точка над каньоном Чарына. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "moon-canyon",
+      "name": "Лунный каньон",
+      "category": "canyon",
+      "tags": [
+        "nature",
+        "canyon",
+        "photo"
+      ],
+      "coordinates": [
+        78.9731,
+        43.2689
+      ],
+      "visitMinutes": 60,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/7296624787",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Смотровая точка, каньон Темирлик. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "kolsai-1",
+      "name": "Кольсай №1",
+      "category": "lake",
+      "tags": [
+        "nature",
+        "lake",
+        "mountains",
+        "hiking"
+      ],
+      "coordinates": [
+        78.324,
+        42.98382
+      ],
+      "visitMinutes": 120,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/117881869",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Нижнее Кольсайское озеро. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "kolsai-2",
+      "name": "Кольсай №2",
+      "category": "lake",
+      "tags": [
+        "nature",
+        "lake",
+        "mountains",
+        "hiking"
+      ],
+      "coordinates": [
+        78.32595,
+        42.9356
+      ],
+      "visitMinutes": 240,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "walk",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/237179072",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Среднее Кольсайское озеро. Только пешком от Кольсая №1, на автомобиле не доехать. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "kaindy",
+      "name": "Озеро Каинды",
+      "category": "lake",
+      "tags": [
+        "nature",
+        "lake",
+        "photo"
+      ],
+      "coordinates": [
+        78.46599,
+        42.98456
+      ],
+      "visitMinutes": 120,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "unknown",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/60961015",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Затопленный еловый лес. Ближайшая дорога по OSRM в 4371 м — доступ на автомобиле не подтверждён, точка только для показа. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "big-almaty-lake",
+      "name": "Большое Алматинское озеро",
+      "category": "lake",
+      "tags": [
+        "nature",
+        "lake",
+        "mountains",
+        "photo"
+      ],
+      "coordinates": [
+        76.98539,
+        43.05103
+      ],
+      "visitMinutes": 90,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/relation/3427772",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Высокогорное озеро в Иле-Алатауском парке. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "issyk-lake",
+      "name": "Иссыкское озеро",
+      "category": "lake",
+      "tags": [
+        "nature",
+        "lake",
+        "mountains"
+      ],
+      "coordinates": [
+        77.48594,
+        43.25281
+      ],
+      "visitMinutes": 90,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/relation/21793235",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Горное озеро выше Есика. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "bartogay",
+      "name": "Бартогайское водохранилище",
+      "category": "lake",
+      "tags": [
+        "nature",
+        "lake",
+        "photo"
+      ],
+      "coordinates": [
+        78.5069,
+        43.34595
+      ],
+      "visitMinutes": 60,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/relation/19802418",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Водохранилище на реке Чилик. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "medeu",
+      "name": "Медеу",
+      "category": "landmark",
+      "tags": [
+        "mountains",
+        "city",
+        "photo"
+      ],
+      "coordinates": [
+        77.05941,
+        43.15718
+      ],
+      "visitMinutes": 90,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/171504564",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Высокогорный каток. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "shymbulak",
+      "name": "Шымбулак",
+      "category": "resort",
+      "tags": [
+        "mountains",
+        "photo"
+      ],
+      "coordinates": [
+        77.09267,
+        43.123
+      ],
+      "visitMinutes": 180,
+      "feePerPersonKzt": null,
+      "fixedFeeKzt": null,
+      "access": "unknown",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/1254871130",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Горнолыжный курорт. Цена подъёмников не задана — маршрутизатор не включает точку. Ближайшая дорога по OSRM в 3467 м — доступ на автомобиле не подтверждён, точка только для показа. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "kok-tobe",
+      "name": "Кок-Тобе",
+      "category": "landmark",
+      "tags": [
+        "city",
+        "photo"
+      ],
+      "coordinates": [
+        76.97553,
+        43.2331
+      ],
+      "visitMinutes": 90,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/1826331904",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Гора и смотровая площадка над городом. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "butakovka-waterfall",
+      "name": "Бутаковский водопад",
+      "category": "waterfall",
+      "tags": [
+        "nature",
+        "waterfall",
+        "hiking"
+      ],
+      "coordinates": [
+        77.11401,
+        43.17231
+      ],
+      "visitMinutes": 150,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "unknown",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/1843570839",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Водопад в ущелье Бутаковка. Ближайшая дорога по OSRM в 1828 м — доступ на автомобиле не подтверждён, точка только для показа. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "bear-waterfall",
+      "name": "Медвежий водопад (Тургень)",
+      "category": "waterfall",
+      "tags": [
+        "nature",
+        "waterfall",
+        "hiking"
+      ],
+      "coordinates": [
+        77.71544,
+        43.28144
+      ],
+      "visitMinutes": 120,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/1843530729",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Водопад в Тургеньском ущелье. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "tamgaly-tas",
+      "name": "Тамгалы-Тас",
+      "category": "heritage",
+      "tags": [
+        "history",
+        "photo"
+      ],
+      "coordinates": [
+        76.99586,
+        44.06386
+      ],
+      "visitMinutes": 90,
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/4301218678",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Петроглифы на берегу Или. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "singing-dune",
+      "name": "Поющий бархан",
+      "category": "desert",
+      "tags": [
+        "nature",
+        "desert",
+        "photo"
+      ],
+      "coordinates": [
+        78.56178,
+        43.86573
+      ],
+      "visitMinutes": 120,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/way/395260130",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Бархан в парке Алтын-Эмель. Цена и время визита — демо-оценки, не проверены."
+    },
+    {
+      "id": "aktau-mountains",
+      "name": "Горы Актау",
+      "category": "desert",
+      "tags": [
+        "nature",
+        "desert",
+        "mountains",
+        "photo"
+      ],
+      "coordinates": [
+        79.24066,
+        43.99108
+      ],
+      "visitMinutes": 150,
+      "feePerPersonKzt": 1500,
+      "fixedFeeKzt": 0,
+      "access": "car",
+      "infrastructure": {
+        "parking": null,
+        "toilet": null,
+        "food": null,
+        "mobileSignal": "unknown"
+      },
+      "provenance": {
+        "source": "demo",
+        "sourceUrl": "https://www.openstreetmap.org/node/4398750792",
+        "observedAt": "2026-11-25T12:00:38Z"
+      },
+      "description": "Меловые горы в парке Алтын-Эмель. Цена и время визита — демо-оценки, не проверены."
+    }
+  ],
+  "edges": [
+    {
+      "id": "aktau-mountains__almaty",
+      "from": "aktau-mountains",
+      "to": "almaty",
+      "distanceM": 296298,
+      "durationMin": 358,
+      "geometryId": "aktau-mountains__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__bartogay",
+      "from": "aktau-mountains",
+      "to": "bartogay",
+      "distanceM": 185327,
+      "durationMin": 373,
+      "geometryId": "aktau-mountains__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__basshi",
+      "from": "aktau-mountains",
+      "to": "basshi",
+      "distanceM": 71239,
+      "durationMin": 151,
+      "geometryId": "aktau-mountains__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__bear-waterfall",
+      "from": "aktau-mountains",
+      "to": "bear-waterfall",
+      "distanceM": 250530,
+      "durationMin": 364,
+      "geometryId": "aktau-mountains__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__big-almaty-lake",
+      "from": "aktau-mountains",
+      "to": "big-almaty-lake",
+      "distanceM": 330597,
+      "durationMin": 398,
+      "geometryId": "aktau-mountains__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__black-canyon",
+      "from": "aktau-mountains",
+      "to": "black-canyon",
+      "distanceM": 183953,
+      "durationMin": 311,
+      "geometryId": "aktau-mountains__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__charyn",
+      "from": "aktau-mountains",
+      "to": "charyn",
+      "distanceM": 181578,
+      "durationMin": 351,
+      "geometryId": "aktau-mountains__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__esik",
+      "from": "aktau-mountains",
+      "to": "esik",
+      "distanceM": 250127,
+      "durationMin": 327,
+      "geometryId": "aktau-mountains__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__issyk-lake",
+      "from": "aktau-mountains",
+      "to": "issyk-lake",
+      "distanceM": 255338,
+      "durationMin": 346,
+      "geometryId": "aktau-mountains__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__kegen",
+      "from": "aktau-mountains",
+      "to": "kegen",
+      "distanceM": 165895,
+      "durationMin": 306,
+      "geometryId": "aktau-mountains__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__kok-tobe",
+      "from": "aktau-mountains",
+      "to": "kok-tobe",
+      "distanceM": 296847,
+      "durationMin": 368,
+      "geometryId": "aktau-mountains__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__kolsai-1",
+      "from": "aktau-mountains",
+      "to": "kolsai-1",
+      "distanceM": 260343,
+      "durationMin": 460,
+      "geometryId": "aktau-mountains__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__medeu",
+      "from": "aktau-mountains",
+      "to": "medeu",
+      "distanceM": 311156,
+      "durationMin": 384,
+      "geometryId": "aktau-mountains__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__moon-canyon",
+      "from": "aktau-mountains",
+      "to": "moon-canyon",
+      "distanceM": 180990,
+      "durationMin": 307,
+      "geometryId": "aktau-mountains__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__qonaev",
+      "from": "aktau-mountains",
+      "to": "qonaev",
+      "distanceM": 254828,
+      "durationMin": 304,
+      "geometryId": "aktau-mountains__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__saty",
+      "from": "aktau-mountains",
+      "to": "saty",
+      "distanceM": 246447,
+      "durationMin": 433,
+      "geometryId": "aktau-mountains__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__singing-dune",
+      "from": "aktau-mountains",
+      "to": "singing-dune",
+      "distanceM": 79953,
+      "durationMin": 330,
+      "geometryId": "aktau-mountains__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "aktau-mountains__tamgaly-tas",
+      "from": "aktau-mountains",
+      "to": "tamgaly-tas",
+      "distanceM": 264836,
+      "durationMin": 362,
+      "geometryId": "aktau-mountains__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__aktau-mountains",
+      "from": "almaty",
+      "to": "aktau-mountains",
+      "distanceM": 326766,
+      "durationMin": 357,
+      "geometryId": "almaty__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__bartogay",
+      "from": "almaty",
+      "to": "bartogay",
+      "distanceM": 199879,
+      "durationMin": 219,
+      "geometryId": "almaty__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__basshi",
+      "from": "almaty",
+      "to": "basshi",
+      "distanceM": 256707,
+      "durationMin": 208,
+      "geometryId": "almaty__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__bear-waterfall",
+      "from": "almaty",
+      "to": "bear-waterfall",
+      "distanceM": 83730,
+      "durationMin": 122,
+      "geometryId": "almaty__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__big-almaty-lake",
+      "from": "almaty",
+      "to": "big-almaty-lake",
+      "distanceM": 33831,
+      "durationMin": 47,
+      "geometryId": "almaty__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__black-canyon",
+      "from": "almaty",
+      "to": "black-canyon",
+      "distanceM": 216745,
+      "durationMin": 177,
+      "geometryId": "almaty__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__charyn",
+      "from": "almaty",
+      "to": "charyn",
+      "distanceM": 214370,
+      "durationMin": 216,
+      "geometryId": "almaty__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__esik",
+      "from": "almaty",
+      "to": "esik",
+      "distanceM": 52964,
+      "durationMin": 60,
+      "geometryId": "almaty__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__issyk-lake",
+      "from": "almaty",
+      "to": "issyk-lake",
+      "distanceM": 68820,
+      "durationMin": 84,
+      "geometryId": "almaty__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__kegen",
+      "from": "almaty",
+      "to": "kegen",
+      "distanceM": 256351,
+      "durationMin": 226,
+      "geometryId": "almaty__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__kok-tobe",
+      "from": "almaty",
+      "to": "kok-tobe",
+      "distanceM": 5459,
+      "durationMin": 13,
+      "geometryId": "almaty__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__kolsai-1",
+      "from": "almaty",
+      "to": "kolsai-1",
+      "distanceM": 293135,
+      "durationMin": 325,
+      "geometryId": "almaty__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__medeu",
+      "from": "almaty",
+      "to": "medeu",
+      "distanceM": 15293,
+      "durationMin": 28,
+      "geometryId": "almaty__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__moon-canyon",
+      "from": "almaty",
+      "to": "moon-canyon",
+      "distanceM": 213782,
+      "durationMin": 173,
+      "geometryId": "almaty__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__qonaev",
+      "from": "almaty",
+      "to": "qonaev",
+      "distanceM": 75134,
+      "durationMin": 57,
+      "geometryId": "almaty__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__saty",
+      "from": "almaty",
+      "to": "saty",
+      "distanceM": 279239,
+      "durationMin": 298,
+      "geometryId": "almaty__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__singing-dune",
+      "from": "almaty",
+      "to": "singing-dune",
+      "distanceM": 321843,
+      "durationMin": 481,
+      "geometryId": "almaty__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "almaty__tamgaly-tas",
+      "from": "almaty",
+      "to": "tamgaly-tas",
+      "distanceM": 108267,
+      "durationMin": 133,
+      "geometryId": "almaty__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__aktau-mountains",
+      "from": "bartogay",
+      "to": "aktau-mountains",
+      "distanceM": 185471,
+      "durationMin": 373,
+      "geometryId": "bartogay__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__almaty",
+      "from": "bartogay",
+      "to": "almaty",
+      "distanceM": 200046,
+      "durationMin": 220,
+      "geometryId": "bartogay__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__basshi",
+      "from": "bartogay",
+      "to": "basshi",
+      "distanceM": 268147,
+      "durationMin": 303,
+      "geometryId": "bartogay__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__bear-waterfall",
+      "from": "bartogay",
+      "to": "bear-waterfall",
+      "distanceM": 154278,
+      "durationMin": 226,
+      "geometryId": "bartogay__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__big-almaty-lake",
+      "from": "bartogay",
+      "to": "big-almaty-lake",
+      "distanceM": 234345,
+      "durationMin": 260,
+      "geometryId": "bartogay__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__black-canyon",
+      "from": "bartogay",
+      "to": "black-canyon",
+      "distanceM": 65275,
+      "durationMin": 123,
+      "geometryId": "bartogay__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__charyn",
+      "from": "bartogay",
+      "to": "charyn",
+      "distanceM": 62900,
+      "durationMin": 163,
+      "geometryId": "bartogay__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__esik",
+      "from": "bartogay",
+      "to": "esik",
+      "distanceM": 153874,
+      "durationMin": 189,
+      "geometryId": "bartogay__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__issyk-lake",
+      "from": "bartogay",
+      "to": "issyk-lake",
+      "distanceM": 159085,
+      "durationMin": 207,
+      "geometryId": "bartogay__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__kegen",
+      "from": "bartogay",
+      "to": "kegen",
+      "distanceM": 104882,
+      "durationMin": 172,
+      "geometryId": "bartogay__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__kok-tobe",
+      "from": "bartogay",
+      "to": "kok-tobe",
+      "distanceM": 200594,
+      "durationMin": 229,
+      "geometryId": "bartogay__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__kolsai-1",
+      "from": "bartogay",
+      "to": "kolsai-1",
+      "distanceM": 141665,
+      "durationMin": 272,
+      "geometryId": "bartogay__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__medeu",
+      "from": "bartogay",
+      "to": "medeu",
+      "distanceM": 214904,
+      "durationMin": 245,
+      "geometryId": "bartogay__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__moon-canyon",
+      "from": "bartogay",
+      "to": "moon-canyon",
+      "distanceM": 62312,
+      "durationMin": 119,
+      "geometryId": "bartogay__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__qonaev",
+      "from": "bartogay",
+      "to": "qonaev",
+      "distanceM": 217601,
+      "durationMin": 220,
+      "geometryId": "bartogay__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__saty",
+      "from": "bartogay",
+      "to": "saty",
+      "distanceM": 127769,
+      "durationMin": 245,
+      "geometryId": "bartogay__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__singing-dune",
+      "from": "bartogay",
+      "to": "singing-dune",
+      "distanceM": 333282,
+      "durationMin": 577,
+      "geometryId": "bartogay__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bartogay__tamgaly-tas",
+      "from": "bartogay",
+      "to": "tamgaly-tas",
+      "distanceM": 250734,
+      "durationMin": 296,
+      "geometryId": "bartogay__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__aktau-mountains",
+      "from": "basshi",
+      "to": "aktau-mountains",
+      "distanceM": 71239,
+      "durationMin": 151,
+      "geometryId": "basshi__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__almaty",
+      "from": "basshi",
+      "to": "almaty",
+      "distanceM": 256543,
+      "durationMin": 211,
+      "geometryId": "basshi__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__bartogay",
+      "from": "basshi",
+      "to": "bartogay",
+      "distanceM": 267854,
+      "durationMin": 303,
+      "geometryId": "basshi__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__bear-waterfall",
+      "from": "basshi",
+      "to": "bear-waterfall",
+      "distanceM": 306280,
+      "durationMin": 288,
+      "geometryId": "basshi__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__big-almaty-lake",
+      "from": "basshi",
+      "to": "big-almaty-lake",
+      "distanceM": 290842,
+      "durationMin": 251,
+      "geometryId": "basshi__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__black-canyon",
+      "from": "basshi",
+      "to": "black-canyon",
+      "distanceM": 266480,
+      "durationMin": 242,
+      "geometryId": "basshi__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__charyn",
+      "from": "basshi",
+      "to": "charyn",
+      "distanceM": 264105,
+      "durationMin": 281,
+      "geometryId": "basshi__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__esik",
+      "from": "basshi",
+      "to": "esik",
+      "distanceM": 275837,
+      "durationMin": 226,
+      "geometryId": "basshi__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__issyk-lake",
+      "from": "basshi",
+      "to": "issyk-lake",
+      "distanceM": 291370,
+      "durationMin": 250,
+      "geometryId": "basshi__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__kegen",
+      "from": "basshi",
+      "to": "kegen",
+      "distanceM": 248422,
+      "durationMin": 237,
+      "geometryId": "basshi__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__kok-tobe",
+      "from": "basshi",
+      "to": "kok-tobe",
+      "distanceM": 260815,
+      "durationMin": 221,
+      "geometryId": "basshi__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__kolsai-1",
+      "from": "basshi",
+      "to": "kolsai-1",
+      "distanceM": 342870,
+      "durationMin": 390,
+      "geometryId": "basshi__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__medeu",
+      "from": "basshi",
+      "to": "medeu",
+      "distanceM": 271402,
+      "durationMin": 236,
+      "geometryId": "basshi__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__moon-canyon",
+      "from": "basshi",
+      "to": "moon-canyon",
+      "distanceM": 263517,
+      "durationMin": 238,
+      "geometryId": "basshi__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__qonaev",
+      "from": "basshi",
+      "to": "qonaev",
+      "distanceM": 184770,
+      "durationMin": 155,
+      "geometryId": "basshi__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__saty",
+      "from": "basshi",
+      "to": "saty",
+      "distanceM": 328974,
+      "durationMin": 363,
+      "geometryId": "basshi__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__singing-dune",
+      "from": "basshi",
+      "to": "singing-dune",
+      "distanceM": 66317,
+      "durationMin": 275,
+      "geometryId": "basshi__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "basshi__tamgaly-tas",
+      "from": "basshi",
+      "to": "tamgaly-tas",
+      "distanceM": 194778,
+      "durationMin": 214,
+      "geometryId": "basshi__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__aktau-mountains",
+      "from": "bear-waterfall",
+      "to": "aktau-mountains",
+      "distanceM": 249998,
+      "durationMin": 364,
+      "geometryId": "bear-waterfall__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__almaty",
+      "from": "bear-waterfall",
+      "to": "almaty",
+      "distanceM": 83557,
+      "durationMin": 121,
+      "geometryId": "bear-waterfall__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__bartogay",
+      "from": "bear-waterfall",
+      "to": "bartogay",
+      "distanceM": 152783,
+      "durationMin": 225,
+      "geometryId": "bear-waterfall__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__basshi",
+      "from": "bear-waterfall",
+      "to": "basshi",
+      "distanceM": 312390,
+      "durationMin": 286,
+      "geometryId": "bear-waterfall__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__big-almaty-lake",
+      "from": "bear-waterfall",
+      "to": "big-almaty-lake",
+      "distanceM": 114963,
+      "durationMin": 163,
+      "geometryId": "bear-waterfall__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__black-canyon",
+      "from": "bear-waterfall",
+      "to": "black-canyon",
+      "distanceM": 169648,
+      "durationMin": 182,
+      "geometryId": "bear-waterfall__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__charyn",
+      "from": "bear-waterfall",
+      "to": "charyn",
+      "distanceM": 167273,
+      "durationMin": 221,
+      "geometryId": "bear-waterfall__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__esik",
+      "from": "bear-waterfall",
+      "to": "esik",
+      "distanceM": 31043,
+      "durationMin": 64,
+      "geometryId": "bear-waterfall__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__issyk-lake",
+      "from": "bear-waterfall",
+      "to": "issyk-lake",
+      "distanceM": 42476,
+      "durationMin": 82,
+      "geometryId": "bear-waterfall__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__kegen",
+      "from": "bear-waterfall",
+      "to": "kegen",
+      "distanceM": 209255,
+      "durationMin": 231,
+      "geometryId": "bear-waterfall__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__kok-tobe",
+      "from": "bear-waterfall",
+      "to": "kok-tobe",
+      "distanceM": 84091,
+      "durationMin": 127,
+      "geometryId": "bear-waterfall__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__kolsai-1",
+      "from": "bear-waterfall",
+      "to": "kolsai-1",
+      "distanceM": 246038,
+      "durationMin": 330,
+      "geometryId": "bear-waterfall__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__medeu",
+      "from": "bear-waterfall",
+      "to": "medeu",
+      "distanceM": 95204,
+      "durationMin": 143,
+      "geometryId": "bear-waterfall__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__moon-canyon",
+      "from": "bear-waterfall",
+      "to": "moon-canyon",
+      "distanceM": 166685,
+      "durationMin": 178,
+      "geometryId": "bear-waterfall__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__qonaev",
+      "from": "bear-waterfall",
+      "to": "qonaev",
+      "distanceM": 130816,
+      "durationMin": 135,
+      "geometryId": "bear-waterfall__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__saty",
+      "from": "bear-waterfall",
+      "to": "saty",
+      "distanceM": 232142,
+      "durationMin": 303,
+      "geometryId": "bear-waterfall__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__singing-dune",
+      "from": "bear-waterfall",
+      "to": "singing-dune",
+      "distanceM": 377526,
+      "durationMin": 560,
+      "geometryId": "bear-waterfall__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "bear-waterfall__tamgaly-tas",
+      "from": "bear-waterfall",
+      "to": "tamgaly-tas",
+      "distanceM": 163950,
+      "durationMin": 211,
+      "geometryId": "bear-waterfall__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__aktau-mountains",
+      "from": "big-almaty-lake",
+      "to": "aktau-mountains",
+      "distanceM": 357105,
+      "durationMin": 396,
+      "geometryId": "big-almaty-lake__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__almaty",
+      "from": "big-almaty-lake",
+      "to": "almaty",
+      "distanceM": 33607,
+      "durationMin": 46,
+      "geometryId": "big-almaty-lake__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__bartogay",
+      "from": "big-almaty-lake",
+      "to": "bartogay",
+      "distanceM": 230219,
+      "durationMin": 259,
+      "geometryId": "big-almaty-lake__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__basshi",
+      "from": "big-almaty-lake",
+      "to": "basshi",
+      "distanceM": 287047,
+      "durationMin": 247,
+      "geometryId": "big-almaty-lake__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__bear-waterfall",
+      "from": "big-almaty-lake",
+      "to": "bear-waterfall",
+      "distanceM": 113957,
+      "durationMin": 162,
+      "geometryId": "big-almaty-lake__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__black-canyon",
+      "from": "big-almaty-lake",
+      "to": "black-canyon",
+      "distanceM": 247084,
+      "durationMin": 216,
+      "geometryId": "big-almaty-lake__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__charyn",
+      "from": "big-almaty-lake",
+      "to": "charyn",
+      "distanceM": 244709,
+      "durationMin": 255,
+      "geometryId": "big-almaty-lake__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__esik",
+      "from": "big-almaty-lake",
+      "to": "esik",
+      "distanceM": 83191,
+      "durationMin": 99,
+      "geometryId": "big-almaty-lake__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__issyk-lake",
+      "from": "big-almaty-lake",
+      "to": "issyk-lake",
+      "distanceM": 99047,
+      "durationMin": 123,
+      "geometryId": "big-almaty-lake__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__kegen",
+      "from": "big-almaty-lake",
+      "to": "kegen",
+      "distanceM": 286691,
+      "durationMin": 265,
+      "geometryId": "big-almaty-lake__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__kok-tobe",
+      "from": "big-almaty-lake",
+      "to": "kok-tobe",
+      "distanceM": 36003,
+      "durationMin": 53,
+      "geometryId": "big-almaty-lake__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__kolsai-1",
+      "from": "big-almaty-lake",
+      "to": "kolsai-1",
+      "distanceM": 323474,
+      "durationMin": 364,
+      "geometryId": "big-almaty-lake__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__medeu",
+      "from": "big-almaty-lake",
+      "to": "medeu",
+      "distanceM": 45837,
+      "durationMin": 68,
+      "geometryId": "big-almaty-lake__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__moon-canyon",
+      "from": "big-almaty-lake",
+      "to": "moon-canyon",
+      "distanceM": 244121,
+      "durationMin": 212,
+      "geometryId": "big-almaty-lake__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__qonaev",
+      "from": "big-almaty-lake",
+      "to": "qonaev",
+      "distanceM": 105473,
+      "durationMin": 96,
+      "geometryId": "big-almaty-lake__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__saty",
+      "from": "big-almaty-lake",
+      "to": "saty",
+      "distanceM": 309578,
+      "durationMin": 337,
+      "geometryId": "big-almaty-lake__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__singing-dune",
+      "from": "big-almaty-lake",
+      "to": "singing-dune",
+      "distanceM": 352183,
+      "durationMin": 520,
+      "geometryId": "big-almaty-lake__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "big-almaty-lake__tamgaly-tas",
+      "from": "big-almaty-lake",
+      "to": "tamgaly-tas",
+      "distanceM": 138607,
+      "durationMin": 172,
+      "geometryId": "big-almaty-lake__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__aktau-mountains",
+      "from": "black-canyon",
+      "to": "aktau-mountains",
+      "distanceM": 184097,
+      "durationMin": 312,
+      "geometryId": "black-canyon__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__almaty",
+      "from": "black-canyon",
+      "to": "almaty",
+      "distanceM": 216911,
+      "durationMin": 177,
+      "geometryId": "black-canyon__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__bartogay",
+      "from": "black-canyon",
+      "to": "bartogay",
+      "distanceM": 65275,
+      "durationMin": 123,
+      "geometryId": "black-canyon__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__basshi",
+      "from": "black-canyon",
+      "to": "basshi",
+      "distanceM": 266773,
+      "durationMin": 242,
+      "geometryId": "black-canyon__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__bear-waterfall",
+      "from": "black-canyon",
+      "to": "bear-waterfall",
+      "distanceM": 171143,
+      "durationMin": 183,
+      "geometryId": "black-canyon__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__big-almaty-lake",
+      "from": "black-canyon",
+      "to": "big-almaty-lake",
+      "distanceM": 251210,
+      "durationMin": 217,
+      "geometryId": "black-canyon__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__charyn",
+      "from": "black-canyon",
+      "to": "charyn",
+      "distanceM": 28958,
+      "durationMin": 71,
+      "geometryId": "black-canyon__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__esik",
+      "from": "black-canyon",
+      "to": "esik",
+      "distanceM": 170740,
+      "durationMin": 146,
+      "geometryId": "black-canyon__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__issyk-lake",
+      "from": "black-canyon",
+      "to": "issyk-lake",
+      "distanceM": 175951,
+      "durationMin": 164,
+      "geometryId": "black-canyon__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__kegen",
+      "from": "black-canyon",
+      "to": "kegen",
+      "distanceM": 52677,
+      "durationMin": 64,
+      "geometryId": "black-canyon__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__kok-tobe",
+      "from": "black-canyon",
+      "to": "kok-tobe",
+      "distanceM": 217460,
+      "durationMin": 187,
+      "geometryId": "black-canyon__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__kolsai-1",
+      "from": "black-canyon",
+      "to": "kolsai-1",
+      "distanceM": 76550,
+      "durationMin": 149,
+      "geometryId": "black-canyon__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__medeu",
+      "from": "black-canyon",
+      "to": "medeu",
+      "distanceM": 231769,
+      "durationMin": 202,
+      "geometryId": "black-canyon__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__moon-canyon",
+      "from": "black-canyon",
+      "to": "moon-canyon",
+      "distanceM": 10107,
+      "durationMin": 11,
+      "geometryId": "black-canyon__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__qonaev",
+      "from": "black-canyon",
+      "to": "qonaev",
+      "distanceM": 234466,
+      "durationMin": 177,
+      "geometryId": "black-canyon__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__saty",
+      "from": "black-canyon",
+      "to": "saty",
+      "distanceM": 62654,
+      "durationMin": 123,
+      "geometryId": "black-canyon__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__singing-dune",
+      "from": "black-canyon",
+      "to": "singing-dune",
+      "distanceM": 331908,
+      "durationMin": 515,
+      "geometryId": "black-canyon__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "black-canyon__tamgaly-tas",
+      "from": "black-canyon",
+      "to": "tamgaly-tas",
+      "distanceM": 267600,
+      "durationMin": 254,
+      "geometryId": "black-canyon__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__aktau-mountains",
+      "from": "charyn",
+      "to": "aktau-mountains",
+      "distanceM": 181722,
+      "durationMin": 351,
+      "geometryId": "charyn__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__almaty",
+      "from": "charyn",
+      "to": "almaty",
+      "distanceM": 214536,
+      "durationMin": 216,
+      "geometryId": "charyn__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__bartogay",
+      "from": "charyn",
+      "to": "bartogay",
+      "distanceM": 62900,
+      "durationMin": 163,
+      "geometryId": "charyn__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__basshi",
+      "from": "charyn",
+      "to": "basshi",
+      "distanceM": 264398,
+      "durationMin": 282,
+      "geometryId": "charyn__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__bear-waterfall",
+      "from": "charyn",
+      "to": "bear-waterfall",
+      "distanceM": 168768,
+      "durationMin": 222,
+      "geometryId": "charyn__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__big-almaty-lake",
+      "from": "charyn",
+      "to": "big-almaty-lake",
+      "distanceM": 248835,
+      "durationMin": 257,
+      "geometryId": "charyn__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__black-canyon",
+      "from": "charyn",
+      "to": "black-canyon",
+      "distanceM": 28958,
+      "durationMin": 71,
+      "geometryId": "charyn__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__esik",
+      "from": "charyn",
+      "to": "esik",
+      "distanceM": 168365,
+      "durationMin": 185,
+      "geometryId": "charyn__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__issyk-lake",
+      "from": "charyn",
+      "to": "issyk-lake",
+      "distanceM": 173576,
+      "durationMin": 204,
+      "geometryId": "charyn__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__kegen",
+      "from": "charyn",
+      "to": "kegen",
+      "distanceM": 68564,
+      "durationMin": 120,
+      "geometryId": "charyn__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__kok-tobe",
+      "from": "charyn",
+      "to": "kok-tobe",
+      "distanceM": 215085,
+      "durationMin": 226,
+      "geometryId": "charyn__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__kolsai-1",
+      "from": "charyn",
+      "to": "kolsai-1",
+      "distanceM": 105348,
+      "durationMin": 220,
+      "geometryId": "charyn__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__medeu",
+      "from": "charyn",
+      "to": "medeu",
+      "distanceM": 229394,
+      "durationMin": 242,
+      "geometryId": "charyn__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__moon-canyon",
+      "from": "charyn",
+      "to": "moon-canyon",
+      "distanceM": 25994,
+      "durationMin": 67,
+      "geometryId": "charyn__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__qonaev",
+      "from": "charyn",
+      "to": "qonaev",
+      "distanceM": 232091,
+      "durationMin": 217,
+      "geometryId": "charyn__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__saty",
+      "from": "charyn",
+      "to": "saty",
+      "distanceM": 91452,
+      "durationMin": 193,
+      "geometryId": "charyn__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__singing-dune",
+      "from": "charyn",
+      "to": "singing-dune",
+      "distanceM": 329533,
+      "durationMin": 555,
+      "geometryId": "charyn__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "charyn__tamgaly-tas",
+      "from": "charyn",
+      "to": "tamgaly-tas",
+      "distanceM": 265225,
+      "durationMin": 293,
+      "geometryId": "charyn__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__aktau-mountains",
+      "from": "esik",
+      "to": "aktau-mountains",
+      "distanceM": 249452,
+      "durationMin": 327,
+      "geometryId": "esik__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__almaty",
+      "from": "esik",
+      "to": "almaty",
+      "distanceM": 52791,
+      "durationMin": 59,
+      "geometryId": "esik__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__bartogay",
+      "from": "esik",
+      "to": "bartogay",
+      "distanceM": 152236,
+      "durationMin": 187,
+      "geometryId": "esik__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__basshi",
+      "from": "esik",
+      "to": "basshi",
+      "distanceM": 275346,
+      "durationMin": 224,
+      "geometryId": "esik__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__bear-waterfall",
+      "from": "esik",
+      "to": "bear-waterfall",
+      "distanceM": 30856,
+      "durationMin": 64,
+      "geometryId": "esik__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__big-almaty-lake",
+      "from": "esik",
+      "to": "big-almaty-lake",
+      "distanceM": 84197,
+      "durationMin": 100,
+      "geometryId": "esik__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__black-canyon",
+      "from": "esik",
+      "to": "black-canyon",
+      "distanceM": 169102,
+      "durationMin": 145,
+      "geometryId": "esik__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__charyn",
+      "from": "esik",
+      "to": "charyn",
+      "distanceM": 166727,
+      "durationMin": 184,
+      "geometryId": "esik__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__issyk-lake",
+      "from": "esik",
+      "to": "issyk-lake",
+      "distanceM": 15947,
+      "durationMin": 25,
+      "geometryId": "esik__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__kegen",
+      "from": "esik",
+      "to": "kegen",
+      "distanceM": 208709,
+      "durationMin": 194,
+      "geometryId": "esik__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__kok-tobe",
+      "from": "esik",
+      "to": "kok-tobe",
+      "distanceM": 53325,
+      "durationMin": 64,
+      "geometryId": "esik__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__kolsai-1",
+      "from": "esik",
+      "to": "kolsai-1",
+      "distanceM": 245492,
+      "durationMin": 293,
+      "geometryId": "esik__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__medeu",
+      "from": "esik",
+      "to": "medeu",
+      "distanceM": 64438,
+      "durationMin": 80,
+      "geometryId": "esik__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__moon-canyon",
+      "from": "esik",
+      "to": "moon-canyon",
+      "distanceM": 166139,
+      "durationMin": 141,
+      "geometryId": "esik__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__qonaev",
+      "from": "esik",
+      "to": "qonaev",
+      "distanceM": 93772,
+      "durationMin": 73,
+      "geometryId": "esik__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__saty",
+      "from": "esik",
+      "to": "saty",
+      "distanceM": 231596,
+      "durationMin": 266,
+      "geometryId": "esik__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__singing-dune",
+      "from": "esik",
+      "to": "singing-dune",
+      "distanceM": 340482,
+      "durationMin": 497,
+      "geometryId": "esik__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "esik__tamgaly-tas",
+      "from": "esik",
+      "to": "tamgaly-tas",
+      "distanceM": 126906,
+      "durationMin": 149,
+      "geometryId": "esik__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__aktau-mountains",
+      "from": "issyk-lake",
+      "to": "aktau-mountains",
+      "distanceM": 254806,
+      "durationMin": 346,
+      "geometryId": "issyk-lake__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__almaty",
+      "from": "issyk-lake",
+      "to": "almaty",
+      "distanceM": 68648,
+      "durationMin": 83,
+      "geometryId": "issyk-lake__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__bartogay",
+      "from": "issyk-lake",
+      "to": "bartogay",
+      "distanceM": 157590,
+      "durationMin": 206,
+      "geometryId": "issyk-lake__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__basshi",
+      "from": "issyk-lake",
+      "to": "basshi",
+      "distanceM": 291045,
+      "durationMin": 248,
+      "geometryId": "issyk-lake__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__bear-waterfall",
+      "from": "issyk-lake",
+      "to": "bear-waterfall",
+      "distanceM": 42476,
+      "durationMin": 82,
+      "geometryId": "issyk-lake__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__big-almaty-lake",
+      "from": "issyk-lake",
+      "to": "big-almaty-lake",
+      "distanceM": 100053,
+      "durationMin": 124,
+      "geometryId": "issyk-lake__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__black-canyon",
+      "from": "issyk-lake",
+      "to": "black-canyon",
+      "distanceM": 174456,
+      "durationMin": 163,
+      "geometryId": "issyk-lake__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__charyn",
+      "from": "issyk-lake",
+      "to": "charyn",
+      "distanceM": 172081,
+      "durationMin": 203,
+      "geometryId": "issyk-lake__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__esik",
+      "from": "issyk-lake",
+      "to": "esik",
+      "distanceM": 16134,
+      "durationMin": 25,
+      "geometryId": "issyk-lake__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__kegen",
+      "from": "issyk-lake",
+      "to": "kegen",
+      "distanceM": 214063,
+      "durationMin": 212,
+      "geometryId": "issyk-lake__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__kok-tobe",
+      "from": "issyk-lake",
+      "to": "kok-tobe",
+      "distanceM": 69182,
+      "durationMin": 88,
+      "geometryId": "issyk-lake__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__kolsai-1",
+      "from": "issyk-lake",
+      "to": "kolsai-1",
+      "distanceM": 250846,
+      "durationMin": 311,
+      "geometryId": "issyk-lake__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__medeu",
+      "from": "issyk-lake",
+      "to": "medeu",
+      "distanceM": 80294,
+      "durationMin": 105,
+      "geometryId": "issyk-lake__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__moon-canyon",
+      "from": "issyk-lake",
+      "to": "moon-canyon",
+      "distanceM": 171493,
+      "durationMin": 159,
+      "geometryId": "issyk-lake__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__qonaev",
+      "from": "issyk-lake",
+      "to": "qonaev",
+      "distanceM": 109471,
+      "durationMin": 96,
+      "geometryId": "issyk-lake__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__saty",
+      "from": "issyk-lake",
+      "to": "saty",
+      "distanceM": 236950,
+      "durationMin": 285,
+      "geometryId": "issyk-lake__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__singing-dune",
+      "from": "issyk-lake",
+      "to": "singing-dune",
+      "distanceM": 356180,
+      "durationMin": 521,
+      "geometryId": "issyk-lake__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "issyk-lake__tamgaly-tas",
+      "from": "issyk-lake",
+      "to": "tamgaly-tas",
+      "distanceM": 142604,
+      "durationMin": 173,
+      "geometryId": "issyk-lake__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__aktau-mountains",
+      "from": "kegen",
+      "to": "aktau-mountains",
+      "distanceM": 168899,
+      "durationMin": 308,
+      "geometryId": "kegen__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__almaty",
+      "from": "kegen",
+      "to": "almaty",
+      "distanceM": 256518,
+      "durationMin": 226,
+      "geometryId": "kegen__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__bartogay",
+      "from": "kegen",
+      "to": "bartogay",
+      "distanceM": 104882,
+      "durationMin": 172,
+      "geometryId": "kegen__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__basshi",
+      "from": "kegen",
+      "to": "basshi",
+      "distanceM": 251575,
+      "durationMin": 239,
+      "geometryId": "kegen__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__bear-waterfall",
+      "from": "kegen",
+      "to": "bear-waterfall",
+      "distanceM": 210750,
+      "durationMin": 232,
+      "geometryId": "kegen__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__big-almaty-lake",
+      "from": "kegen",
+      "to": "big-almaty-lake",
+      "distanceM": 290817,
+      "durationMin": 266,
+      "geometryId": "kegen__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__black-canyon",
+      "from": "kegen",
+      "to": "black-canyon",
+      "distanceM": 52677,
+      "durationMin": 64,
+      "geometryId": "kegen__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__charyn",
+      "from": "kegen",
+      "to": "charyn",
+      "distanceM": 68564,
+      "durationMin": 120,
+      "geometryId": "kegen__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__esik",
+      "from": "kegen",
+      "to": "esik",
+      "distanceM": 210347,
+      "durationMin": 195,
+      "geometryId": "kegen__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__issyk-lake",
+      "from": "kegen",
+      "to": "issyk-lake",
+      "distanceM": 215558,
+      "durationMin": 213,
+      "geometryId": "kegen__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__kok-tobe",
+      "from": "kegen",
+      "to": "kok-tobe",
+      "distanceM": 257066,
+      "durationMin": 236,
+      "geometryId": "kegen__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__kolsai-1",
+      "from": "kegen",
+      "to": "kolsai-1",
+      "distanceM": 112378,
+      "durationMin": 188,
+      "geometryId": "kegen__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__medeu",
+      "from": "kegen",
+      "to": "medeu",
+      "distanceM": 271376,
+      "durationMin": 251,
+      "geometryId": "kegen__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__moon-canyon",
+      "from": "kegen",
+      "to": "moon-canyon",
+      "distanceM": 42774,
+      "durationMin": 54,
+      "geometryId": "kegen__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__qonaev",
+      "from": "kegen",
+      "to": "qonaev",
+      "distanceM": 274073,
+      "durationMin": 226,
+      "geometryId": "kegen__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__saty",
+      "from": "kegen",
+      "to": "saty",
+      "distanceM": 98482,
+      "durationMin": 161,
+      "geometryId": "kegen__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__singing-dune",
+      "from": "kegen",
+      "to": "singing-dune",
+      "distanceM": 316711,
+      "durationMin": 512,
+      "geometryId": "kegen__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kegen__tamgaly-tas",
+      "from": "kegen",
+      "to": "tamgaly-tas",
+      "distanceM": 307206,
+      "durationMin": 303,
+      "geometryId": "kegen__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__aktau-mountains",
+      "from": "kok-tobe",
+      "to": "aktau-mountains",
+      "distanceM": 330388,
+      "durationMin": 366,
+      "geometryId": "kok-tobe__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__almaty",
+      "from": "kok-tobe",
+      "to": "almaty",
+      "distanceM": 5597,
+      "durationMin": 13,
+      "geometryId": "kok-tobe__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__bartogay",
+      "from": "kok-tobe",
+      "to": "bartogay",
+      "distanceM": 198762,
+      "durationMin": 227,
+      "geometryId": "kok-tobe__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__basshi",
+      "from": "kok-tobe",
+      "to": "basshi",
+      "distanceM": 260330,
+      "durationMin": 217,
+      "geometryId": "kok-tobe__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__bear-waterfall",
+      "from": "kok-tobe",
+      "to": "bear-waterfall",
+      "distanceM": 84341,
+      "durationMin": 126,
+      "geometryId": "kok-tobe__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__big-almaty-lake",
+      "from": "kok-tobe",
+      "to": "big-almaty-lake",
+      "distanceM": 37297,
+      "durationMin": 55,
+      "geometryId": "kok-tobe__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__black-canyon",
+      "from": "kok-tobe",
+      "to": "black-canyon",
+      "distanceM": 215627,
+      "durationMin": 184,
+      "geometryId": "kok-tobe__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__charyn",
+      "from": "kok-tobe",
+      "to": "charyn",
+      "distanceM": 213252,
+      "durationMin": 224,
+      "geometryId": "kok-tobe__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__esik",
+      "from": "kok-tobe",
+      "to": "esik",
+      "distanceM": 53575,
+      "durationMin": 64,
+      "geometryId": "kok-tobe__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__issyk-lake",
+      "from": "kok-tobe",
+      "to": "issyk-lake",
+      "distanceM": 69431,
+      "durationMin": 88,
+      "geometryId": "kok-tobe__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__kegen",
+      "from": "kok-tobe",
+      "to": "kegen",
+      "distanceM": 255234,
+      "durationMin": 233,
+      "geometryId": "kok-tobe__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__kolsai-1",
+      "from": "kok-tobe",
+      "to": "kolsai-1",
+      "distanceM": 292017,
+      "durationMin": 332,
+      "geometryId": "kok-tobe__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__medeu",
+      "from": "kok-tobe",
+      "to": "medeu",
+      "distanceM": 14021,
+      "durationMin": 30,
+      "geometryId": "kok-tobe__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__moon-canyon",
+      "from": "kok-tobe",
+      "to": "moon-canyon",
+      "distanceM": 212664,
+      "durationMin": 180,
+      "geometryId": "kok-tobe__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__qonaev",
+      "from": "kok-tobe",
+      "to": "qonaev",
+      "distanceM": 78757,
+      "durationMin": 66,
+      "geometryId": "kok-tobe__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__saty",
+      "from": "kok-tobe",
+      "to": "saty",
+      "distanceM": 278121,
+      "durationMin": 306,
+      "geometryId": "kok-tobe__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__singing-dune",
+      "from": "kok-tobe",
+      "to": "singing-dune",
+      "distanceM": 325466,
+      "durationMin": 490,
+      "geometryId": "kok-tobe__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kok-tobe__tamgaly-tas",
+      "from": "kok-tobe",
+      "to": "tamgaly-tas",
+      "distanceM": 111890,
+      "durationMin": 142,
+      "geometryId": "kok-tobe__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__aktau-mountains",
+      "from": "kolsai-1",
+      "to": "aktau-mountains",
+      "distanceM": 260487,
+      "durationMin": 460,
+      "geometryId": "kolsai-1__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__almaty",
+      "from": "kolsai-1",
+      "to": "almaty",
+      "distanceM": 293301,
+      "durationMin": 325,
+      "geometryId": "kolsai-1__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__bartogay",
+      "from": "kolsai-1",
+      "to": "bartogay",
+      "distanceM": 141665,
+      "durationMin": 272,
+      "geometryId": "kolsai-1__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__basshi",
+      "from": "kolsai-1",
+      "to": "basshi",
+      "distanceM": 343163,
+      "durationMin": 391,
+      "geometryId": "kolsai-1__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__bear-waterfall",
+      "from": "kolsai-1",
+      "to": "bear-waterfall",
+      "distanceM": 247533,
+      "durationMin": 331,
+      "geometryId": "kolsai-1__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__big-almaty-lake",
+      "from": "kolsai-1",
+      "to": "big-almaty-lake",
+      "distanceM": 327600,
+      "durationMin": 366,
+      "geometryId": "kolsai-1__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__black-canyon",
+      "from": "kolsai-1",
+      "to": "black-canyon",
+      "distanceM": 76550,
+      "durationMin": 149,
+      "geometryId": "kolsai-1__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__charyn",
+      "from": "kolsai-1",
+      "to": "charyn",
+      "distanceM": 105348,
+      "durationMin": 220,
+      "geometryId": "kolsai-1__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__esik",
+      "from": "kolsai-1",
+      "to": "esik",
+      "distanceM": 247130,
+      "durationMin": 294,
+      "geometryId": "kolsai-1__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__issyk-lake",
+      "from": "kolsai-1",
+      "to": "issyk-lake",
+      "distanceM": 252341,
+      "durationMin": 313,
+      "geometryId": "kolsai-1__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__kegen",
+      "from": "kolsai-1",
+      "to": "kegen",
+      "distanceM": 112378,
+      "durationMin": 188,
+      "geometryId": "kolsai-1__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__kok-tobe",
+      "from": "kolsai-1",
+      "to": "kok-tobe",
+      "distanceM": 293850,
+      "durationMin": 335,
+      "geometryId": "kolsai-1__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__medeu",
+      "from": "kolsai-1",
+      "to": "medeu",
+      "distanceM": 308159,
+      "durationMin": 351,
+      "geometryId": "kolsai-1__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__moon-canyon",
+      "from": "kolsai-1",
+      "to": "moon-canyon",
+      "distanceM": 86497,
+      "durationMin": 160,
+      "geometryId": "kolsai-1__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__qonaev",
+      "from": "kolsai-1",
+      "to": "qonaev",
+      "distanceM": 310856,
+      "durationMin": 326,
+      "geometryId": "kolsai-1__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__saty",
+      "from": "kolsai-1",
+      "to": "saty",
+      "distanceM": 14305,
+      "durationMin": 28,
+      "geometryId": "kolsai-1__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__singing-dune",
+      "from": "kolsai-1",
+      "to": "singing-dune",
+      "distanceM": 408298,
+      "durationMin": 664,
+      "geometryId": "kolsai-1__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "kolsai-1__tamgaly-tas",
+      "from": "kolsai-1",
+      "to": "tamgaly-tas",
+      "distanceM": 343990,
+      "durationMin": 402,
+      "geometryId": "kolsai-1__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__aktau-mountains",
+      "from": "medeu",
+      "to": "aktau-mountains",
+      "distanceM": 340207,
+      "durationMin": 381,
+      "geometryId": "medeu__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__almaty",
+      "from": "medeu",
+      "to": "almaty",
+      "distanceM": 15618,
+      "durationMin": 28,
+      "geometryId": "medeu__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__bartogay",
+      "from": "medeu",
+      "to": "bartogay",
+      "distanceM": 208580,
+      "durationMin": 242,
+      "geometryId": "medeu__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__basshi",
+      "from": "medeu",
+      "to": "basshi",
+      "distanceM": 270149,
+      "durationMin": 232,
+      "geometryId": "medeu__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__bear-waterfall",
+      "from": "medeu",
+      "to": "bear-waterfall",
+      "distanceM": 94160,
+      "durationMin": 142,
+      "geometryId": "medeu__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__big-almaty-lake",
+      "from": "medeu",
+      "to": "big-almaty-lake",
+      "distanceM": 47115,
+      "durationMin": 70,
+      "geometryId": "medeu__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__black-canyon",
+      "from": "medeu",
+      "to": "black-canyon",
+      "distanceM": 225446,
+      "durationMin": 200,
+      "geometryId": "medeu__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__charyn",
+      "from": "medeu",
+      "to": "charyn",
+      "distanceM": 223071,
+      "durationMin": 239,
+      "geometryId": "medeu__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__esik",
+      "from": "medeu",
+      "to": "esik",
+      "distanceM": 63394,
+      "durationMin": 79,
+      "geometryId": "medeu__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__issyk-lake",
+      "from": "medeu",
+      "to": "issyk-lake",
+      "distanceM": 79250,
+      "durationMin": 103,
+      "geometryId": "medeu__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__kegen",
+      "from": "medeu",
+      "to": "kegen",
+      "distanceM": 265053,
+      "durationMin": 249,
+      "geometryId": "medeu__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__kok-tobe",
+      "from": "medeu",
+      "to": "kok-tobe",
+      "distanceM": 13673,
+      "durationMin": 29,
+      "geometryId": "medeu__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__kolsai-1",
+      "from": "medeu",
+      "to": "kolsai-1",
+      "distanceM": 301836,
+      "durationMin": 348,
+      "geometryId": "medeu__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__moon-canyon",
+      "from": "medeu",
+      "to": "moon-canyon",
+      "distanceM": 222483,
+      "durationMin": 196,
+      "geometryId": "medeu__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__qonaev",
+      "from": "medeu",
+      "to": "qonaev",
+      "distanceM": 88575,
+      "durationMin": 81,
+      "geometryId": "medeu__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__saty",
+      "from": "medeu",
+      "to": "saty",
+      "distanceM": 287940,
+      "durationMin": 321,
+      "geometryId": "medeu__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__singing-dune",
+      "from": "medeu",
+      "to": "singing-dune",
+      "distanceM": 335285,
+      "durationMin": 506,
+      "geometryId": "medeu__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "medeu__tamgaly-tas",
+      "from": "medeu",
+      "to": "tamgaly-tas",
+      "distanceM": 121709,
+      "durationMin": 157,
+      "geometryId": "medeu__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__aktau-mountains",
+      "from": "moon-canyon",
+      "to": "aktau-mountains",
+      "distanceM": 181133,
+      "durationMin": 308,
+      "geometryId": "moon-canyon__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__almaty",
+      "from": "moon-canyon",
+      "to": "almaty",
+      "distanceM": 213948,
+      "durationMin": 173,
+      "geometryId": "moon-canyon__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__bartogay",
+      "from": "moon-canyon",
+      "to": "bartogay",
+      "distanceM": 62312,
+      "durationMin": 119,
+      "geometryId": "moon-canyon__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__basshi",
+      "from": "moon-canyon",
+      "to": "basshi",
+      "distanceM": 263809,
+      "durationMin": 238,
+      "geometryId": "moon-canyon__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__bear-waterfall",
+      "from": "moon-canyon",
+      "to": "bear-waterfall",
+      "distanceM": 168180,
+      "durationMin": 179,
+      "geometryId": "moon-canyon__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__big-almaty-lake",
+      "from": "moon-canyon",
+      "to": "big-almaty-lake",
+      "distanceM": 248247,
+      "durationMin": 213,
+      "geometryId": "moon-canyon__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__black-canyon",
+      "from": "moon-canyon",
+      "to": "black-canyon",
+      "distanceM": 10107,
+      "durationMin": 11,
+      "geometryId": "moon-canyon__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__charyn",
+      "from": "moon-canyon",
+      "to": "charyn",
+      "distanceM": 25994,
+      "durationMin": 67,
+      "geometryId": "moon-canyon__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__esik",
+      "from": "moon-canyon",
+      "to": "esik",
+      "distanceM": 167777,
+      "durationMin": 142,
+      "geometryId": "moon-canyon__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__issyk-lake",
+      "from": "moon-canyon",
+      "to": "issyk-lake",
+      "distanceM": 172988,
+      "durationMin": 160,
+      "geometryId": "moon-canyon__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__kegen",
+      "from": "moon-canyon",
+      "to": "kegen",
+      "distanceM": 42774,
+      "durationMin": 54,
+      "geometryId": "moon-canyon__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__kok-tobe",
+      "from": "moon-canyon",
+      "to": "kok-tobe",
+      "distanceM": 214496,
+      "durationMin": 183,
+      "geometryId": "moon-canyon__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__kolsai-1",
+      "from": "moon-canyon",
+      "to": "kolsai-1",
+      "distanceM": 86497,
+      "durationMin": 160,
+      "geometryId": "moon-canyon__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__medeu",
+      "from": "moon-canyon",
+      "to": "medeu",
+      "distanceM": 228806,
+      "durationMin": 198,
+      "geometryId": "moon-canyon__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__qonaev",
+      "from": "moon-canyon",
+      "to": "qonaev",
+      "distanceM": 231503,
+      "durationMin": 173,
+      "geometryId": "moon-canyon__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__saty",
+      "from": "moon-canyon",
+      "to": "saty",
+      "distanceM": 72601,
+      "durationMin": 133,
+      "geometryId": "moon-canyon__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__singing-dune",
+      "from": "moon-canyon",
+      "to": "singing-dune",
+      "distanceM": 328945,
+      "durationMin": 511,
+      "geometryId": "moon-canyon__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "moon-canyon__tamgaly-tas",
+      "from": "moon-canyon",
+      "to": "tamgaly-tas",
+      "distanceM": 264636,
+      "durationMin": 250,
+      "geometryId": "moon-canyon__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__aktau-mountains",
+      "from": "qonaev",
+      "to": "aktau-mountains",
+      "distanceM": 254123,
+      "durationMin": 306,
+      "geometryId": "qonaev__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__almaty",
+      "from": "qonaev",
+      "to": "almaty",
+      "distanceM": 75104,
+      "durationMin": 63,
+      "geometryId": "qonaev__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__bartogay",
+      "from": "qonaev",
+      "to": "bartogay",
+      "distanceM": 219021,
+      "durationMin": 226,
+      "geometryId": "qonaev__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__basshi",
+      "from": "qonaev",
+      "to": "basshi",
+      "distanceM": 184065,
+      "durationMin": 157,
+      "geometryId": "qonaev__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__bear-waterfall",
+      "from": "qonaev",
+      "to": "bear-waterfall",
+      "distanceM": 124841,
+      "durationMin": 140,
+      "geometryId": "qonaev__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__big-almaty-lake",
+      "from": "qonaev",
+      "to": "big-almaty-lake",
+      "distanceM": 109403,
+      "durationMin": 103,
+      "geometryId": "qonaev__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__black-canyon",
+      "from": "qonaev",
+      "to": "black-canyon",
+      "distanceM": 235887,
+      "durationMin": 183,
+      "geometryId": "qonaev__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__charyn",
+      "from": "qonaev",
+      "to": "charyn",
+      "distanceM": 233512,
+      "durationMin": 223,
+      "geometryId": "qonaev__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__esik",
+      "from": "qonaev",
+      "to": "esik",
+      "distanceM": 94398,
+      "durationMin": 78,
+      "geometryId": "qonaev__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__issyk-lake",
+      "from": "qonaev",
+      "to": "issyk-lake",
+      "distanceM": 109931,
+      "durationMin": 102,
+      "geometryId": "qonaev__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__kegen",
+      "from": "qonaev",
+      "to": "kegen",
+      "distanceM": 275493,
+      "durationMin": 232,
+      "geometryId": "qonaev__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__kok-tobe",
+      "from": "qonaev",
+      "to": "kok-tobe",
+      "distanceM": 79376,
+      "durationMin": 73,
+      "geometryId": "qonaev__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__kolsai-1",
+      "from": "qonaev",
+      "to": "kolsai-1",
+      "distanceM": 312277,
+      "durationMin": 331,
+      "geometryId": "qonaev__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__medeu",
+      "from": "qonaev",
+      "to": "medeu",
+      "distanceM": 89963,
+      "durationMin": 88,
+      "geometryId": "qonaev__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__moon-canyon",
+      "from": "qonaev",
+      "to": "moon-canyon",
+      "distanceM": 232923,
+      "durationMin": 179,
+      "geometryId": "qonaev__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__saty",
+      "from": "qonaev",
+      "to": "saty",
+      "distanceM": 298381,
+      "durationMin": 305,
+      "geometryId": "qonaev__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__singing-dune",
+      "from": "qonaev",
+      "to": "singing-dune",
+      "distanceM": 249201,
+      "durationMin": 431,
+      "geometryId": "qonaev__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "qonaev__tamgaly-tas",
+      "from": "qonaev",
+      "to": "tamgaly-tas",
+      "distanceM": 35625,
+      "durationMin": 82,
+      "geometryId": "qonaev__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__aktau-mountains",
+      "from": "saty",
+      "to": "aktau-mountains",
+      "distanceM": 246591,
+      "durationMin": 434,
+      "geometryId": "saty__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__almaty",
+      "from": "saty",
+      "to": "almaty",
+      "distanceM": 279405,
+      "durationMin": 299,
+      "geometryId": "saty__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__bartogay",
+      "from": "saty",
+      "to": "bartogay",
+      "distanceM": 127769,
+      "durationMin": 245,
+      "geometryId": "saty__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__basshi",
+      "from": "saty",
+      "to": "basshi",
+      "distanceM": 329267,
+      "durationMin": 364,
+      "geometryId": "saty__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__bear-waterfall",
+      "from": "saty",
+      "to": "bear-waterfall",
+      "distanceM": 233637,
+      "durationMin": 305,
+      "geometryId": "saty__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__big-almaty-lake",
+      "from": "saty",
+      "to": "big-almaty-lake",
+      "distanceM": 313704,
+      "durationMin": 339,
+      "geometryId": "saty__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__black-canyon",
+      "from": "saty",
+      "to": "black-canyon",
+      "distanceM": 62654,
+      "durationMin": 123,
+      "geometryId": "saty__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__charyn",
+      "from": "saty",
+      "to": "charyn",
+      "distanceM": 91452,
+      "durationMin": 193,
+      "geometryId": "saty__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__esik",
+      "from": "saty",
+      "to": "esik",
+      "distanceM": 233234,
+      "durationMin": 267,
+      "geometryId": "saty__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__issyk-lake",
+      "from": "saty",
+      "to": "issyk-lake",
+      "distanceM": 238445,
+      "durationMin": 286,
+      "geometryId": "saty__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__kegen",
+      "from": "saty",
+      "to": "kegen",
+      "distanceM": 98482,
+      "durationMin": 162,
+      "geometryId": "saty__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__kok-tobe",
+      "from": "saty",
+      "to": "kok-tobe",
+      "distanceM": 279954,
+      "durationMin": 308,
+      "geometryId": "saty__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__kolsai-1",
+      "from": "saty",
+      "to": "kolsai-1",
+      "distanceM": 14305,
+      "durationMin": 28,
+      "geometryId": "saty__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__medeu",
+      "from": "saty",
+      "to": "medeu",
+      "distanceM": 294263,
+      "durationMin": 324,
+      "geometryId": "saty__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__moon-canyon",
+      "from": "saty",
+      "to": "moon-canyon",
+      "distanceM": 72601,
+      "durationMin": 133,
+      "geometryId": "saty__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__qonaev",
+      "from": "saty",
+      "to": "qonaev",
+      "distanceM": 296960,
+      "durationMin": 299,
+      "geometryId": "saty__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__singing-dune",
+      "from": "saty",
+      "to": "singing-dune",
+      "distanceM": 394402,
+      "durationMin": 637,
+      "geometryId": "saty__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "saty__tamgaly-tas",
+      "from": "saty",
+      "to": "tamgaly-tas",
+      "distanceM": 330094,
+      "durationMin": 375,
+      "geometryId": "saty__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__aktau-mountains",
+      "from": "singing-dune",
+      "to": "aktau-mountains",
+      "distanceM": 79953,
+      "durationMin": 330,
+      "geometryId": "singing-dune__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__almaty",
+      "from": "singing-dune",
+      "to": "almaty",
+      "distanceM": 321679,
+      "durationMin": 484,
+      "geometryId": "singing-dune__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__bartogay",
+      "from": "singing-dune",
+      "to": "bartogay",
+      "distanceM": 332990,
+      "durationMin": 576,
+      "geometryId": "singing-dune__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__basshi",
+      "from": "singing-dune",
+      "to": "basshi",
+      "distanceM": 66317,
+      "durationMin": 275,
+      "geometryId": "singing-dune__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__bear-waterfall",
+      "from": "singing-dune",
+      "to": "bear-waterfall",
+      "distanceM": 371415,
+      "durationMin": 562,
+      "geometryId": "singing-dune__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__big-almaty-lake",
+      "from": "singing-dune",
+      "to": "big-almaty-lake",
+      "distanceM": 355978,
+      "durationMin": 524,
+      "geometryId": "singing-dune__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__black-canyon",
+      "from": "singing-dune",
+      "to": "black-canyon",
+      "distanceM": 331616,
+      "durationMin": 515,
+      "geometryId": "singing-dune__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__charyn",
+      "from": "singing-dune",
+      "to": "charyn",
+      "distanceM": 329241,
+      "durationMin": 555,
+      "geometryId": "singing-dune__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__esik",
+      "from": "singing-dune",
+      "to": "esik",
+      "distanceM": 340972,
+      "durationMin": 499,
+      "geometryId": "singing-dune__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__issyk-lake",
+      "from": "singing-dune",
+      "to": "issyk-lake",
+      "distanceM": 356506,
+      "durationMin": 523,
+      "geometryId": "singing-dune__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__kegen",
+      "from": "singing-dune",
+      "to": "kegen",
+      "distanceM": 313558,
+      "durationMin": 510,
+      "geometryId": "singing-dune__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__kok-tobe",
+      "from": "singing-dune",
+      "to": "kok-tobe",
+      "distanceM": 325951,
+      "durationMin": 494,
+      "geometryId": "singing-dune__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__kolsai-1",
+      "from": "singing-dune",
+      "to": "kolsai-1",
+      "distanceM": 408006,
+      "durationMin": 663,
+      "geometryId": "singing-dune__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__medeu",
+      "from": "singing-dune",
+      "to": "medeu",
+      "distanceM": 336537,
+      "durationMin": 509,
+      "geometryId": "singing-dune__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__moon-canyon",
+      "from": "singing-dune",
+      "to": "moon-canyon",
+      "distanceM": 328652,
+      "durationMin": 511,
+      "geometryId": "singing-dune__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__qonaev",
+      "from": "singing-dune",
+      "to": "qonaev",
+      "distanceM": 249906,
+      "durationMin": 428,
+      "geometryId": "singing-dune__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__saty",
+      "from": "singing-dune",
+      "to": "saty",
+      "distanceM": 394110,
+      "durationMin": 637,
+      "geometryId": "singing-dune__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "singing-dune__tamgaly-tas",
+      "from": "singing-dune",
+      "to": "tamgaly-tas",
+      "distanceM": 259914,
+      "durationMin": 487,
+      "geometryId": "singing-dune__tamgaly-tas",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__aktau-mountains",
+      "from": "tamgaly-tas",
+      "to": "aktau-mountains",
+      "distanceM": 264788,
+      "durationMin": 364,
+      "geometryId": "tamgaly-tas__aktau-mountains",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__almaty",
+      "from": "tamgaly-tas",
+      "to": "almaty",
+      "distanceM": 106712,
+      "durationMin": 137,
+      "geometryId": "tamgaly-tas__almaty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__bartogay",
+      "from": "tamgaly-tas",
+      "to": "bartogay",
+      "distanceM": 250628,
+      "durationMin": 300,
+      "geometryId": "tamgaly-tas__bartogay",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__basshi",
+      "from": "tamgaly-tas",
+      "to": "basshi",
+      "distanceM": 194730,
+      "durationMin": 216,
+      "geometryId": "tamgaly-tas__basshi",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__bear-waterfall",
+      "from": "tamgaly-tas",
+      "to": "bear-waterfall",
+      "distanceM": 156448,
+      "durationMin": 214,
+      "geometryId": "tamgaly-tas__bear-waterfall",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__big-almaty-lake",
+      "from": "tamgaly-tas",
+      "to": "big-almaty-lake",
+      "distanceM": 141011,
+      "durationMin": 177,
+      "geometryId": "tamgaly-tas__big-almaty-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__black-canyon",
+      "from": "tamgaly-tas",
+      "to": "black-canyon",
+      "distanceM": 267494,
+      "durationMin": 257,
+      "geometryId": "tamgaly-tas__black-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__charyn",
+      "from": "tamgaly-tas",
+      "to": "charyn",
+      "distanceM": 265119,
+      "durationMin": 296,
+      "geometryId": "tamgaly-tas__charyn",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__esik",
+      "from": "tamgaly-tas",
+      "to": "esik",
+      "distanceM": 126005,
+      "durationMin": 152,
+      "geometryId": "tamgaly-tas__esik",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__issyk-lake",
+      "from": "tamgaly-tas",
+      "to": "issyk-lake",
+      "distanceM": 141538,
+      "durationMin": 176,
+      "geometryId": "tamgaly-tas__issyk-lake",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__kegen",
+      "from": "tamgaly-tas",
+      "to": "kegen",
+      "distanceM": 307100,
+      "durationMin": 306,
+      "geometryId": "tamgaly-tas__kegen",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__kok-tobe",
+      "from": "tamgaly-tas",
+      "to": "kok-tobe",
+      "distanceM": 110983,
+      "durationMin": 147,
+      "geometryId": "tamgaly-tas__kok-tobe",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__kolsai-1",
+      "from": "tamgaly-tas",
+      "to": "kolsai-1",
+      "distanceM": 343884,
+      "durationMin": 405,
+      "geometryId": "tamgaly-tas__kolsai-1",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__medeu",
+      "from": "tamgaly-tas",
+      "to": "medeu",
+      "distanceM": 121570,
+      "durationMin": 162,
+      "geometryId": "tamgaly-tas__medeu",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__moon-canyon",
+      "from": "tamgaly-tas",
+      "to": "moon-canyon",
+      "distanceM": 264530,
+      "durationMin": 253,
+      "geometryId": "tamgaly-tas__moon-canyon",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__qonaev",
+      "from": "tamgaly-tas",
+      "to": "qonaev",
+      "distanceM": 34938,
+      "durationMin": 81,
+      "geometryId": "tamgaly-tas__qonaev",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__saty",
+      "from": "tamgaly-tas",
+      "to": "saty",
+      "distanceM": 329988,
+      "durationMin": 378,
+      "geometryId": "tamgaly-tas__saty",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    },
+    {
+      "id": "tamgaly-tas__singing-dune",
+      "from": "tamgaly-tas",
+      "to": "singing-dune",
+      "distanceM": 259866,
+      "durationMin": 489,
+      "geometryId": "tamgaly-tas__singing-dune",
+      "accessible": true,
+      "provenance": {
+        "source": "provider",
+        "sourceUrl": "https://router.project-osrm.org",
+        "observedAt": "2026-11-25T12:00:38Z"
+      }
+    }
+  ],
+  "events": [],
+  "assets": [
+    {
+      "url": "/packs/almaty/geometry-demo-1.0.0.geojson",
+      "sha256": "9a7021dcf0063595858aab0667ca6ea58f00aa67ae6d97f1398ab812dd9c8266",
+      "bytes": 303355
+    }
+  ],
+  "overnightBaseIds": [
+    "almaty",
+    "saty",
+    "kegen",
+    "esik",
+    "basshi",
+    "qonaev"
+  ],
+  "geometryAssetUrl": "/packs/almaty/geometry-demo-1.0.0.geojson"
+}

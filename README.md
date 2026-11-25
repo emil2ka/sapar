@@ -21,6 +21,13 @@ pnpm test
 pnpm build
 ```
 
+## Region pack
+
+```bash
+pnpm pack:build     # rebuild public/packs/almaty from OSM + OSRM (cached in scripts/.cache)
+pnpm pack:validate  # schema, hashes, geometry, connectivity
+```
+
 ## Layout
 
 - `src/domain/` — canonical types, Zod schemas, pure optimizer (B). No React, browser, network or DB imports.
