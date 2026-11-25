@@ -219,6 +219,26 @@ type RegionPack = { regionId: string; version: string; generatedAt: string; pois
 
 Unknown values remain null/unknown. Do not silently interpret missing price as free or missing edge as accessible. For MVP, exclude candidates with unknown essential costs/access unless user supplies an explicit estimate; label estimates. Include transfer legs/costs for non-car-accessible POIs or exclude them from car plans. A pack may contain display-only POIs that are not routable.
 
+### 7.1 Accepted contract extensions (C0)
+
+The Zod schemas in `src/domain/schemas.ts` and `src/domain/contracts.ts` are canonical; TS types are inferred from them (`src/domain/types.ts`). On top of the block above (see `brain/PLAN.md` §3 and `brain/DECISIONS.md`):
+
+| Type | Field | Meaning |
+|---|---|---|
+| `Edge` | `id` | stable directed id `${from}__${to}` |
+| `RegionPack` | `overnightBaseIds` | POIs where a day may end |
+| `RegionPack` | `geometryAssetUrl` | GeoJSON FeatureCollection asset; `feature.id = Edge.geometryId` |
+| `RegionPack` | `elevation?` | `{assetUrl, sampleSpacingM}` profiles per `geometryId` |
+| `POI` | `transfer?` | `{fromPoiId, priceKzt (per person, round trip), durationMin (round trip), provenance}`; with `access: "transfer"` |
+| `TripInput` | `avoidPoiIds?` | user avoidances, persisted on accept |
+| `TripInput` | `nightDriving?` | `allow` \| `avoid` \| `forbid`; unset = `avoid` |
+| `Expense` | `covers?` | `{fromDay,toDay}` prepaid food days / lodging nights, or `{liters}` fuel bought |
+| `TravelEvent`, `EventCandidate` | `polarity?` | `present` (default) \| `resolved`; resolved never blocks |
+| `Proposal` | `fingerprint` | trip-state hash; accept rejects a stale one |
+| `ReportPayload` | `demo?` | demo reports never reach live event reads |
+
+Pure modules beyond §8: `daylight.ts` (`sunTimes`, `sunPosition`), `slack.ts` (`computeSlack`), `resilience.ts` (`computeContingencies`), `trust.ts` (`fuseTrust`), `relay.ts` (signed events over QR), `explain.ts` (`explainDiff`). Client ports: `src/lib/db.ts` (`SaparDb`), `src/lib/engine.ts` (`EnginePort`).
+
 ## 8. Route optimization specification
 
 ### 8.1 Model
