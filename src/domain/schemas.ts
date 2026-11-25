@@ -59,6 +59,13 @@ export const PoiSchema = z.object({
   openingWindows: z.array(OpeningWindowSchema).optional(),
   provenance: ProvenanceSchema,
   description: z.string(),
+  /**
+   * EXTENSION (C0): POI reachable only by a paid transfer (e.g. jeep) from another POI.
+   * priceKzt is per person, round trip from `fromPoiId`; durationMin is round-trip travel time.
+   */
+  transfer: z
+    .object({ fromPoiId: id, priceKzt: kzt, durationMin: minutes, provenance: ProvenanceSchema })
+    .optional(),
 });
 
 export const EdgeSchema = z.object({
@@ -75,6 +82,9 @@ export const EdgeSchema = z.object({
 });
 
 export const ProfileSchema = z.enum(["economy", "balanced", "adventure"]);
+export const NightDrivingSchema = z.enum(["allow", "avoid", "forbid"]);
+/** Observation is still present, or the traveler reports it is already resolved (e.g. "уже открыто"). */
+export const PolaritySchema = z.enum(["present", "resolved"]);
 
 export const TripInputSchema = z
   .object({
@@ -90,6 +100,8 @@ export const TripInputSchema = z
     requiredPoiIds: z.array(id),
     /** EXTENSION: POIs the traveler chose to avoid; persisted on accept so later replans keep them out. */
     avoidPoiIds: z.array(id).optional(),
+    /** EXTENSION (C0): driving after sunset. Default (undefined) behaves as DEFAULT_NIGHT_DRIVING. */
+    nightDriving: NightDrivingSchema.optional(),
     dailyMinutes: z.number().int().min(60).max(1440),
     fuelPriceKztPerL: kzt.positive(),
     consumptionLPer100Km: z.number().positive().max(50),
@@ -183,6 +195,8 @@ export const TravelEventSchema = z
     description: z.string().min(1).max(500),
     waitMinutes: minutes.optional(),
     priceKzt: kzt.optional(),
+    /** EXTENSION (C0): "resolved" events are evidence against an issue and never block routes. Default present. */
+    polarity: PolaritySchema.optional(),
   })
   .refine((event) => event.poiId !== undefined || event.edgeId !== undefined, {
     message: "An event must reference a poiId or an edgeId",
@@ -215,4 +229,9 @@ export const RegionPackSchema = z.object({
   overnightBaseIds: z.array(id),
   /** EXTENSION: url of the GeoJSON FeatureCollection asset holding edge geometries; null until built. */
   geometryAssetUrl: z.string().min(1).nullable(),
+  /**
+   * EXTENSION (C0): elevation profiles per Edge.geometryId, stored as an asset (ElevationProfilesSchema
+   * in pack.ts) sampled every `sampleSpacingM` meters along the geometry. Absent until relief is built.
+   */
+  elevation: z.object({ assetUrl: z.string().min(1), sampleSpacingM: z.number().int().positive() }).nullable().optional(),
 });

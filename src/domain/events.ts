@@ -30,7 +30,8 @@ export function deriveEventEffects(events: readonly TravelEvent[], now: string):
   const crowdByPoi = new Map<string, number>();
 
   for (const event of events) {
-    if (!isEventActive(event, now)) continue;
+    // "Resolved" reports are evidence against an issue (see trust.ts); they never block or warn.
+    if (!isEventActive(event, now) || event.polarity === "resolved") continue;
     if (event.type === "closure") {
       const confirmed = event.status === "confirmed";
       if (event.poiId !== undefined) (confirmed ? closedPoiIds : cautionPoiIds).add(event.poiId);
@@ -70,6 +71,7 @@ export function communityEvent(args: {
     description: string;
     waitMinutes: number | null;
     priceKzt: number | null;
+    polarity?: TravelEvent["polarity"];
   };
   reportedAt: string;
   now: string;
@@ -90,6 +92,7 @@ export function communityEvent(args: {
     description: args.candidate.description,
     ...(waitMinutes !== null ? { waitMinutes } : {}),
     ...(priceKzt !== null ? { priceKzt } : {}),
+    ...(args.candidate.polarity === "resolved" ? { polarity: "resolved" as const } : {}),
   };
 }
 
