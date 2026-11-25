@@ -114,7 +114,7 @@ def medeu():
         north = -fz / (steep + 1e-6)
         return (0.25 + 0.75 * smoothstep(-0.5, 0.5, north)) * smoothstep(1.7, 1.0, steep) * smoothstep(0.97, 0.86, math.hypot(x, z) / r)
 
-    model.trees = forest(rng, height, trees, 330, r * 0.96, 0.066, spacing=0.027)
+    model.trees = forest(rng, height, trees, 490, r * 0.96, 0.062, spacing=0.024)
     model.save(samples=72)
 
 

@@ -23,7 +23,9 @@ def wooded(shore, height, radius, gap=0.022, top=0.95, upright=1.0):
         steep, fx, fz = slope(height, x, z)
         north = -fz / (steep + 1e-6)
         low = smoothstep(top, 0.05, height(x, z))
-        return (0.2 + 0.8 * smoothstep(-0.6, 0.5, north)) * (0.12 + 0.88 * low) * smoothstep(1.7, 1.0, steep) * smoothstep(0.97, 0.86, math.hypot(x, z) / radius) * upright
+        # A dense wood by the water, thinner away from it.
+        near = smoothstep(0.70, 0.12, d)
+        return (0.16 + 0.84 * near) * (0.35 + 0.65 * smoothstep(-0.6, 0.5, north)) * (0.12 + 0.88 * low) * smoothstep(1.7, 1.0, steep) * smoothstep(0.97, 0.86, math.hypot(x, z) / radius) * upright
 
     return accept
 
@@ -74,7 +76,7 @@ def big_almaty():
     for piece in (hut, roof):
         piece.anchor = Vector((0.115, level, -0.392))
         model.add(piece)
-    model.trees = forest(rng, base, wooded(shore, base, r, gap=0.035, top=0.40), 350, r * 0.95, 0.070, spacing=0.028)
+    model.trees = forest(rng, base, wooded(shore, base, r, gap=0.035, top=0.40), 440, r * 0.95, 0.068, spacing=0.025)
     stones(model, rng, shore, level, 22, 0.008)
     model.save(samples=72)
 
@@ -125,7 +127,7 @@ def kaindy():
             continue
         placed.append((x, z))
         model.add(trunk(x, z, 0.040 + 0.040 * rng.random(), 0.0036 + 0.0016 * rng.random()))
-    model.trees = forest(rng, base, wooded(shore, base, r, gap=0.015, top=0.9), 350, r * 0.96, 0.072, spacing=0.027)
+    model.trees = forest(rng, base, wooded(shore, base, r, gap=0.015, top=0.9), 420, r * 0.96, 0.068, spacing=0.023)
     stones(model, rng, shore, level, 10, 0.006)
     model.save(samples=72)
 
@@ -141,7 +143,7 @@ def issyk():
     base, patch = lake_ground(ground, shore, r, level, 50, 118, 3400, beach=0.028)
     model.add(patch)
     model.add(water_surface(shore, level, "#24585a", pale=0.24))
-    model.trees = forest(rng, base, wooded(shore, base, r, top=0.85), 420, r * 0.96, 0.072, spacing=0.027)
+    model.trees = forest(rng, base, wooded(shore, base, r, top=0.85), 505, r * 0.96, 0.068, spacing=0.024)
     stones(model, rng, shore, level, 16, 0.007)
     model.save(samples=72)
 
@@ -158,7 +160,7 @@ def kolsai_two():
     base, patch = lake_ground(ground, shore, r, level, 50, 116, 3200, beach=0.028)
     model.add(patch)
     model.add(water_surface(shore, level, "#1b4d4d", pale=0.2))
-    model.trees = forest(rng, base, wooded(shore, base, r, top=0.7), 430, r * 0.96, 0.074, spacing=0.027)
+    model.trees = forest(rng, base, wooded(shore, base, r, top=0.7), 515, r * 0.96, 0.070, spacing=0.024)
     stones(model, rng, shore, level, 18, 0.008)
     model.save(samples=72)
 

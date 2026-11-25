@@ -9,7 +9,7 @@ from lib import Elevation, Model, box, smoothstep
 from mathutils import Vector
 from nature import Shore, forest, lake_ground, rock, slope, water_surface
 
-R = 1.45
+R = 1.15
 LEVEL = 0.004
 rng = random.Random(21)
 ground = Elevation("kolsai-1")
@@ -18,24 +18,24 @@ model.extras = {"ground": True, "height": 0.10, "level": LEVEL}
 
 # Outline read off the flat part of the elevation data, east and south of the place.
 shore = Shore([(0.02, -0.56), (0.12, -0.51), (0.18, -0.38), (0.17, -0.22), (0.21, -0.07), (0.17, 0.08), (0.10, 0.19), (0.06, 0.33), (-0.02, 0.46), (-0.10, 0.43), (-0.12, 0.28), (-0.10, 0.12), (-0.13, -0.02), (-0.12, -0.18), (-0.09, -0.33), (-0.07, -0.47)], n=10)
-height, patch = lake_ground(ground, shore, R, LEVEL, 52, 120, 2200)
+height, patch = lake_ground(ground, shore, R, LEVEL, 46, 108, 1700)
 model.add(patch)
 model.add(water_surface(shore, LEVEL, "#173d3b", pale=0.16))
 
 
 def trees(x, z):
     d = shore.distance(x, z)
-    if d < 0.022:
+    if d < 0.018:
         return 0.0
     steep, fx, fz = slope(height, x, z)
     north = -fz / (steep + 1e-6)
-    low = smoothstep(0.95, 0.05, height(x, z))
-    # The valley floor below the lake is a meadow with the road.
-    meadow = smoothstep(0.16, 0.30, math.hypot(x + 0.02, (z + 0.95) * 0.55)) if z < -0.55 else 1.0
-    return (0.22 + 0.78 * smoothstep(-0.6, 0.5, north)) * (0.15 + 0.85 * low) * smoothstep(1.7, 1.0, steep) * smoothstep(0.97, 0.86, math.hypot(x, z) / R) * meadow
+    # A dense wood by the water, thinner higher up; open meadow only where the road comes in from the north.
+    near = smoothstep(0.62, 0.10, d)
+    meadow = smoothstep(0.10, 0.26, math.hypot(x + 0.02, (z + 0.80) * 0.5)) if z < -0.56 else 1.0
+    return (0.10 + 0.90 * near) * (0.45 + 0.55 * smoothstep(-0.7, 0.4, north)) * smoothstep(1.8, 1.1, steep) * smoothstep(0.97, 0.80, math.hypot(x, z) / R) * meadow
 
 
-model.trees = forest(rng, height, trees, 450, R * 0.97, 0.078, spacing=0.027)
+model.trees = forest(rng, height, trees, 575, R * 0.97, 0.070, spacing=0.0215)
 for _ in range(16):
     k = rng.randrange(len(shore.line))
     px, pz = shore.line[k]
