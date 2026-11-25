@@ -1,10 +1,33 @@
 /** `pnpm build:static`: static export into out/ for the APK. A script, not an inline env var, so it also works on Windows. */
 import { spawnSync } from "node:child_process";
-import { rmSync } from "node:fs";
+import { readdirSync, rmSync, statSync } from "node:fs";
+import path from "node:path";
 
 rmSync("out", { recursive: true, force: true });
 const result = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "build"], {
   stdio: "inherit",
   env: { ...process.env, SAPAR_TARGET: "apk" },
 });
-process.exit(result.status ?? 1);
+if (result.status !== 0) process.exit(result.status ?? 1);
+dropUnusedMapLibre(path.join("out", "_next", "static", "media"));
+
+/**
+ * The bundler follows MapLibre's own `new URL(...)` and copies its whole dist folder, about 5 MB. The app asks for one of these
+ * files only: the worker that `setWorkerUrl` in src/components/map/engine.ts points at.
+ */
+function dropUnusedMapLibre(folder) {
+  const files = readdirSync(folder).filter((name) => name.startsWith("maplibre-gl"));
+  const worker = files.filter((name) => /^maplibre-gl-worker\.[^.]+\.mjs$/.test(name));
+  if (worker.length !== 1) {
+    console.error(`Expected one MapLibre worker in ${folder}, found: ${worker.join(", ") || "none"}`);
+    process.exit(1);
+  }
+  let bytes = 0;
+  for (const name of files) {
+    if (name === worker[0]) continue;
+    const file = path.join(folder, name);
+    bytes += statSync(file).size;
+    rmSync(file);
+  }
+  console.log(`MapLibre: kept ${worker[0]}, removed ${files.length - 1} files, ${(bytes / 1024 / 1024).toFixed(2)} MB`);
+}

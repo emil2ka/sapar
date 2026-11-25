@@ -1,0 +1,50 @@
+{
+ "version": "1.0.0",
+ "bytes": 237304,
+ "models": [
+  {
+   "name": "car",
+   "bytes": 76084,
+   "triangles": 7496,
+   "vertices": 9478,
+   "radius": 2.4,
+   "sha256": "092ddb2d57451a7e42357ce035391440395ba4cc2d4aef74f591abbe165b03c7"
+  },
+  {
+   "name": "charyn",
+   "bytes": 120672,
+   "triangles": 11530,
+   "vertices": 11383,
+   "radius": 1.95,
+   "offset": [
+    0.55,
+    0.3
+   ],
+   "ground": true,
+   "digs": true,
+   "height": 0.12,
+   "sha256": "6b9beca6df3cbb67770d9322447238df7bbb4bd63fcde7a05c9c1412c97df807"
+  },
+  {
+   "name": "kolsai",
+   "bytes": 37712,
+   "triangles": 3808,
+   "vertices": 3186,
+   "trees": 450,
+   "radius": 1.45,
+   "ground": true,
+   "height": 0.1,
+   "level": 0.004,
+   "sha256": "74a3a799b47dc973a09e0151066fb08d4a0d59af5008ab6024c5250d2282d8f6"
+  },
+  {
+   "name": "spruce",
+   "bytes": 2836,
+   "triangles": 18,
+   "vertices": 37,
+   "radius": 1,
+   "part": true,
+   "sha256": "2fbdcf53cc7d9a4c5612ec95643175508d1d62111ef91d40445589d98b31f467"
+  }
+ ]
+}
