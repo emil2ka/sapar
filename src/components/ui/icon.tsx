@@ -1,0 +1,31 @@
+/** Small inline icon set, 24×24 stroke icons. Decorative: pair every icon with text. */
+const PATHS = {
+  route: "M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm12-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM8 17h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7",
+  car: "M5 16v2m14-2v2M4 12l1.6-4.4A2 2 0 0 1 7.5 6.3h9a2 2 0 0 1 1.9 1.3L20 12M4 12h16v4H4v-4Zm3.5 2h.01m8.99 0h.01",
+  place: "M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11Zm0-8.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z",
+  report: "M5 5h14v11H9l-4 3.5V5Zm4 4h6m-6 3h4",
+  more: "M5 12h.01M12 12h.01M19 12h.01",
+  download: "M12 4v10m0 0 4-4m-4 4-4-4M5 19h14",
+  relay: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h2v2h-2v-2Zm4 0h2m-6 4v2m4-2h2v2",
+  offline: "M4 4l16 16M8.5 12.8a5 5 0 0 1 4-1.3M5 9.5A10 10 0 0 1 8.6 7.3m3.2-.6A10 10 0 0 1 19 9.5M12 17.5h.01",
+  chevron: "M9 6l6 6-6 6",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+export function Icon({ name, className }: { name: IconName; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={name === "more" ? 2.6 : 1.75}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className ?? "size-6"}
+    >
+      <path d={PATHS[name]} />
+    </svg>
+  );
+}
