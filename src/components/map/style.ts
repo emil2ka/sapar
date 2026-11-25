@@ -18,29 +18,41 @@ export const HILLSHADE_LAYER = "hillshade";
 const TERRAIN_PATH = "/packs/almaty/terrain";
 /** Same numbers as in terrain.json; tests/unit/map-style.test.ts compares them. */
 export const TERRAIN_TILES = { minZoom: 6, maxZoom: 10, grid: { minX: 728, maxX: 739, minY: 370, maxY: 377 } } as const;
+/** Frame that hides what the coarse tiles show outside the region, zoom 10 tile numbers; see build-terrain.ts. */
+const EDGE_GRID = { minX: 696, maxX: 776, minY: 342, maxY: 406 } as const;
 
 /** Pixels to the right of travel, so the way out and the way back on one road stay apart. */
 const LANE_OFFSET = 2;
 
 type Corner = [number, number];
 
-/** West, south, east, north of the tiles of the closest zoom. */
-export function terrainBounds(): [number, number, number, number] {
-  const { maxZoom, grid } = TERRAIN_TILES;
-  const n = 2 ** maxZoom;
+/** West, south, east, north of a rectangle of zoom 10 tile edges. */
+function tileBounds(minX: number, minY: number, maxX: number, maxY: number): [number, number, number, number] {
+  const n = 2 ** TERRAIN_TILES.maxZoom;
   const lng = (x: number) => (x / n) * 360 - 180;
   const lat = (y: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
-  return [lng(grid.minX), lat(grid.maxY + 1), lng(grid.maxX + 1), lat(grid.minY)];
+  return [lng(minX), lat(maxY), lng(maxX), lat(minY)];
 }
 
-function terrainSources(origin: string): Record<string, SourceSpecification> {
-  const [west, south, east, north] = terrainBounds();
-  const corners: [Corner, Corner, Corner, Corner] = [
+/** West, south, east, north of the tiles of the closest zoom. */
+export function terrainBounds(): [number, number, number, number] {
+  const { grid } = TERRAIN_TILES;
+  return tileBounds(grid.minX, grid.minY, grid.maxX + 1, grid.maxY + 1);
+}
+
+type Corners = [Corner, Corner, Corner, Corner];
+
+function corners([west, south, east, north]: readonly [number, number, number, number]): Corners {
+  return [
     [west, north],
     [east, north],
     [east, south],
     [west, south],
   ];
+}
+
+function terrainSources(origin: string): Record<string, SourceSpecification> {
+  const bounds = terrainBounds();
   return {
     [ELEVATION_SOURCE]: {
       type: "raster-dem",
@@ -49,10 +61,14 @@ function terrainSources(origin: string): Record<string, SourceSpecification> {
       encoding: "terrarium",
       minzoom: TERRAIN_TILES.minZoom,
       maxzoom: TERRAIN_TILES.maxZoom,
-      bounds: [west, south, east, north],
+      bounds,
     },
-    [WATER_SOURCE]: { type: "image", url: `${origin}${TERRAIN_PATH}/water-flat.webp`, coordinates: corners },
-    [EDGE_SOURCE]: { type: "image", url: `${origin}${TERRAIN_PATH}/edge.webp`, coordinates: corners },
+    [WATER_SOURCE]: { type: "image", url: `${origin}${TERRAIN_PATH}/water-flat.webp`, coordinates: corners(bounds) },
+    [EDGE_SOURCE]: {
+      type: "image",
+      url: `${origin}${TERRAIN_PATH}/edge.webp`,
+      coordinates: corners(tileBounds(EDGE_GRID.minX, EDGE_GRID.minY, EDGE_GRID.maxX, EDGE_GRID.maxY)),
+    },
   };
 }
 

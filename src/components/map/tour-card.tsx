@@ -66,7 +66,7 @@ export function TourCard({ info, steps, pois, clock, reducedMotion, onToggle, on
   return (
     <section
       aria-label={t.tourControls}
-      className="absolute inset-x-2 bottom-8 z-10 flex flex-col gap-3 rounded-card border border-line bg-surface p-3 sm:right-auto sm:left-3 sm:w-96"
+      className="flex flex-col gap-3 rounded-card border border-line bg-surface p-3"
     >
       <div className="min-w-0">
         <p className="flex items-center gap-2 text-sm text-mute tabular-nums">

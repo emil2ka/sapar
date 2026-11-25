@@ -119,15 +119,15 @@ export function TimeBar({ clock, days, today, pois, dayLocked, onChange, action 
         />
       </div>
 
-      <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm text-mute tabular-nums">
+      <div className="flex justify-between gap-x-4 text-sm text-mute tabular-nums">
         <span>
           {t.sunrise} {formatClock(light.sunrise)}
         </span>
-        <span className="min-w-0 text-ink">{where ?? t.sunToday}</span>
         <span>
           {t.sunset} {formatClock(light.sunset)}
         </span>
       </div>
+      <p className="mt-1 text-sm">{where ?? <span className="text-mute">{t.sunToday}</span>}</p>
       {schedule === undefined ? null : (
         <p className={cx("text-sm", dark > 0 ? "text-warn" : "text-mute")}>{dark > 0 ? t.darkTotal(formatDuration(dark, locale)) : t.darkNone}</p>
       )}

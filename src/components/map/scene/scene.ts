@@ -55,6 +55,7 @@ export type SceneOptions = {
   bounds: Bounds | null;
   view: CameraView | null;
   label: string;
+  help: string;
   onReady: () => void;
   /** Called at most once. The caller destroys the scene. */
   onFail: (reason: Error) => void;
@@ -78,6 +79,7 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
   canvas.tabIndex = 0;
   canvas.setAttribute("role", "region");
   canvas.setAttribute("aria-label", options.label);
+  canvas.setAttribute("aria-description", options.help);
   canvas.className = "absolute inset-0 h-full w-full touch-none outline-offset-[-3px]";
   const overlay = document.createElement("div");
   overlay.className = "pointer-events-none absolute inset-0 overflow-hidden";
@@ -376,10 +378,11 @@ export function startScene(container: HTMLElement, options: SceneOptions): Scene
     const place = models?.subject(eye) ?? null;
     const own = car?.subject() ?? null;
     const inPlace = place !== null && own !== null && own.centre.distanceTo(place.centre) < place.radius;
-    stage.render(place !== null && (own === null || inPlace) ? place : own);
+    const unfinished = stage.render(place !== null && (own === null || inPlace) ? place : own);
     placeMarks();
 
     const continuous = again || held;
+    again = again || unfinished;
     if (continuous && moving) {
       frameTimes.push(gap);
       if (frameTimes.length > 600) frameTimes.shift();

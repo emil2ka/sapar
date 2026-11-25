@@ -16,15 +16,16 @@ export type Quality = {
   shadeScale: number;
   shadeSteps: number;
   shadeDegrees: number;
+  shadeStrips: number;
   /** Shadow map of the models, pixels; 0 = none. */
   modelShadow: number;
   anisotropy: number;
 };
 
 export const QUALITY: Record<Tier, Quality> = {
-  high: { cells: 32, range: 1, maxPixelRatio: 2, gullies: 2, detail: 1, shadeScale: 0.5, shadeSteps: 110, shadeDegrees: 0.12, modelShadow: 2048, anisotropy: 8 },
-  medium: { cells: 24, range: 0.85, maxPixelRatio: 1.5, gullies: 1, detail: 1, shadeScale: 1 / 3, shadeSteps: 60, shadeDegrees: 0.35, modelShadow: 1024, anisotropy: 4 },
-  low: { cells: 16, range: 0.8, maxPixelRatio: 1, gullies: 0, detail: 0.6, shadeScale: 0.25, shadeSteps: 40, shadeDegrees: 0.8, modelShadow: 0, anisotropy: 2 },
+  high: { cells: 32, range: 1, maxPixelRatio: 2, gullies: 2, detail: 1, shadeScale: 0.5, shadeSteps: 110, shadeDegrees: 0.12, shadeStrips: 1, modelShadow: 2048, anisotropy: 8 },
+  medium: { cells: 24, range: 0.85, maxPixelRatio: 1.5, gullies: 1, detail: 1, shadeScale: 0.25, shadeSteps: 60, shadeDegrees: 0.35, shadeStrips: 4, modelShadow: 1024, anisotropy: 4 },
+  low: { cells: 16, range: 0.8, maxPixelRatio: 1, gullies: 0, detail: 0.6, shadeScale: 0.25, shadeSteps: 40, shadeDegrees: 0.8, shadeStrips: 4, modelShadow: 0, anisotropy: 2 },
 };
 
 const ORDER: readonly Tier[] = ["low", "medium", "high"];

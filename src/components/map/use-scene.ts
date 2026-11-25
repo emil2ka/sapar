@@ -15,6 +15,8 @@ type UseSceneOptions = {
   roads: RoadLayers;
   bounds: Bounds | null;
   label: string;
+  /** Keys of the picture, for screen readers. */
+  help: string;
   viewRef: RefObject<CameraView | null>;
   /** The camera of the flat map at the moment the scene starts. */
   currentView: () => CameraView | null;
@@ -27,13 +29,13 @@ function terrainZoom(): number {
   return memory !== undefined && memory <= 2 ? 9 : 10;
 }
 
-export function useScene({ enabled, places, roads, bounds, label, viewRef, currentView, onTour }: UseSceneOptions) {
+export function useScene({ enabled, places, roads, bounds, label, help, viewRef, currentView, onTour }: UseSceneOptions) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [handle, setHandle] = useState<SceneHandle | null>(null);
   const [status, setStatus] = useState<SceneStatus>("off");
   const [progress, setProgress] = useState(0);
 
-  const startWith = useEffectEvent(() => ({ roads, bounds, label, view: currentView() ?? viewRef.current }));
+  const startWith = useEffectEvent(() => ({ roads, bounds, label, help, view: currentView() ?? viewRef.current }));
   const tell = useEffectEvent(onTour);
 
   useEffect(() => {
@@ -41,10 +43,13 @@ export function useScene({ enabled, places, roads, bounds, label, viewRef, curre
     if (container === null || !enabled) return;
     let active = true;
     let scene: SceneHandle | null = null;
+    let release: (() => void) | null = null;
 
     const stop = () => {
       if (scene !== null) viewRef.current = scene.destroy();
       scene = null;
+      release?.();
+      release = null;
       setHandle(null);
     };
     const fail = (reason: unknown) => {
@@ -57,7 +62,9 @@ export function useScene({ enabled, places, roads, bounds, label, viewRef, curre
     setStatus("loading");
     setProgress(0);
     Promise.all([import("./scene/scene"), import("./scene/terrain-load")])
-      .then(async ([{ startScene }, { loadTerrain }]) => {
+      .then(async ([{ startScene }, { loadTerrain, holdTerrain }]) => {
+        if (!active) return;
+        release = holdTerrain();
         const terrain = await loadTerrain(terrainZoom(), (share) => {
           if (active) setProgress(Math.round(share * 100));
         });

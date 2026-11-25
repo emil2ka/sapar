@@ -80,8 +80,8 @@ vec3 airColor(vec3 dir) {
 uniform vec3 uVoid;
 vec3 aroundColor(vec3 dir) {
   float t = max(uCamera.y - 0.6, 0.05) / max(-dir.y, 1e-3);
-  float depth = t * uAirDensity * 1.5;
-  return mix(uVoid, airColor(vec3(dir.x, 0.03, dir.z)), 1.0 - exp(-depth * depth));
+  float depth = t * uAirDensity * 1.35;
+  return mix(uVoid, airColor(vec3(dir.x, 0.03, dir.z)), 1.0 - exp(-depth * depth * depth * depth));
 }
 
 vec3 throughAir(vec3 color, vec3 world) {

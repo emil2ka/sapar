@@ -12,6 +12,27 @@ const WORKER_SILENCE_MS = 8_000;
 
 const loads = new Map<number, Promise<Terrain>>();
 
+/** The arrays are some thirty megabytes: kept for a moment after the last scene, for a quick way back, then let go. */
+const KEEP_MS = 30_000;
+let users = 0;
+let keepTimer = 0;
+
+/** Call while a scene needs the terrain; the returned function lets it go. */
+export function holdTerrain(): () => void {
+  users += 1;
+  window.clearTimeout(keepTimer);
+  let held = true;
+  return () => {
+    if (!held) return;
+    held = false;
+    users -= 1;
+    if (users > 0) return;
+    keepTimer = window.setTimeout(() => {
+      if (users === 0) loads.clear();
+    }, KEEP_MS);
+  };
+}
+
 export function loadTerrain(zoom: number, onProgress: (share: number) => void): Promise<Terrain> {
   const known = loads.get(zoom);
   if (known) return known;

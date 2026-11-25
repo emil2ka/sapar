@@ -43,19 +43,27 @@ void main() {
 }
 `;
 
+/** Above this change the old shadows are in the wrong place. */
+const JUMP_RAD = 0.06;
+
 export class MountainShade {
   readonly target: WebGLRenderTarget;
   private readonly pass: FullscreenPass;
   private lastAzimuth = Number.NaN;
   private lastAltitude = Number.NaN;
   private readonly step = new Vector2();
+  /** Strips of the picture still to be drawn for the current sun. */
+  private strip: number;
 
   constructor(
     shared: Uniforms,
     private readonly size: { width: number; height: number; cellKm: number },
     scale: number,
     steps: number,
+    /** A weak phone draws a small change of the sun in strips over several frames instead of one long frame. */
+    private readonly strips: number,
   ) {
+    this.strip = strips;
     this.target = new WebGLRenderTarget(Math.round(size.width * scale), Math.round(size.height * scale), {
       format: RedFormat,
       type: UnsignedByteType,
@@ -85,12 +93,24 @@ export class MountainShade {
     );
   }
 
-  /** `toLight` points at the light. Nothing is drawn while it has moved less than `degrees`. */
-  update(renderer: WebGLRenderer, toLight: Vector3, degrees: number): void {
+  /**
+   * `toLight` points at the light. Nothing is drawn while it has moved less than `degrees`. Returns true while strips are left for
+   * the next frames.
+   */
+  update(renderer: WebGLRenderer, toLight: Vector3, degrees: number): boolean {
+    if (this.strip < this.strips) {
+      this.draw(renderer, this.strip, 1);
+      this.strip += 1;
+      return this.strip < this.strips;
+    }
     const azimuth = Math.atan2(toLight.x, toLight.z);
     const altitude = Math.asin(toLight.y);
     const limit = (degrees * Math.PI) / 180;
-    if (Math.abs(azimuth - this.lastAzimuth) < limit * 2 && Math.abs(altitude - this.lastAltitude) < limit) return;
+    const moved = Math.max(Math.abs(azimuth - this.lastAzimuth) / 2, Math.abs(altitude - this.lastAltitude));
+    // NaN before the first picture.
+    if (moved < limit) return false;
+    // The first picture and a jump of the slider come whole: strips of two different times would show.
+    const small = moved < JUMP_RAD;
     this.lastAzimuth = azimuth;
     this.lastAltitude = altitude;
     const flat = Math.hypot(toLight.x, toLight.z);
@@ -99,12 +119,28 @@ export class MountainShade {
     uniforms.uRise.value = (toLight.y / flat) * this.size.cellKm;
     // The sun is half a degree wide; a little more, so that a low sun has soft edges on the plain.
     uniforms.uPenumbra.value = 0.02 * this.size.cellKm * (1 + 0.2 * EXAGGERATION);
-    this.pass.render(renderer, this.target);
+    if (!small || this.strips === 1) {
+      this.draw(renderer, 0, this.strips);
+      return false;
+    }
+    this.draw(renderer, 0, 1);
+    this.strip = 1;
+    return true;
+  }
+
+  private draw(renderer: WebGLRenderer, from: number, count: number) {
+    const { target, strips } = this;
+    const y0 = Math.floor((target.height * from) / strips);
+    const y1 = Math.floor((target.height * (from + count)) / strips);
+    target.scissor.set(0, y0, target.width, y1 - y0);
+    target.scissorTest = count < strips;
+    this.pass.render(renderer, target);
   }
 
   /** After a lost context the picture is gone. */
   invalidate() {
     this.lastAzimuth = Number.NaN;
+    this.strip = this.strips;
   }
 
   dispose() {

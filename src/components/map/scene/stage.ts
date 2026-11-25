@@ -95,8 +95,8 @@ export class Stage {
   }
 
   private newShade(): MountainShade {
-    const { shadeScale, shadeSteps } = this.quality;
-    const shade = new MountainShade(this.shared, this.terrain, shadeScale, shadeSteps);
+    const { shadeScale, shadeSteps, shadeStrips } = this.quality;
+    const shade = new MountainShade(this.shared, this.terrain, shadeScale, shadeSteps, shadeStrips);
     this.shared.uShade.value = shade.target.texture;
     return shade;
   }
@@ -182,7 +182,8 @@ export class Stage {
     this.shared.uContours.value = 1 - Math.min(1, Math.max(0, (view.distance - 18) / 30));
   }
 
-  render(subject: ShadowSubject | null): void {
+  /** Returns true when something is left to draw in the next frame. */
+  render(subject: ShadowSubject | null): boolean {
     const { renderer, camera } = this;
     this.frustum.setFromProjectionMatrix(this.matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
     this.frustum.planes.forEach((plane, i) => {
@@ -191,11 +192,12 @@ export class Stage {
     this.ground.setCount(this.quadtree.select(camera.position, this.planes, this.quality.range, this.ground.nodes));
     this.sky.update(camera);
     const toLight = this.shared.uSunDir.value as Vector3;
-    this.shade.update(renderer, toLight, this.quality.shadeDegrees);
+    const unfinished = this.shade.update(renderer, toLight, this.quality.shadeDegrees);
     if (subject !== null && this.quality.modelShadow > 0 && this.altitude > SHADOW_ALTITUDE) {
       this.shadow.render(renderer, this.casters, subject.centre, subject.radius, toLight);
     } else this.shadow.off();
     renderer.render(this.scene, camera);
+    return unfinished;
   }
 
   /** CSS pixels, or null behind the camera. */

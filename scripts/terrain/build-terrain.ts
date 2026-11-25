@@ -34,7 +34,8 @@ const MIN_WATER_TEXELS = 600;
 const WATER_COLOR = [28, 42, 48];
 /** The ground token of globals.css. */
 const GROUND_COLOR = [16, 23, 21];
-const EDGE = { width: 384, height: 256 };
+/** Frame around the region in zoom 10 tile numbers; the same numbers are in src/components/map/style.ts. */
+const EDGE = { width: 640, height: 512, grid: { minX: 696, maxX: 776, minY: 342, maxY: 406 } };
 
 // sharp comes with Next (its image optimizer); the app itself does not depend on it.
 type Sharp = (input: Buffer | Uint8Array, options?: { raw: { width: number; height: number; channels: 1 | 3 | 4 } }) => {
@@ -152,12 +153,18 @@ async function main() {
     .toBuffer();
   await writeFile(path.join(OUT_DIR, "water-flat.webp"), waterFlat);
 
-  // Soft frame of the flat map: the land ends in the colour of the page.
+  // Soft frame of the flat map: the land ends in the colour of the page. It reaches far around the region, because the tiles of the
+  // lowest zooms show more land than there is data for at the closest one.
   const frame = new Uint8Array(EDGE.width * EDGE.height * 4);
+  const topRange = tileRange(TERRAIN_MAX_ZOOM);
+  const [frameWest, frameEast] = [EDGE.grid.minX, EDGE.grid.maxX];
+  const [frameNorth, frameSouth] = [EDGE.grid.minY, EDGE.grid.maxY];
   for (let y = 0; y < EDGE.height; y += 1)
     for (let x = 0; x < EDGE.width; x += 1) {
-      const gap = Math.min(x + 0.5, EDGE.width - x - 0.5, y + 0.5, EDGE.height - y - 0.5) / (EDGE.height * 0.14);
-      const t = Math.min(1, Math.max(0, gap));
+      const tx = frameWest + ((x + 0.5) / EDGE.width) * (frameEast - frameWest);
+      const ty = frameNorth + ((y + 0.5) / EDGE.height) * (frameSouth - frameNorth);
+      const gap = Math.min(tx - topRange.minX, topRange.maxX + 1 - tx, ty - topRange.minY, topRange.maxY + 1 - ty) - 0.12;
+      const t = Math.min(1, Math.max(0, gap / 0.9));
       frame.set([...GROUND_COLOR, Math.round((1 - t * t * (3 - 2 * t)) * 255)], (y * EDGE.width + x) * 4);
     }
   const edgeFile = await sharp(frame, { raw: { width: EDGE.width, height: EDGE.height, channels: 4 } }).webp({ lossless: true, effort: 6, exact: true }).toBuffer();

@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { cx } from "@/components/ui/cx";
@@ -12,8 +11,8 @@ import { prefersReducedMotion, type CameraView } from "./camera";
 import { almatyToday, carAt, createClock, type Moment } from "./clock";
 import { buildItinerary } from "./itinerary";
 import { DemoBadge, MapAttribution, MapControls, MapLegend, ModeSwitch, type MapMode } from "./map-overlay";
-import { PlaceMarker } from "./place-marker";
-import { placeLabels, placeMarkers, type LabelSide, type PlaceKind } from "./places";
+import { PlaceMarkers } from "./place-markers";
+import { placeMarkers, type PlaceKind } from "./places";
 import {
   arcRoads,
   EMPTY_NETWORK,
@@ -58,7 +57,6 @@ export type RouteMapProps = {
 };
 
 const KINDS: readonly PlaceKind[] = ["attraction", "base", "display"];
-const NO_LABELS: ReadonlyMap<string, LabelSide> = new Map();
 const NO_LINES: GeometryIndex = new Map();
 const NO_DRIVES: readonly Drive[] = [];
 const NO_STEPS: readonly TourStep[] = [];
@@ -140,6 +138,7 @@ export function RouteMap({
     roads,
     bounds,
     label,
+    help: t.reliefHelp,
     viewRef,
     currentView: () => flat?.view() ?? null,
     onTour: (info) => {
@@ -174,12 +173,6 @@ export function RouteMap({
     handle.raise(selected?.id ?? null);
     if (selected !== null) handle.visit(selected.id);
   }, [handle, selected]);
-
-  const [labels, setLabels] = useState(NO_LABELS);
-  useEffect(() => {
-    if (handle === null) return;
-    return handle.watchView(({ size, project }) => setLabels(placeLabels(shown, selectedPoiId, size, project)));
-  }, [handle, shown, selectedPoiId]);
 
   // ---- Time of day ----
   const dateOf = useCallback((planDay: number) => (firstDate === null ? null : addDays(firstDate, planDay - 1)), [firstDate]);
@@ -246,6 +239,19 @@ export function RouteMap({
   );
   const text = <RouteText pack={pack} itinerary={itinerary} edgeIdsWithoutLine={edgeIdsWithoutLine} drives={drives} />;
   const failed = status === "failed";
+  const tourCard =
+    tour !== null && reliefReady && scene !== null ? (
+      <TourCard
+        info={tour}
+        steps={steps}
+        pois={pack.pois}
+        clock={clock}
+        reducedMotion={reducedMotion}
+        onToggle={scene.tour.toggle}
+        onSkip={scene.tour.skip}
+        onStop={scene.tour.stop}
+      />
+    ) : null;
   const days = (itinerary?.days ?? []).filter((planDay) => planDay.distanceM > 0).map((planDay) => planDay.day);
   const anyDark = planLines.roads.features.some((feature) => feature.properties.dark === true);
 
@@ -254,7 +260,10 @@ export function RouteMap({
       {/* Kept in the DOM while failed, so a retry has a container to start in. */}
       <div
         hidden={failed}
-        className="relative min-h-[22rem] flex-1 overflow-hidden rounded-card border border-line bg-ground lg:min-h-[32rem]"
+        className={cx(
+          "relative flex-1 overflow-hidden rounded-card border border-line bg-ground lg:min-h-[32rem]",
+          mode === "relief" ? "min-h-[26rem]" : "min-h-[22rem]",
+        )}
       >
         {/* MapLibre's CSS sets `position: relative` on its container, so this wrapper gives the size;
             `isolate` keeps raised markers below the controls. */}
@@ -292,39 +301,16 @@ export function RouteMap({
               }
             : {})}
         />
-        {tour !== null && reliefReady && scene !== null ? (
-          <TourCard
-            info={tour}
-            steps={steps}
-            pois={pack.pois}
-            clock={clock}
-            reducedMotion={reducedMotion}
-            onToggle={scene.tour.toggle}
-            onSkip={scene.tour.skip}
-            onStop={scene.tour.stop}
-          />
-        ) : null}
+        {tourCard === null ? null : <div className="absolute bottom-3 left-3 hidden w-96 sm:block">{tourCard}</div>}
         <MapAttribution className="absolute right-0 bottom-0 max-w-full rounded-tl-control bg-ground/90 px-2 py-0.5 text-xs text-mute" />
       </div>
 
-      {handle === null
-        ? null
-        : shown.map((marker) => {
-            const host = handle.hosts.get(marker.id);
-            if (host === undefined) return null;
-            return createPortal(
-              <PlaceMarker
-                marker={marker}
-                day={markerDay(marker.days, day)}
-                selected={marker.id === selectedPoiId}
-                labelSide={labels.get(marker.id)}
-                onSelect={onSelectPoi}
-                onFocus={() => handle.reveal(marker.coordinates)}
-              />,
-              host,
-              marker.id,
-            );
-          })}
+      {/* On a phone the card would cover the picture, so it stands under it. */}
+      {tourCard === null ? null : <div className="sm:hidden">{tourCard}</div>}
+
+      {handle === null ? null : (
+        <PlaceMarkers handle={handle} markers={shown} selectedId={selectedPoiId} day={day} onSelect={onSelectPoi} />
+      )}
 
       {failed ? (
         <Card className="flex flex-col items-start gap-4">
@@ -367,7 +353,6 @@ export function RouteMap({
           />
           <Notes>
             {reliefReady ? <li>{t.reliefNote}</li> : null}
-            {reliefReady ? <li className="sr-only">{t.reliefHelp}</li> : null}
             {geometryStatus === "ready" ? <li>{geometry?.arcs === null ? t.simplified : t.notNavigation}</li> : null}
             {geometryStatus === "loading" ? <li>{t.geometryLoading}</li> : null}
             {geometryStatus === "none" ? <li className="text-warn">{t.geometryNone}</li> : null}
@@ -397,12 +382,6 @@ export function RouteMap({
       ) : null}
     </section>
   );
-}
-
-/** A place can be on several days: the one in focus wins, otherwise the first. */
-function markerDay(days: readonly number[], focus: number | null): number | null {
-  if (focus !== null) return days.includes(focus) ? focus : null;
-  return days[0] ?? null;
 }
 
 function sunOf(date: string) {
