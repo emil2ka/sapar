@@ -18,6 +18,7 @@ const RU = {
   spending_above_plan: "Фактические расходы выше запланированных.",
   old_route_unavailable: "Прежний маршрут нельзя пересчитать по текущим данным.",
   no_route_change: "Маршрут не изменился.",
+  emergency_route_home: "Обычный маршрут больше не помещается: предложена кратчайшая дорога домой.",
   added: "Добавлено",
   removed: "Убрано",
   reordered: "Изменён порядок или день",
@@ -37,6 +38,7 @@ const EN: typeof RU = {
   spending_above_plan: "Actual spending is above plan.",
   old_route_unavailable: "The previous route cannot be priced with current data.",
   no_route_change: "The route did not change.",
+  emergency_route_home: "No regular plan fits any more: the shortest road home is proposed.",
   added: "Added",
   removed: "Removed",
   reordered: "Order or day changed",
@@ -81,6 +83,7 @@ export function explainDiff(
       case "spending_above_plan":
       case "old_route_unavailable":
       case "no_route_change":
+      case "emergency_route_home":
         lines.push(t[key]);
         break;
       default:

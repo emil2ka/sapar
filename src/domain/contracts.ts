@@ -4,7 +4,7 @@
  * `now` is always passed explicitly (ISO UTC) so results are deterministic.
  */
 import { z } from "zod";
-import { EventTypeSchema, SeveritySchema, TravelEventSchema } from "./schemas";
+import { EventTypeSchema, PolaritySchema, SeveritySchema, TravelEventSchema } from "./schemas";
 import type { Plan, RegionPack, TravelEvent, Trip, TripInput } from "./types";
 
 export type FailureCode = "invalid_input" | "infeasible" | "search_exhausted" | "stale_revision";
@@ -67,6 +67,8 @@ export const EventCandidateSchema = z.object({
   description: z.string().trim().min(1).max(300),
   waitMinutes: z.number().int().nonnegative().nullable(),
   priceKzt: z.number().int().nonnegative().nullable(),
+  /** EXTENSION (C0): default "present". "resolved" = the traveler says the issue is over. */
+  polarity: PolaritySchema.optional(),
 });
 export type EventCandidate = z.infer<typeof EventCandidateSchema>;
 

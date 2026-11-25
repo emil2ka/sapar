@@ -1,0 +1,68 @@
+name: APK
+
+# Debug APK from the Capacitor wrapper (E1a). Until android/ and capacitor.config.* land in main,
+# every build step is skipped and the job passes. Contract proposed to A (brain/DECISIONS.md):
+#   pnpm build:static   -> static export of the app into out/ (output: 'export')
+#   android/            -> Capacitor 8 Android project, webDir = out
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: apk-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - id: wrapper
+        name: Detect Capacitor wrapper
+        run: |
+          if [ -f android/gradlew ] && ls capacitor.config.* >/dev/null 2>&1; then
+            echo "present=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::android/ or capacitor.config.* missing; APK build skipped (waits for E1a)"
+          fi
+      - if: steps.wrapper.outputs.present == 'true'
+        uses: pnpm/action-setup@v4
+      - if: steps.wrapper.outputs.present == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - if: steps.wrapper.outputs.present == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - if: steps.wrapper.outputs.present == 'true'
+        uses: android-actions/setup-android@v3
+      # Same debug key for every build, so a new APK installs over the previous one.
+      - if: steps.wrapper.outputs.present == 'true'
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: debug-keystore-v1
+      - if: steps.wrapper.outputs.present == 'true'
+        run: pnpm install --frozen-lockfile
+      - if: steps.wrapper.outputs.present == 'true'
+        run: pnpm build:static
+      - if: steps.wrapper.outputs.present == 'true'
+        run: pnpm exec cap sync android
+      - if: steps.wrapper.outputs.present == 'true'
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - if: steps.wrapper.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sapar-debug-apk
+          path: android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 7
