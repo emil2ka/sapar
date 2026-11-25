@@ -11,6 +11,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
 | B01 | REVIEW | see git log | vitest 12/12, typecheck, lint, build | A to review contracts at H3 |
+| N8 | DONE (optimizer part; slack/plan B/daylight shipped in C0) | see git log | vitest 108/108 (n8-night.test.ts), typecheck, lint, build | — |
 | N2 | DONE (except #3 → n4-n5-client session) | see git log | vitest 104/104 (n2-fixes.test.ts), typecheck, lint, build | — |
 | B05 | DONE | see git log | vitest 79/79 (18 API integration), typecheck, lint, build; prod-server smoke of all 4 routes | Supabase project + AI key not provisioned (memory store / manual classification until then) |
 | B02 | DONE | see git log | pack:validate OK; vitest 61/61 incl. built-pack checks; 3-day plan ≈32 ms | — |
@@ -43,6 +44,8 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 
 - 2026-11-25 (B, C0 extension): `Expense.covers` — `{fromDay,toDay}` for prepaid food days / lodging nights, `{liters}` for fuel bought; replan counts prepaid units once and turns unburned liters into a fuel credit. New warnings `wait_reported`, `price_reported`, `over_daily_limit`, `over_budget`; new reason code `emergency_route_home` (late on the last day or past today's limit → shortest road home instead of infeasible). Optimizer rejects a POI that cannot fit into any single day with a readable reason; idle days cost `IDLE_DAY_PENALTY` = 0.1 score each.
 - 2026-11-25 (B, N7): relay API in `@/domain/relay` for E7 — `createDeviceKeyPair()` (ECDSA P-256, private key non-extractable; store the CryptoKeyPair in IndexedDB), `exportPublicKey`, `signEvent(event, polarity, pair)`, `verifySignedEvent`, `encodeRelay(events) → frames`, `createRelayDecoder()` (`push(frame) → {received,total,done}`, `result()`), `mergeRelay(local, incoming, now)` / `verifyAndMergeRelay`, `evidenceFromRelay`, `relayToTravelEvents(signed, now)` (one unverified TravelEvent per id, confidence = fuseTrust). Frames `SPR1|msgId|i/n|crc32|data`, i 1-based, 240 data chars → ≤ 271 B per frame = QR version 12, ECC M. Deviation: the G-Set key is (event.id, publicKey), not event.id alone, so several devices signing one event survive as independent evidence. Relay carries only `unverified` events from `community`/`demo`; anything else is dropped. Measured (M-series, Node 26, Russian descriptions, raw canonical JSON 3 110 B / 12 437 B): 5 events 1 191 B compressed / 7 frames with 1 key, 1 411 B / 8 frames with 4 keys; 20 events 2 770 B / 16 frames (1 key), 2 984 B / 17 frames (4 keys); encode ≤ 5 ms, decode+verify ≤ 2.2 ms.
+
+- 2026-11-25 (B): night driving — `TripInput.nightDriving` defaults to `avoid` (`DEFAULT_NIGHT_DRIVING`): legs ending after sunset at their destination cost 0.15 score per hour; `forbid` rejects them; `allow` only warns. Plans carry `night_driving:<day>` warnings. `DEMO_TRIP_INPUT` pins `allow` because unit tests assert routes that end after a December sunset.
 
 ## Known issues
 - Rate limiting is in-memory per instance (demo-grade, not abuse protection).

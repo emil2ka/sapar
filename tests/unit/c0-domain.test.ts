@@ -47,9 +47,9 @@ describe("daylight", () => {
 });
 
 describe("computeSlack", () => {
-  it("reports one entry per departure, bounded by daylight by default", () => {
+  it("reports one entry per departure, bounded by daylight when nightDriving is unset (default avoid)", () => {
     const plan = demoPlan();
-    const slack = computeSlack(plan, DEMO_TRIP_INPUT, DEMO_PACK);
+    const slack = computeSlack(plan, { ...DEMO_TRIP_INPUT, nightDriving: undefined }, DEMO_PACK);
     expect(slack.length).toBeGreaterThan(0);
     for (const s of slack) {
       expect(s.slackMin).toBe(s.latestDepartureMin - (plan.stops.find((x) => x.poiId === s.poiId && x.day === s.day)?.departureMinute ?? s.latestDepartureMin - s.slackMin));

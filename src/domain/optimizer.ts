@@ -15,10 +15,11 @@
  */
 import type { Failure, PlanResult } from "./contracts";
 import { composeBreakdown, fitsBudget, fixedTripCostsKzt, poiFeeKzt, suffixFuelKzt, sumParts, ZERO_COST, type CostParts } from "./costs";
+import { DEFAULT_NIGHT_DRIVING, sunTimes, tripDate } from "./daylight";
 import { deriveEventEffects, type EventEffects } from "./events";
 import { validatePack } from "./pack";
 import { TripInputSchema } from "./schemas";
-import type { Edge, POI, Plan, Profile, RegionPack, Stop, TravelEvent, TripInput } from "./types";
+import type { Edge, NightDriving, POI, Plan, Profile, RegionPack, Stop, TravelEvent, TripInput } from "./types";
 
 export const DAY_START_MINUTE = 8 * 60;
 export const BEAM_WIDTH = 60;
@@ -48,7 +49,12 @@ export const WARNING = {
   overDailyLimit: "over_daily_limit",
   /** Emergency route home that does not fit the budget with reserve (replan only). */
   overBudget: "over_budget",
+  /** A leg ends after sunset (nightDriving "avoid" or "allow"). */
+  nightDriving: "night_driving",
 } as const;
+
+/** Score penalty per hour driven after sunset when nightDriving is "avoid" (tunable, not validated). */
+export const NIGHT_DRIVING_PENALTY_PER_HOUR = 0.15;
 
 /** Score penalty per day with no attraction (tunable product weight, not validated). */
 export const IDLE_DAY_PENALTY = 0.1;
@@ -64,6 +70,8 @@ type SearchState = {
   distanceM: number;
   driveMinutes: number;
   feesKzt: number;
+  /** Minutes driven after sunset (at the leg's destination). */
+  nightDriveMin: number;
   warnings: string[];
   done: boolean;
 };
@@ -101,6 +109,9 @@ type Context = {
   visitOf: (poi: POI) => number;
   /** Group entry fee, using a reported higher price as estimate; null when unknown. */
   feeOf: (poi: POI) => number | null;
+  nightDriving: NightDriving;
+  /** Sunset (local minute) at a POI on a trip day, memoized. */
+  sunsetAt: (poiId: string, day: number) => number;
   weekdayByDay: number[];
   norm: { interestMax: number; categoryMax: number };
 };
@@ -271,6 +282,8 @@ function buildContext(
     effects,
     visitOf,
     feeOf,
+    nightDriving: input.nightDriving ?? DEFAULT_NIGHT_DRIVING,
+    sunsetAt: memoSunset(input, poiById),
     weekdayByDay: Array.from({ length: input.days }, (_, i) => weekdayOf(input.startDate, i)),
     norm: {
       interestMax: attractions.reduce((sum, poi) => sum + interestOf(poi, input.interests), 0),
@@ -292,6 +305,7 @@ function search(ctx: Context): PlanResult {
       distanceM: 0,
       driveMinutes: 0,
       feesKzt: 0,
+      nightDriveMin: 0,
       warnings: ctx.pack.version.startsWith("demo") ? [`${WARNING.demoData}:${ctx.pack.regionId}`] : [],
       done: false,
     },
@@ -374,6 +388,8 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
     const departure = visitStart + visitMinutes;
     if (departure > dayLimit || !canCloseDay(poi.id, departure, state.day, ctx)) continue;
 
+    const night = nightMinutes(arrival, edge.durationMin, poi.id, state.day, ctx);
+    if (night > 0 && ctx.nightDriving === "forbid") continue;
     const feesKzt = state.feesKzt + (ctx.feeOf(poi) as number);
     const distanceM = state.distanceM + edge.distanceM;
     if (!withinBudgetBound(distanceM, feesKzt, poi.id, ctx)) continue;
@@ -384,6 +400,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
     if (ctx.effects.cautionEdgeIds.has(edge.id)) warnings.push(`${WARNING.unverifiedClosure}:${edge.id}`);
     if (ctx.effects.waitByPoi.has(poi.id)) warnings.push(`${WARNING.waitReported}:${poi.id}`);
     if (ctx.feeOf(poi) !== poiFeeKzt(poi, input.people)) warnings.push(`${WARNING.priceReported}:${poi.id}`);
+    if (night > 0) warnings.push(`${WARNING.nightDriving}:${state.day}`);
 
     children.push({
       ...state,
@@ -395,6 +412,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
       distanceM,
       driveMinutes: state.driveMinutes + edge.durationMin,
       feesKzt,
+      nightDriveMin: state.nightDriveMin + night,
       warnings,
     });
   }
@@ -406,11 +424,14 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
     if (target !== state.node && !edge) continue;
     const arrival = state.clock + (edge?.durationMin ?? 0);
     if (arrival > dayLimit) continue;
+    const night = edge ? nightMinutes(arrival, edge.durationMin, target, state.day, ctx) : 0;
+    if (night > 0 && ctx.nightDriving === "forbid") continue;
     const distanceM = state.distanceM + (edge?.distanceM ?? 0);
     if (!withinBudgetBound(distanceM, state.feesKzt, target, ctx)) continue;
 
     const warnings = [...state.warnings];
     if (edge && ctx.effects.cautionEdgeIds.has(edge.id)) warnings.push(`${WARNING.unverifiedClosure}:${edge.id}`);
+    if (night > 0) warnings.push(`${WARNING.nightDriving}:${state.day}`);
     const isLastDay = state.day === input.days;
     children.push({
       ...state,
@@ -424,6 +445,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
       edgeIds: edge ? [...state.edgeIds, edge.id] : state.edgeIds,
       distanceM,
       driveMinutes: state.driveMinutes + (edge?.durationMin ?? 0),
+      nightDriveMin: state.nightDriveMin + night,
       warnings,
       done: isLastDay,
     });
@@ -476,6 +498,7 @@ function pruneDominated(states: SearchState[]): SearchState[] {
           other.clock <= state.clock &&
           other.distanceM <= state.distanceM &&
           other.feesKzt <= state.feesKzt &&
+          other.nightDriveMin <= state.nightDriveMin &&
           (other.clock < state.clock ||
             other.distanceM < state.distanceM ||
             other.feesKzt < state.feesKzt ||
@@ -530,8 +553,27 @@ function scoreState(state: SearchState, ctx: Context): number {
     w.drive * drive -
     w.crowd * crowd -
     w.uncertainty * uncertainty -
-    IDLE_DAY_PENALTY * idleDays(state, ctx)
+    IDLE_DAY_PENALTY * idleDays(state, ctx) -
+    (ctx.nightDriving === "avoid" ? (NIGHT_DRIVING_PENALTY_PER_HOUR * state.nightDriveMin) / 60 : 0)
   );
+}
+
+/** Minutes of a leg (arriving at `arrival`, lasting `duration`) that fall after sunset at its destination. */
+function nightMinutes(arrival: number, duration: number, destination: string, day: number, ctx: Context): number {
+  return Math.min(duration, Math.max(0, arrival - ctx.sunsetAt(destination, day)));
+}
+
+function memoSunset(input: TripInput, poiById: Map<string, POI>): (poiId: string, day: number) => number {
+  const cache = new Map<string, number>();
+  return (poiId, day) => {
+    const key = `${poiId}|${day}`;
+    const hit = cache.get(key);
+    if (hit !== undefined) return hit;
+    const poi = poiById.get(poiId);
+    const sunset = poi ? sunTimes(tripDate(input.startDate, day), poi.coordinates).sunsetMin : 24 * 60;
+    cache.set(key, sunset);
+    return sunset;
+  };
 }
 
 /** Days of this search (from the seed day) that are closed and contain no attraction. */
