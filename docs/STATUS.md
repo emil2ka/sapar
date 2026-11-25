@@ -6,7 +6,9 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
 | FE01 (E1) | REVIEW | feat/ui-shell | typecheck, lint, vitest 79/79, build, pack:validate OK (2026-11-25 18:08) | Emil to review on screen; `/plan` and `/explore` arrive with E2/E3 |
-| E1a (APK shell) | IN_PROGRESS | feat/ui-shell | `pnpm apk:sync`, typecheck, lint, vitest 79/79, server build OK (2026-11-25 18:13); Gradle not run | no Android SDK on A's Mac; APK to be built by Actions, then tried on a phone |
+| E1a (APK shell) | IN_PROGRESS | feat/ui-shell | `pnpm apk:sync`, typecheck, lint, vitest 79/79, server build OK (2026-11-25 18:13); debug APK built by Actions (run 45622140523, zip 4.2 MB) | not tried on a phone yet |
+| FE04+FE05 (E4, E5) | IN_PROGRESS | own branch | — | persistence waits for N4 |
+| E1b (site for the jury) | IN_PROGRESS | feat/ui-shell | fresh clone of 6204f82 without keys: install, build, pages 200, report 201 in memory store, extract 503 as designed; after `/download`: typecheck, lint, vitest 79/79, both builds OK | deploy target not chosen; private repo |
 | FE02 (E2) | IN_PROGRESS | own branch | — | real trip store waits for N4 |
 | FE03 (E3) | IN_PROGRESS | own branch | — | — |
 
