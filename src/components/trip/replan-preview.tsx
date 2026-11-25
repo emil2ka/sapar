@@ -5,6 +5,7 @@ import type { Proposal } from "@/domain/contracts";
 import { explainDiff } from "@/domain/explain";
 import type { Trip } from "@/domain/types";
 import { formatClock, formatDuration, formatKzt, formatKztDelta } from "@/i18n/format";
+import { resilienceMessages } from "@/i18n/resilience";
 import { formatDurationDelta, formatTripDate, tripMessages, type TripMessages } from "@/i18n/trip";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { warningLines } from "./plan-warnings";
@@ -18,10 +19,13 @@ type ReplanPreviewProps = {
   nameOf: (id: string) => string;
   acceptable: boolean;
   withDemoEvents: boolean;
+  /** Plan B (E8): towns this answer assumes to have nowhere to stay. */
+  assumedNights: readonly string[];
 };
 
-export function ReplanPreview({ headingId, trip, proposal, review, nameOf, acceptable, withDemoEvents }: ReplanPreviewProps) {
+export function ReplanPreview({ headingId, trip, proposal, review, nameOf, acceptable, withDemoEvents, assumedNights }: ReplanPreviewProps) {
   const t = useMessages(tripMessages);
+  const resilience = useMessages(resilienceMessages);
   const locale = useLocale();
   const { diff, plan } = proposal;
   const same = review.kind === "same";
@@ -36,6 +40,7 @@ export function ReplanPreview({ headingId, trip, proposal, review, nameOf, accep
         </h3>
         {same ? <p>{acceptable ? t.sameWithChanges : t.sameText}</p> : null}
         {withDemoEvents ? <p className="text-warn">{t.demoUsed}</p> : null}
+        {assumedNights.length > 0 ? <p className="text-warn">{resilience.sheetNightUsed(assumedNights.map(nameOf).join(", "))}</p> : null}
         {same || review.coreDiffReliable ? null : <p className="text-warn">{t.unreliable}</p>}
       </div>
 
@@ -65,7 +70,8 @@ export function ReplanPreview({ headingId, trip, proposal, review, nameOf, accep
       </dl>
 
       {/* The core's text lists places and deltas, so it is left out when its diff contradicts the plans. */}
-      {review.coreDiffReliable ? (
+      {/* It also knows nothing of nights and would say "nothing changed" about another town to sleep in. */}
+      {review.coreDiffReliable && assumedNights.length === 0 ? (
         <section aria-labelledby={`${headingId}-why`}>
           <h4 id={`${headingId}-why`} className="font-medium">
             {t.whyTitle}

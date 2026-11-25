@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import type { RegionPack, Trip } from "@/domain/types";
 import { formatKzt } from "@/i18n/format";
+import { resilienceMessages } from "@/i18n/resilience";
 import { tripMessages } from "@/i18n/trip";
 import { useMessages } from "@/i18n/use-locale";
 import { EventList } from "./event-list";
@@ -23,12 +24,15 @@ type ReplanFormProps = {
   /** Places the last proposal added; the traveler may refuse them too. */
   addedPoiIds: readonly string[];
   demoMode: boolean;
+  /** Plan B (E8): nights the sheet was opened to do without. */
+  assumableNights: readonly string[];
   onChange: (draft: ReplanDraft) => void;
   onSubmit: () => void;
 };
 
-export function ReplanForm({ trip, pack, nameOf, draft, error, addedPoiIds, demoMode, onChange, onSubmit }: ReplanFormProps) {
+export function ReplanForm({ trip, pack, nameOf, draft, error, addedPoiIds, demoMode, assumableNights, onChange, onSubmit }: ReplanFormProps) {
   const t = useMessages(tripMessages);
+  const resilience = useMessages(resilienceMessages);
   const now = useNow();
   const option = (id: string) => ({ id, label: nameOf(id) });
 
@@ -90,6 +94,16 @@ export function ReplanForm({ trip, pack, nameOf, draft, error, addedPoiIds, demo
           options={required.map(option)}
           selected={draft.releasePoiIds}
           onChange={(releasePoiIds) => onChange({ ...draft, releasePoiIds })}
+        />
+      ) : null}
+
+      {assumableNights.length > 0 ? (
+        <CheckboxRows
+          legend={resilience.sheetNightTitle}
+          hint={resilience.sheetNightHint}
+          options={assumableNights.map((id) => ({ id, label: resilience.sheetNightOption(nameOf(id)) }))}
+          selected={draft.noNightPoiIds}
+          onChange={(noNightPoiIds) => onChange({ ...draft, noNightPoiIds })}
         />
       ) : null}
 

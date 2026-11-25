@@ -3,6 +3,7 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import type { Proposal, ReplanChanges, ReplanResult } from "@/domain/contracts";
+import { assumedClosure } from "@/components/resilience/engine/resilience";
 import { planner } from "@/domain/planner";
 import type { RegionPack, Trip } from "@/domain/types";
 import { formatClock } from "@/i18n/format";
@@ -15,7 +16,6 @@ import { acceptPreview } from "./trip-commands";
 import {
   changesFromDraft,
   demoClosures,
-  EMPTY_DRAFT,
   hasChanges,
   reviewProposal,
   unmarkedAttractions,
@@ -27,25 +27,27 @@ import { tripRepository } from "./trip-repository";
 
 const DEMO_MODE = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-type Preview = { base: PreviewBase; changes: ReplanChanges; result: ReplanResult; withDemoEvents: boolean };
+type Preview = { base: PreviewBase; changes: ReplanChanges; result: ReplanResult; withDemoEvents: boolean; assumedNights: readonly string[] };
 
 type ReplanSheetProps = {
   trip: Trip;
   pack: RegionPack;
   nameOf: (id: string) => string;
+  /** A plan B opens the sheet with its question; it is answered at once, and accepted only here. */
+  initialDraft: ReplanDraft;
   onClose: () => void;
   onAccepted: (trip: Trip) => void;
 };
 
 /** "Before and after". Computing only reads the trip; it changes solely through Accept. */
-export function ReplanSheet({ trip, pack, nameOf, onClose, onAccepted }: ReplanSheetProps) {
+export function ReplanSheet({ trip, pack, nameOf, initialDraft, onClose, onAccepted }: ReplanSheetProps) {
   const t = useMessages(tripMessages);
   const titleId = useId();
   const resultId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const [draft, setDraft] = useState<ReplanDraft>(EMPTY_DRAFT);
+  const [draft, setDraft] = useState<ReplanDraft>(initialDraft);
   const [fieldError, setFieldError] = useState<BudgetFieldError | null>(null);
-  const [preview, setPreview] = useState<Preview | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(() => (asksSomething(initialDraft) ? computePreview(trip, pack, initialDraft) : null));
   const [outcome, setOutcome] = useState<"idle" | "saving" | "stale" | "failed">("idle");
 
   // A native modal dialog: focus stays inside and returns to the button that opened it.
@@ -73,11 +75,7 @@ export function ReplanSheet({ trip, pack, nameOf, onClose, onAccepted }: ReplanS
       document.getElementById(REMAINING_FIELD_ID)?.focus();
       return;
     }
-    const now = new Date().toISOString();
-    const demo = DEMO_MODE ? demoClosures(draft.demoClosedPoiIds, now) : [];
-    const events = [...pack.events, ...demo];
-    const result = planner.replan(trip, pack, events, changes.changes, now);
-    setPreview({ base: { trip, events, now }, changes: changes.changes, result, withDemoEvents: demo.length > 0 });
+    setPreview(computePreview(trip, pack, draft));
     setOutcome("idle");
   };
 
@@ -132,6 +130,7 @@ export function ReplanSheet({ trip, pack, nameOf, onClose, onAccepted }: ReplanS
             error={fieldError}
             addedPoiIds={review?.addedPoiIds ?? []}
             demoMode={DEMO_MODE}
+            assumableNights={initialDraft.noNightPoiIds}
             onChange={edit}
             onSubmit={compute}
           />
@@ -155,6 +154,7 @@ export function ReplanSheet({ trip, pack, nameOf, onClose, onAccepted }: ReplanS
                   nameOf={nameOf}
                   acceptable={canAccept}
                   withDemoEvents={preview.withDemoEvents}
+                  assumedNights={preview.assumedNights}
                 />
               ) : preview.result.ok ? null : (
                 <ReplanFailure
@@ -190,4 +190,21 @@ export function ReplanSheet({ trip, pack, nameOf, onClose, onAccepted }: ReplanS
       </div>
     </dialog>
   );
+}
+
+/** Null when the draft has an invalid field; the form shows which. */
+function computePreview(trip: Trip, pack: RegionPack, draft: ReplanDraft): Preview | null {
+  const changes = changesFromDraft(trip, draft);
+  if (!changes.ok) return null;
+  const now = new Date().toISOString();
+  const demo = DEMO_MODE ? demoClosures(draft.demoClosedPoiIds, now) : [];
+  // Assumptions stay inside this calculation: never stored, never sent, never shown as events.
+  const assumed = draft.noNightPoiIds.map((id) => assumedClosure(id, now));
+  const events = [...pack.events, ...demo, ...assumed];
+  const result = planner.replan(trip, pack, events, changes.changes, now);
+  return { base: { trip, events, now }, changes: changes.changes, result, withDemoEvents: demo.length > 0, assumedNights: draft.noNightPoiIds };
+}
+
+function asksSomething(draft: ReplanDraft): boolean {
+  return draft.avoidPoiIds.length + draft.releasePoiIds.length + draft.noNightPoiIds.length > 0;
 }

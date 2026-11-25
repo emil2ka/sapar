@@ -1,6 +1,9 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { DepartureCard } from "@/components/resilience/departure-card";
+import { plannedDarkLegs, upcoming } from "@/components/resilience/departure";
+import { PLAN_B_HEADING_ID, PlanBPanel } from "@/components/resilience/plan-b-panel";
 import { Page } from "@/components/ui/page";
 import { Card } from "@/components/ui/card";
 import type { Expense, RegionPack, Trip } from "@/domain/types";
@@ -22,7 +25,7 @@ import { addExpense, markSkipped, markVisited, removeExpense, restoreExpense, se
 import { runTripAction, type CommandResult } from "./trip-commands";
 import { TripMapSlot } from "./trip-map-slot";
 import { buildTimeline, isOvernight, stopStates } from "./trip-progress";
-import { activeEvents } from "./trip-replan";
+import { activeEvents, EMPTY_DRAFT, type ReplanDraft } from "./trip-replan";
 import { tripRepository } from "./trip-repository";
 import { newId, useNow } from "./use-trip";
 
@@ -40,12 +43,31 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   const now = useNow();
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [selectedPoiId, setSelectedPoiId] = useState<string | null>(null);
+  const [sheetDraft, setSheetDraft] = useState<ReplanDraft>(EMPTY_DRAFT);
 
   const nameOf = useMemo(() => placeNames(pack), [pack]);
   const states = useMemo(() => stopStates(trip, pack), [trip, pack]);
   const days = useMemo(() => buildTimeline(trip.activePlan, trip.input, pack), [trip, pack]);
+  const darkLegs = useMemo(() => plannedDarkLegs(trip.activePlan, trip.input, pack, upcoming(trip, pack)), [trip, pack]);
   const events = activeEvents(pack.events, now);
   const samePack = trip.activePlan.packVersion === pack.version;
+
+  const openedFromPlanB = useRef(false);
+  const accepted = useRef(false);
+
+  const openSheet = (draft: ReplanDraft, fromPlanB = false) => {
+    openedFromPlanB.current = fromPlanB;
+    accepted.current = false;
+    setSheetDraft(draft);
+    onOpenSheet();
+  };
+
+  // The dialog gives focus back to the row that opened it; after accepting, that row is about to go away.
+  useEffect(() => {
+    if (sheetOpen || !openedFromPlanB.current) return;
+    openedFromPlanB.current = false;
+    if (accepted.current) document.getElementById(PLAN_B_HEADING_ID)?.focus();
+  }, [sheetOpen]);
 
   const settle = (result: CommandResult, done: NoticeState, focusId?: string): boolean => {
     if (!result.ok) {
@@ -150,6 +172,7 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
 
       <div className="mt-4 grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-6">
         <div className="min-w-0 space-y-4 lg:order-2">
+          <DepartureCard trip={trip} pack={pack} now={now} nameOf={nameOf} />
           <NowCard
             trip={trip}
             pack={pack}
@@ -166,7 +189,7 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
                 tone: "ok",
               });
             }}
-            onRecompute={onOpenSheet}
+            onRecompute={() => openSheet(EMPTY_DRAFT)}
           />
           <TripMapSlot
             pack={pack}
@@ -188,6 +211,16 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
             onVisited={(index) => visit(index, stopElementId(index))}
             onSkipped={(index) => skip(index, stopElementId(index))}
             onUndo={undo}
+            darkLegs={darkLegs}
+          />
+          <PlanBPanel
+            trip={trip}
+            pack={pack}
+            now={now}
+            nameOf={nameOf}
+            canRecompute={samePack}
+            onOpen={(draft) => openSheet(draft, true)}
+            onRecompute={() => openSheet(EMPTY_DRAFT)}
           />
           <BudgetPanel trip={trip} />
           <ExpensesPanel trip={trip} onAdd={saveExpense} onRemove={(expense) => void deleteExpense(expense)} />
@@ -202,9 +235,12 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
           trip={trip}
           pack={pack}
           nameOf={nameOf}
+          initialDraft={sheetDraft}
           onClose={onCloseSheet}
-          onAccepted={(accepted) => {
-            setNotice({ text: t.noticeAccepted(accepted.activePlan.revision), tone: "ok" });
+          onAccepted={(next) => {
+            accepted.current = true;
+            setSheetDraft(EMPTY_DRAFT); // "forward" must not ask the answered question again
+            setNotice({ text: t.noticeAccepted(next.activePlan.revision), tone: "ok" });
             onCloseSheet();
           }}
         />

@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card";
 import { cx } from "@/components/ui/cx";
 import type { RegionPack, Trip } from "@/domain/types";
 import { formatClock, formatDistance, formatDuration } from "@/i18n/format";
+import type { PlannedDarkLeg } from "@/components/resilience/departure";
+import { resilienceMessages } from "@/i18n/resilience";
 import { formatTripDate, tripMessages, type TripMessages } from "@/i18n/trip";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { canUndo } from "./trip-actions";
@@ -21,6 +23,8 @@ type DayTimelineProps = {
   onVisited: (index: number) => void;
   onSkipped: (index: number) => void;
   onUndo: (index: number) => void;
+  /** Drives still ahead that end after sunset (E8). */
+  darkLegs: readonly PlannedDarkLeg[];
 };
 
 /** Focus target that survives the buttons of a stop being replaced. */
@@ -29,7 +33,7 @@ export function stopElementId(index: number): string {
 }
 
 export function DayTimeline(props: DayTimelineProps) {
-  const { trip, days, nameOf } = props;
+  const { trip, days, nameOf, darkLegs } = props;
   const t = useMessages(tripMessages);
   const locale = useLocale();
   return (
@@ -48,7 +52,7 @@ export function DayTimeline(props: DayTimelineProps) {
             ))}
             {day.finish ? (
               <li>
-                <LegLine leg={day.finish.leg} />
+                <LegLine leg={day.finish.leg} dark={darkLegs.find((leg) => leg.day === day.day && leg.stopIndex === null)} />
                 <p className="break-words font-medium">{t.finish(nameOf(day.finish.poiId))}</p>
                 {day.finish.arrivalMinute === null ? null : (
                   <p className="text-sm text-mute">{t.finishAt(formatClock(day.finish.arrivalMinute))}</p>
@@ -76,6 +80,7 @@ function StopRow({
   onVisited,
   onSkipped,
   onUndo,
+  darkLegs,
 }: DayTimelineProps & { item: TimelineStop }) {
   const t = useMessages(tripMessages);
   const { stop, index, overnight, leg } = item;
@@ -86,7 +91,7 @@ function StopRow({
 
   return (
     <li>
-      <LegLine leg={leg} />
+      <LegLine leg={leg} dark={darkLegs.find((dark) => dark.stopIndex === index)} />
       <div
         id={stopElementId(index)}
         tabIndex={-1}
@@ -135,14 +140,22 @@ function StopRow({
   );
 }
 
-function LegLine({ leg }: { leg: Leg | null }) {
+function LegLine({ leg, dark }: { leg: Leg | null; dark?: PlannedDarkLeg }) {
   const t = useMessages(tripMessages);
+  const resilience = useMessages(resilienceMessages);
   const locale = useLocale();
   if (leg === null) return null;
   return (
-    <p className={cx("mb-2 text-sm tabular-nums", leg.edge ? "text-mute" : "text-warn")}>
-      {leg.edge ? t.drive(formatDuration(leg.edge.durationMin, locale), formatDistance(leg.edge.distanceM, locale)) : t.driveUnknown}
-    </p>
+    <div className="mb-2 text-sm tabular-nums">
+      <p className={leg.edge ? "text-mute" : "text-warn"}>
+        {leg.edge ? t.drive(formatDuration(leg.edge.durationMin, locale), formatDistance(leg.edge.distanceM, locale)) : t.driveUnknown}
+      </p>
+      {dark ? (
+        <p className="text-warn">
+          {resilience.legDark(formatClock(dark.arrivalMin), formatClock(dark.sunsetMin as number), formatDuration(dark.afterSunsetMin, locale))}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
