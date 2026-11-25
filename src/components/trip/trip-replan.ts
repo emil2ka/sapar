@@ -19,9 +19,11 @@ export type ReplanDraft = {
   avoidPoiIds: string[];
   releasePoiIds: string[];
   demoClosedPoiIds: string[];
+  /** Plan B (E8): towns assumed to have nowhere to stay, for this calculation only. */
+  noNightPoiIds: string[];
 };
 
-export const EMPTY_DRAFT: ReplanDraft = { remainingText: null, avoidPoiIds: [], releasePoiIds: [], demoClosedPoiIds: [] };
+export const EMPTY_DRAFT: ReplanDraft = { remainingText: null, avoidPoiIds: [], releasePoiIds: [], demoClosedPoiIds: [], noNightPoiIds: [] };
 
 /** What the budget field shows before it is edited. */
 export function remainingFieldText(trip: Trip): string {
