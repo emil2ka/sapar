@@ -13,7 +13,19 @@ import {
 } from "@/domain/contracts";
 import { explainDiff } from "@/domain/explain";
 import { extractCandidates, providerFromEnv, type ExtractionProvider } from "./ai";
-import { clientIp, getSession, handle, HttpError, jsonError, readJson, sessionCookieHeader } from "./http";
+import {
+  clientIp,
+  getSession,
+  handle,
+  HttpError,
+  jsonError,
+  parseAllowedOrigins,
+  preflight,
+  readJson,
+  sessionHeaders,
+  withCors,
+  type Session,
+} from "./http";
 import { getRegionPack } from "./pack";
 import { createRateLimiter, type RateLimiter } from "./rate-limit";
 import { createMemoryStore, createSupabaseStore, submitReport, type ReportStore } from "./reports";
@@ -25,16 +37,39 @@ export type ApiDeps = {
   newId: () => string;
   limits: { extract: RateLimiter; reports: RateLimiter; read: RateLimiter };
   secureCookies: boolean;
+  /** CORS allowlist (Capacitor origins + CORS_ALLOWED_ORIGINS). Default: Capacitor origins only. */
+  allowedOrigins?: readonly string[];
 };
+
+const originsOf = (deps: ApiDeps) => deps.allowedOrigins ?? parseAllowedOrigins(undefined);
+
+/** Runs a handler with the error envelope and CORS headers on every response. */
+function api(request: Request, deps: ApiDeps, fn: () => Promise<Response>): Promise<Response> {
+  return handle(fn).then((response) => withCors(request, response, originsOf(deps)));
+}
+
+export function handleOptions(request: Request, deps: ApiDeps): Response {
+  return preflight(request, originsOf(deps));
+}
+
+/**
+ * KNOWLEDGE bug #3: the limit is ALWAYS keyed by client IP, so dropping or rotating the session cannot
+ * bypass it; a presented session gets its own additional limit (several users behind one NAT still
+ * share the IP budget, which is the safe side for a demo).
+ */
+function limitWrite(limiter: RateLimiter, request: Request, session: Session, now: Date) {
+  limitOrThrow(limiter, `ip|${clientIp(request)}`, now);
+  if (!session.isNew) limitOrThrow(limiter, `sid|${session.id}`, now);
+}
 
 const EVENTS_PAGE = 500;
 const SINCE_OVERLAP_MS = 60_000;
 
 export function handleExtract(request: Request, deps: ApiDeps): Promise<Response> {
-  return handle(async () => {
+  return api(request, deps, async () => {
     const session = getSession(request, deps.newId);
-    const cookie = sessionCookieHeader(session, deps.secureCookies);
-    limitOrThrow(deps.limits.extract, `${session.id}|${clientIp(request)}`, deps.now());
+    const cookie = sessionHeaders(session, deps.secureCookies);
+    limitWrite(deps.limits.extract, request, session, deps.now());
     const body = await readJson(request, ExtractRequestSchema, 8 * 1024);
     const poi = requirePack("almaty").pois.find((p) => p.id === body.poiId);
     if (!poi) throw new HttpError("not_found", `Unknown POI: ${body.poiId}`);
@@ -47,10 +82,10 @@ export function handleExtract(request: Request, deps: ApiDeps): Promise<Response
 }
 
 export function handleSubmitReport(request: Request, deps: ApiDeps): Promise<Response> {
-  return handle(async () => {
+  return api(request, deps, async () => {
     const session = getSession(request, deps.newId);
-    const cookie = sessionCookieHeader(session, deps.secureCookies);
-    limitOrThrow(deps.limits.reports, `${session.id}|${clientIp(request)}`, deps.now());
+    const cookie = sessionHeaders(session, deps.secureCookies);
+    limitWrite(deps.limits.reports, request, session, deps.now());
     const payload = await readJson(request, ReportPayloadSchema, 16 * 1024);
     const { status, body } = await submitReport({
       payload,
@@ -70,8 +105,8 @@ const EventsQuerySchema = z.object({
 });
 
 export function handleEvents(request: Request, deps: ApiDeps): Promise<Response> {
-  return handle(async () => {
-    limitOrThrow(deps.limits.read, clientIp(request), deps.now());
+  return api(request, deps, async () => {
+    limitOrThrow(deps.limits.read, `ip|${clientIp(request)}`, deps.now());
     const params = Object.fromEntries(new URL(request.url).searchParams);
     const query = EventsQuerySchema.safeParse(params);
     if (!query.success) throw new HttpError("invalid_input", "Invalid query", query.error.issues.map((i) => i.message));
@@ -87,12 +122,29 @@ export function handleEvents(request: Request, deps: ApiDeps): Promise<Response>
 }
 
 export function handleExplain(request: Request, deps: ApiDeps): Promise<Response> {
-  return handle(async () => {
-    limitOrThrow(deps.limits.read, clientIp(request), deps.now());
+  return api(request, deps, async () => {
+    limitOrThrow(deps.limits.read, `ip|${clientIp(request)}`, deps.now());
     const body = await readJson(request, ExplainRequestSchema, 16 * 1024);
     const pack = requirePack("almaty");
     const names = (id: string) => pack.pois.find((p) => p.id === id)?.name ?? id;
     return Response.json({ text: explainDiff(body.diff, body.reasonCodes, names, body.locale) });
+  });
+}
+
+/**
+ * GET /api/packs/[region]: the bundled, validated RegionPack. Asset URLs inside it are absolute paths on
+ * this origin. ETag = pack version; `If-None-Match` or `?version=` equal to it → 304.
+ */
+export function handlePack(request: Request, regionId: string, deps: ApiDeps): Promise<Response> {
+  return api(request, deps, async () => {
+    limitOrThrow(deps.limits.read, `ip|${clientIp(request)}`, deps.now());
+    const pack = requirePack(regionId);
+    const etag = `"${pack.version}"`;
+    const headers = { ETag: etag, "Cache-Control": "public, max-age=300" };
+    const version = new URL(request.url).searchParams.get("version");
+    const ifNoneMatch = request.headers.get("if-none-match");
+    if (version === pack.version || ifNoneMatch === etag) return new Response(null, { status: 304, headers });
+    return Response.json(pack, { headers });
   });
 }
 
@@ -127,6 +179,7 @@ export function defaultDeps(): ApiDeps {
       read: createRateLimiter(120, 60_000),
     },
     secureCookies: process.env.NODE_ENV === "production",
+    allowedOrigins: parseAllowedOrigins(process.env.CORS_ALLOWED_ORIGINS),
   };
   return defaults;
 }

@@ -1,4 +1,4 @@
-/** Static export for the APK. A script, not an inline env var, so it also works on Windows. */
+/** `pnpm build:static`: static export into out/ for the APK. A script, not an inline env var, so it also works on Windows. */
 import { spawnSync } from "node:child_process";
 import { readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";

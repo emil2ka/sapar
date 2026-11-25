@@ -21,11 +21,13 @@ export type CatalogEntry = {
   /** Overnight base: visitMinutes 0, no fee. */
   base?: boolean;
   /** Force non-car access regardless of road proximity (e.g. hiking-only). */
-  accessOverride?: Exclude<POI["access"], "car">;
+  accessOverride?: Exclude<POI["access"], "car" | "transfer">;
+  /** DEMO estimate of a paid round-trip transfer (per person) from a car-reachable POI; sets access "transfer". */
+  transfer?: { fromPoiId: string; priceKzt: number; durationMin: number };
   description: string;
 };
 
-export const ALMATY_PACK_VERSION = "demo-1.0.0";
+export const ALMATY_PACK_VERSION = "demo-1.1.0";
 
 /** Interest vocabulary for the planner form; every tag below comes from this list. */
 export const ALMATY_INTERESTS = [
@@ -128,7 +130,8 @@ export const ALMATY_CATALOG: CatalogEntry[] = [
     visitMinutes: 120,
     feePerPersonKzt: PARK_FEE,
     fixedFeeKzt: 0,
-    description: "Затопленный еловый лес.",
+    transfer: { fromPoiId: "saty", priceKzt: 5000, durationMin: 120 },
+    description: "Затопленный еловый лес. Последний участок дороги — на джипе из Саты.",
   },
   {
     id: "big-almaty-lake",
@@ -181,9 +184,10 @@ export const ALMATY_CATALOG: CatalogEntry[] = [
     category: "resort",
     tags: ["mountains", "photo"],
     visitMinutes: 180,
-    feePerPersonKzt: null,
-    fixedFeeKzt: null,
-    description: "Горнолыжный курорт. Цена подъёмников не задана — маршрутизатор не включает точку.",
+    feePerPersonKzt: 0,
+    fixedFeeKzt: 0,
+    transfer: { fromPoiId: "medeu", priceKzt: 10000, durationMin: 60 },
+    description: "Горнолыжный курорт. Подъём канатной дорогой от Медеу.",
   },
   {
     id: "kok-tobe",

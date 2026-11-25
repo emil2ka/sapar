@@ -34,7 +34,8 @@ export const EXTRACTION_SYSTEM_PROMPT = [
   "Use severity critical only for an explicit observation that the place or road cannot be used right now.",
   "description: a short neutral Russian sentence (max 200 characters) restating the observation.",
   "waitMinutes / priceKzt: integers only when the report states them explicitly, otherwise null.",
-  'Respond with JSON only: {"events":[{"type":...,"severity":...,"description":...,"waitMinutes":...,"priceKzt":...}]}',
+  'polarity: "resolved" only if the traveler says an issue is over (e.g. "already open again"), otherwise "present".',
+  'Respond with JSON only: {"events":[{"type":...,"severity":...,"description":...,"waitMinutes":...,"priceKzt":...,"polarity":...}]}',
 ].join("\n");
 
 export function buildUserMessage(poiName: string, text: string): string {
@@ -107,7 +108,8 @@ const candidateProperties = {
   severity: { type: "string", enum: SEVERITIES },
   description: { type: "string" },
 };
-const required = ["type", "severity", "description", "waitMinutes", "priceKzt"];
+const POLARITIES = ["present", "resolved"];
+const required = ["type", "severity", "description", "waitMinutes", "priceKzt", "polarity"];
 
 function geminiProvider(apiKey: string, model: string): ExtractionProvider {
   const schema = {
@@ -123,6 +125,7 @@ function geminiProvider(apiKey: string, model: string): ExtractionProvider {
             description: { type: "STRING" },
             waitMinutes: { type: "INTEGER", nullable: true },
             priceKzt: { type: "INTEGER", nullable: true },
+            polarity: { type: "STRING", enum: POLARITIES },
           },
           required,
         },
@@ -164,6 +167,7 @@ function openAiProvider(apiKey: string, model: string): ExtractionProvider {
             ...candidateProperties,
             waitMinutes: { type: ["integer", "null"] },
             priceKzt: { type: ["integer", "null"] },
+            polarity: { type: "string", enum: POLARITIES },
           },
         },
       },

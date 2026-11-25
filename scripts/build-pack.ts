@@ -110,8 +110,13 @@ async function main() {
 
   const pois: POI[] = ALMATY_CATALOG.map((entry) => {
     const snap = snaps.get(entry.id);
-    const access: POI["access"] = entry.accessOverride ?? (snap !== undefined && snap <= MAX_SNAP_M ? "car" : "unknown");
+    const access: POI["access"] = entry.transfer
+      ? "transfer"
+      : (entry.accessOverride ?? (snap !== undefined && snap <= MAX_SNAP_M ? "car" : "unknown"));
     const notes = [entry.description];
+    if (entry.transfer) {
+      notes.push(`Трансфер туда и обратно: ${entry.transfer.priceKzt} ₸ с человека, ${entry.transfer.durationMin} мин — демо-оценка.`);
+    }
     if (access === "unknown") {
       notes.push(`Ближайшая дорога по OSRM в ${snap} м — доступ на автомобиле не подтверждён, точка только для показа.`);
     }
@@ -129,6 +134,9 @@ async function main() {
       infrastructure: { parking: null, toilet: null, food: null, mobileSignal: "unknown" },
       provenance: { source: "demo", sourceUrl: `https://www.openstreetmap.org/${entry.osm}`, observedAt: generatedAt },
       description: notes.join(" "),
+      ...(entry.transfer
+        ? { transfer: { ...entry.transfer, provenance: { source: "demo" as const, observedAt: generatedAt } } }
+        : {}),
     };
   });
 

@@ -43,13 +43,21 @@ npm run app
 | `AI_API_KEY` | ключ ИИ, только на сервере | то же |
 | `AI_MODEL` | имя модели | то же |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` включает помеченные демо-события | демо выключено |
+| `CORS_ALLOWED_ORIGINS` | кому ещё можно вызывать API | приложение на Android разрешено всегда |
 | `NEXT_PUBLIC_APK_URL` | адрес APK для страницы `/download` | страница говорит, что файла ещё нет |
+
+### Общие отзывы и облачный ИИ (по желанию)
+
+1. Создайте проект Supabase и примените `supabase/migrations/*.sql` (SQL Editor или `supabase db push`).
+2. Впишите значения в `.env.local`: адрес проекта, ключ `service_role` (только сервер) и для ИИ `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`. Новые ключи `sb_secret_…` не проверены.
+3. Проверьте: `npm run backend:check`. Команда вставит и удалит одну демо-запись, ключи не печатает.
+4. На хостинге впишите те же переменные в его настройках, не в git.
 
 ## Приложение для Android
 
 На телефоне SAPAR ставится как приложение, на компьютере это сайт. Код один.
 
-APK собирает GitHub Actions: вкладка Actions → Android APK → `sapar-debug-apk`. Интерфейс и данные региона лежат внутри файла, для запуска сеть не нужна.
+APK собирает GitHub Actions: вкладка Actions → APK → `sapar-debug-apk`. Интерфейс и данные региона лежат внутри файла, для запуска сеть не нужна.
 
 Собрать самим (нужны Android SDK и Java 21):
 
@@ -81,6 +89,7 @@ npm run typecheck
 npm test
 npm run build
 npm run pack:validate
+npm run lab            # замеры движка: 0 нарушений, разрыв с оптимумом
 ```
 
 ## Что настоящее, а что демо

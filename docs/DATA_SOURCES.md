@@ -2,7 +2,7 @@
 
 Every POI and edge in a region pack must be listed here with source, retrieval date, license and verification status. Unknown values stay `null`/`unknown`; demo assumptions are labeled.
 
-## Pack `almaty` · `demo-1.0.0` (`public/packs/almaty/`)
+## Pack `almaty` · `demo-1.1.0` (`public/packs/almaty/`)
 
 Built by `pnpm pack:build` from [src/data/regions/almaty.catalog.ts](../src/data/regions/almaty.catalog.ts), generated 2026-11-25T12:00:38Z. Check with `pnpm pack:validate`. Status: **demo**, nothing verified on the ground.
 
@@ -24,12 +24,12 @@ Built by `pnpm pack:build` from [src/data/regions/almaty.catalog.ts](../src/data
 | moon-canyon | node/7296624787 | 37 m | car |
 | kolsai-1 | way/117881869 | 756 m | car |
 | kolsai-2 | way/237179072 | — | walk (catalog override, hiking only) |
-| kaindy | way/60961015 | 4 371 m | unknown, display-only |
+| kaindy | way/60961015 | 4 371 m | transfer from `saty` (jeep), demo estimate |
 | big-almaty-lake | relation/3427772 | 416 m | car |
 | issyk-lake | relation/21793235 | 277 m | car |
 | bartogay | relation/19802418 | 1 427 m | car |
 | medeu | way/171504564 | 69 m | car |
-| shymbulak | way/1254871130 | 3 467 m | unknown, display-only (also fee unknown) |
+| shymbulak | way/1254871130 | 3 467 m | transfer from `medeu` (gondola), demo estimate |
 | kok-tobe | node/1826331904 | 6 m | car |
 | butakovka-waterfall | node/1843570839 | 1 828 m | unknown, display-only |
 | bear-waterfall | node/1843530729 | 238 m | car |
@@ -40,13 +40,14 @@ Built by `pnpm pack:build` from [src/data/regions/almaty.catalog.ts](../src/data
 "Car" means only that OSRM found a road within 1 500 m. It does not mean a regular car can actually get there. Altyn-Emel (singing-dune, aktau-mountains) needs a park permit, and its roads are unpaved. Bartogay and Singing Dune snap more than 1 km away, so the last part may be off-road.
 
 **Demo assumptions (not facts), must be confirmed before the pitch**
-- Entry fees: 1 500 KZT/person for national-park POIs, 0 for viewpoints, city sights, Bartogay and Tamgaly-Tas. Shymbulak's fee is `null` (unknown).
+- Entry fees: 1 500 KZT/person for national-park POIs, 0 for viewpoints, city sights, Bartogay, Tamgaly-Tas and Shymbulak.
+- Transfers (`POI.transfer`, round trip, per person): Kaindy by jeep from Saty 5 000 KZT / 120 min; Shymbulak by gondola from Medeu 10 000 KZT / 60 min. Pure guesses to make the feature demonstrable — replace with real prices (brain/QUESTIONS.md).
 - Visit durations, categories and tags.
 - Overnight bases (6 towns and villages). Lodging availability is not checked.
 - Infrastructure (parking, toilet, food, mobile signal) is left `null`/`unknown` everywhere. Opening hours are not set, so plans carry an `opening_hours_unknown` warning.
 - Every value in `src/data/fixtures/demo-trip-input.ts`: fuel price, consumption, food and lodging.
 
-**Sizes:** `pack.json` ≈ 150 KB, `geometry-demo-1.0.0.geojson` ≈ 300 KB, about 444 KiB in total. The target is ≤ 20 MB.
+**Sizes:** `pack.json` ≈ 150 KB, `geometry-demo-1.1.0.geojson` ≈ 300 KB, about 444 KiB in total. The target is ≤ 20 MB.
 
 ## Test fixture `src/data/fixtures/almaty-demo.ts` (`demo-0.1.0`)
 

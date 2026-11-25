@@ -20,6 +20,10 @@ export type EventEffects = {
   cautionEdgeIds: ReadonlySet<string>;
   /** POI id → strongest crowd/parking signal in 0..1. */
   crowdByPoi: ReadonlyMap<string, number>;
+  /** POI id → longest reported wait (minutes), added to the visit. */
+  waitByPoi: ReadonlyMap<string, number>;
+  /** POI id → highest reported per-person price (KZT) from `price` events; used as a labeled estimate. */
+  reportedPriceByPoi: ReadonlyMap<string, number>;
 };
 
 export function deriveEventEffects(events: readonly TravelEvent[], now: string): EventEffects {
@@ -28,9 +32,12 @@ export function deriveEventEffects(events: readonly TravelEvent[], now: string):
   const cautionPoiIds = new Set<string>();
   const cautionEdgeIds = new Set<string>();
   const crowdByPoi = new Map<string, number>();
+  const waitByPoi = new Map<string, number>();
+  const reportedPriceByPoi = new Map<string, number>();
 
   for (const event of events) {
-    if (!isEventActive(event, now)) continue;
+    // "Resolved" reports are evidence against an issue (see trust.ts); they never block or warn.
+    if (!isEventActive(event, now) || event.polarity === "resolved") continue;
     if (event.type === "closure") {
       const confirmed = event.status === "confirmed";
       if (event.poiId !== undefined) (confirmed ? closedPoiIds : cautionPoiIds).add(event.poiId);
@@ -38,8 +45,14 @@ export function deriveEventEffects(events: readonly TravelEvent[], now: string):
     } else if ((event.type === "crowd" || event.type === "parking") && event.poiId !== undefined) {
       crowdByPoi.set(event.poiId, Math.max(crowdByPoi.get(event.poiId) ?? 0, event.confidence));
     }
+    if (event.poiId !== undefined && event.waitMinutes !== undefined) {
+      waitByPoi.set(event.poiId, Math.max(waitByPoi.get(event.poiId) ?? 0, event.waitMinutes));
+    }
+    if (event.type === "price" && event.poiId !== undefined && event.priceKzt !== undefined) {
+      reportedPriceByPoi.set(event.poiId, Math.max(reportedPriceByPoi.get(event.poiId) ?? 0, event.priceKzt));
+    }
   }
-  return { closedPoiIds, closedEdgeIds, cautionPoiIds, cautionEdgeIds, crowdByPoi };
+  return { closedPoiIds, closedEdgeIds, cautionPoiIds, cautionEdgeIds, crowdByPoi, waitByPoi, reportedPriceByPoi };
 }
 
 /** Heuristic TTLs from AGENTS.md §9 (minutes). Not verified durations. */
@@ -70,6 +83,7 @@ export function communityEvent(args: {
     description: string;
     waitMinutes: number | null;
     priceKzt: number | null;
+    polarity?: TravelEvent["polarity"];
   };
   reportedAt: string;
   now: string;
@@ -90,6 +104,7 @@ export function communityEvent(args: {
     description: args.candidate.description,
     ...(waitMinutes !== null ? { waitMinutes } : {}),
     ...(priceKzt !== null ? { priceKzt } : {}),
+    ...(args.candidate.polarity === "resolved" ? { polarity: "resolved" as const } : {}),
   };
 }
 
