@@ -21,7 +21,7 @@ export function ConnectionBadge() {
   return (
     <span role="status" className="inline-flex">
       {online ? null : (
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-warn px-2.5 py-1 text-sm text-warn">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-night-deep px-3 py-1.5 text-sm text-night">
           <Icon name="offline" className="size-4" />
           {t.offlineBadge}
         </span>

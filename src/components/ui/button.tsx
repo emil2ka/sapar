@@ -1,19 +1,21 @@
 import type { ButtonHTMLAttributes } from "react";
 import { cx } from "./cx";
 
-export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger";
+/** `night` is for actions about driving after sunset. */
+export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "night";
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-accent text-on-accent hover:brightness-110",
-  secondary: "border border-line bg-surface text-ink hover:bg-raised",
-  quiet: "text-mute hover:bg-raised hover:text-ink",
-  danger: "border border-danger text-danger hover:bg-danger/10",
+  primary: "bg-accent font-semibold text-on-accent hover:bg-glow",
+  secondary: "border border-mute/40 bg-transparent font-medium text-ink hover:border-mute hover:bg-raised",
+  quiet: "font-medium text-mute hover:bg-raised hover:text-ink",
+  danger: "border border-danger/60 font-medium text-danger hover:bg-danger/10",
+  night: "bg-night font-semibold text-on-night hover:brightness-105",
 };
 
 /** Shared by Button and links that look like buttons. */
 export function buttonClass(variant: ButtonVariant = "primary", className?: string): string {
   return cx(
-    "inline-flex min-h-11 items-center justify-center gap-2 rounded-control px-4 text-base font-medium transition",
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base transition-colors",
     "disabled:pointer-events-none disabled:opacity-50",
     VARIANT[variant],
     className,

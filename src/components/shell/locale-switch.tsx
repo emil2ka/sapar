@@ -14,7 +14,7 @@ export function LocaleSwitch() {
   const locale = useLocale();
   const t = useMessages(shellMessages);
   return (
-    <div role="group" aria-label={t.language} className="inline-flex rounded-control border border-line p-0.5">
+    <div role="group" aria-label={t.language} className="inline-flex gap-1">
       {LOCALES.map((option) => (
         <button
           key={option}
@@ -24,8 +24,8 @@ export function LocaleSwitch() {
           aria-pressed={option === locale}
           onClick={() => setLocale(option)}
           className={cx(
-            "min-h-9 min-w-11 rounded-[10px] px-2 text-sm font-medium",
-            option === locale ? "bg-raised text-ink" : "text-mute hover:text-ink",
+            "min-h-11 min-w-11 rounded-full px-2 text-sm",
+            option === locale ? "font-semibold" : "font-normal opacity-75 hover:opacity-100",
           )}
         >
           {LABEL[option].short}

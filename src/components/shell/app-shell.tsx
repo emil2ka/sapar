@@ -11,7 +11,7 @@ import { useLocale, useMessages } from "@/i18n/use-locale";
 import { ConnectionBadge } from "./connection-badge";
 import { LocaleSwitch } from "./locale-switch";
 import { NativeBridge } from "./native-bridge";
-import { BOTTOM_NAV, SIDEBAR_NAV, isCurrent } from "./nav-items";
+import { BOTTOM_NAV, HEADER_NAV, isCurrent, isImmersive } from "./nav-items";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
@@ -24,93 +24,77 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // The phone window frames the whole app, so it has no shell of its own.
   if (pathname === "/phone") return <>{children}</>;
+  const immersive = isImmersive(pathname);
 
   return (
     <>
       <NativeBridge />
       <a
         href="#content"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-accent focus:px-5 focus:py-2 focus:text-on-accent"
       >
         {t.skip}
       </a>
-      <div className="min-h-dvh lg:grid lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <Sidebar />
-        <div className="flex min-h-dvh min-w-0 flex-col">
-          <TopBar />
-          <main
-            id="content"
-            tabIndex={-1}
-            className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
-          >
-            {children}
-          </main>
-        </div>
+      <div className="relative flex min-h-dvh flex-col">
+        <Header immersive={immersive} />
+        <main
+          id="content"
+          tabIndex={-1}
+          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
+        >
+          {children}
+        </main>
       </div>
       <BottomNav />
     </>
   );
 }
 
-function Wordmark() {
-  const t = useMessages(shellMessages);
-  return (
-    <Link href="/" aria-label={t.home} className="text-lg font-semibold tracking-[0.18em] text-ink">
-      SAPAR
-    </Link>
-  );
-}
-
-function TopBar() {
-  return (
-    <header className="sticky top-0 z-30 border-b border-line bg-ground pt-[env(safe-area-inset-top)] lg:hidden">
-      <div className="flex h-14 items-center justify-between gap-3 px-4">
-        <Wordmark />
-        <div className="flex items-center gap-2">
-          <ConnectionBadge />
-          <LocaleSwitch />
-        </div>
-      </div>
-    </header>
-  );
-}
-
-function Sidebar() {
+function Header({ immersive }: { immersive: boolean }) {
   const t = useMessages(shellMessages);
   const phone = useMessages(phoneMessages);
   const pathname = usePathname();
   return (
-    <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-ground px-4 py-6 lg:flex">
-      <div className="px-3">
-        <Wordmark />
+    <header
+      className={cx(
+        "z-30 pt-[env(safe-area-inset-top)] text-ink",
+        // Over a scene the shade keeps white text readable on any sky.
+        immersive ? "absolute inset-x-0 top-0 bg-linear-to-b from-black/45 to-transparent" : "sticky top-0 bg-ground",
+      )}
+    >
+      <div className="mx-auto flex h-16 items-center justify-between gap-4 px-6 lg:h-20 lg:px-12">
+        <div className="flex items-center gap-8 xl:gap-10">
+          <Link href="/" aria-label={t.home} className="text-base font-medium tracking-[0.3em]">
+            SAPAR
+          </Link>
+          <nav aria-label={t.navLabel} className="hidden items-center gap-6 lg:flex xl:gap-8">
+            {HEADER_NAV.map((item) => {
+              const current = isCurrent(pathname, item);
+              return (
+                <Link
+                  key={item.key}
+                  href={item.href}
+                  aria-current={current ? "page" : undefined}
+                  className={cx(
+                    "inline-flex min-h-11 items-center underline-offset-8 decoration-2 hover:underline",
+                    current ? "font-medium underline" : "opacity-85 hover:opacity-100",
+                  )}
+                >
+                  {t[item.key]}
+                </Link>
+              );
+            })}
+          </nav>
+        </div>
+        <div className="flex items-center gap-3">
+          <ConnectionBadge />
+          <Link href="/phone" className="hidden text-sm opacity-75 hover:opacity-100 xl:inline">
+            {phone.enter}
+          </Link>
+          <LocaleSwitch />
+        </div>
       </div>
-      <nav aria-label={t.navLabel} className="mt-8 flex flex-col gap-1">
-        {SIDEBAR_NAV.map((item) => {
-          const current = isCurrent(pathname, item);
-          return (
-            <Link
-              key={item.key}
-              href={item.href}
-              aria-current={current ? "page" : undefined}
-              className={cx(
-                "flex min-h-11 items-center gap-3 rounded-control px-3",
-                current ? "bg-raised font-medium text-ink" : "text-mute hover:bg-surface hover:text-ink",
-              )}
-            >
-              <Icon name={item.icon} className={cx("size-5", current && "text-accent")} />
-              {t[item.key]}
-            </Link>
-          );
-        })}
-      </nav>
-      <div className="mt-auto flex flex-col items-start gap-3 px-3">
-        <ConnectionBadge />
-        <Link href="/phone" className="text-sm text-mute underline underline-offset-4 hover:text-ink">
-          {phone.enter}
-        </Link>
-        <LocaleSwitch />
-      </div>
-    </aside>
+    </header>
   );
 }
 
@@ -120,7 +104,7 @@ function BottomNav() {
   return (
     <nav
       aria-label={t.navLabel}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ground pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
     >
       <ul className="grid grid-cols-5">
         {BOTTOM_NAV.map((item) => {
@@ -132,10 +116,10 @@ function BottomNav() {
                 aria-current={current ? "page" : undefined}
                 className={cx(
                   "flex h-[4.5rem] flex-col items-center justify-center gap-1 text-xs",
-                  current ? "font-medium text-ink" : "text-mute",
+                  current ? "font-semibold text-accent" : "text-mute",
                 )}
               >
-                <Icon name={item.icon} className={cx("size-6", current && "text-accent")} />
+                <Icon name={item.icon} className="size-6" />
                 {t[item.key]}
               </Link>
             </li>

@@ -1,23 +1,40 @@
 @import "tailwindcss";
 
-/* Design tokens (AGENTS.md §4). Use these names; no raw hex in components. */
+/*
+ * "Свет дня": warm plum panels over real relief, thin huge figures, peach for the main action,
+ * lavender for everything that happens after sunset. Rules: brain/DESIGN.md. No raw hex in components.
+ */
 @theme {
-  --color-ground: #101715;
-  --color-surface: #192420;
-  --color-raised: #22302b;
-  --color-line: #31423b;
-  --color-ink: #f3f7f4;
-  --color-mute: #a5b5ae;
-  --color-accent: #10b981;
-  --color-on-accent: #05231a;
-  --color-warn: #f59e0b;
-  --color-danger: #ef4444;
+  --color-ground: #120b12;
+  --color-surface: #191019;
+  --color-raised: #2a1d28;
+  --color-line: #3a2b36;
+  --color-ink: #fff9f4;
+  --color-mute: #c8b9bd;
 
-  --radius-control: 12px;
-  --radius-card: 16px;
+  --color-accent: #ffd0a0;
+  --color-on-accent: #2b150c;
+  --color-glow: #ffe0b5;
+  --color-sun: #ff7a3d;
+  --color-route: #fff3d6;
 
-  --font-sans: var(--font-geist-sans), system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --color-night: #c3bcf2;
+  --color-night-deep: #2a2647;
+  --color-on-night: #1a1436;
+
+  --color-warn: #ffab7a;
+  --color-danger: #ff9d80;
+  --color-danger-deep: #b3211a;
+
+  --color-dawn: #fbe2c6;
+  --color-dawn-deep: #f3bb8f;
+  --color-on-dawn: #2b150c;
+
+  --radius-control: 18px;
+  --radius-card: 24px;
+  --radius-sheet: 30px;
+
+  --font-sans: var(--font-geologica), system-ui, sans-serif;
 }
 
 @layer base {
@@ -38,6 +55,12 @@
     outline-offset: 2px;
   }
 
+  input[type="range"],
+  input[type="checkbox"],
+  input[type="radio"] {
+    accent-color: var(--color-accent);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -47,5 +70,22 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  /* The one big number of a screen: a time, a price. Set the size with text-*. */
+  .figure {
+    font-weight: 200;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* Smaller numbers: prices in lists, times of stops. */
+  .figure-sm {
+    font-weight: 300;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums tabular-nums;
   }
 }

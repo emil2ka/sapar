@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appId: "kz.sapar.app",
   appName: "SAPAR",
   webDir: "out",
-  backgroundColor: "#101715",
+  backgroundColor: "#191019",
   // Tailwind 4 and Next 16 need Chrome 111; older WebViews get a plain page asking to update.
   server: { errorPath: "unsupported.html" },
   android: { minWebViewVersion: 111 },
