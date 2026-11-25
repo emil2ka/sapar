@@ -7,6 +7,7 @@ import { useLocale } from "@/i18n/use-locale";
 import { CandidateEditor } from "./candidate-editor";
 import { CANDIDATES_MAX, type DraftErrors } from "./draft-errors";
 import type { ExtractionNote } from "./extract-candidates";
+import { focusSoon } from "./focus";
 import { addCandidate, changeCandidate, removeCandidate } from "./form-actions";
 import type { Review } from "./form-store";
 
@@ -24,8 +25,6 @@ type PreviewSectionProps = {
 
 export function PreviewSection({ t, headingId, candidates, review, refusal, errors }: PreviewSectionProps) {
   const locale = useLocale();
-
-  const focusLater = (id: string) => requestAnimationFrame(() => document.getElementById(id)?.focus());
 
   return (
     <section aria-labelledby={headingId} className="space-y-5 border-t border-line pt-6">
@@ -74,7 +73,7 @@ export function PreviewSection({ t, headingId, candidates, review, refusal, erro
           onChange={(patch) => changeCandidate(index, patch)}
           onRemove={() => {
             removeCandidate(index);
-            focusLater(ADD_ID);
+            focusSoon(ADD_ID);
           }}
         />
       ))}
@@ -88,7 +87,7 @@ export function PreviewSection({ t, headingId, candidates, review, refusal, erro
           onClick={() => {
             if (candidates.length >= CANDIDATES_MAX) return;
             addCandidate();
-            focusLater(`candidate-${candidates.length}-type`);
+            focusSoon(`candidate-${candidates.length}-type`);
           }}
         >
           {t.eventAdd}
@@ -117,6 +116,7 @@ function noteText(note: ExtractionNote, t: ReportText): string {
     device_cut: t.noteDeviceCut,
     numbers_dropped: t.noteNumbersDropped,
     offline: t.noteOffline,
+    server_unreachable: t.noteServerUnreachable,
     server_not_configured: t.noteServerNotConfigured,
     server_limited: t.noteServerLimited,
     server_failed: t.noteServerFailed,

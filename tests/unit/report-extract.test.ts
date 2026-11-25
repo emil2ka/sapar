@@ -80,7 +80,7 @@ describe("extractCandidates", () => {
   it.each([
     ["not_configured", "server_not_configured"],
     ["rate_limited", "server_limited"],
-    ["network", "offline"],
+    ["network", "server_unreachable"],
     ["refused", "server_failed"],
   ] as const)("server %s → note %s", async (reason, note) => {
     expect((await extractCandidates(deps({ server: { kind: "failed", reason } }).value, REQUEST)).notes).toEqual([note]);

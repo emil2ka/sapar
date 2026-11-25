@@ -173,6 +173,9 @@ export function transition(report: QueuedReport, step: ReportStep): QueuedReport
         ...report,
         state: "draft",
         id: report.issue === "conflict" ? step.newId : report.id,
+        // The server refused this id or has never seen it, so it holds nothing under the id used from now on.
+        attempts: 0,
+        lastAttemptAt: null,
         nextAttemptAt: null,
       };
     }

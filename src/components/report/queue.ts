@@ -2,6 +2,7 @@
  * The report queue the app uses. N5 (B): replace the outbox with the IndexedDB one and the API with
  * `src/lib/api.ts`; then the shell should call `startReportQueue()` so stored reports go out from any page.
  */
+import { newUuid } from "./new-uuid";
 import { createReportApi } from "./report-api";
 import { createReportQueue } from "./report-queue";
 import { serverTarget } from "./server-target";
@@ -13,7 +14,7 @@ export const reportQueue = createReportQueue({
   outbox: createTemporaryMemoryOutbox(),
   api: reportApi,
   now: () => new Date(),
-  newId: () => crypto.randomUUID(),
+  newId: () => newUuid(),
   isOnline: isBrowserOnline,
   schedule: (run, delayMs) => {
     const timer = setTimeout(run, delayMs);

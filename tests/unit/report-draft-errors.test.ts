@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { draftErrors, hasErrors, hasTextErrors, isSendable, parseWholeNumber } from "@/components/report/draft-errors";
 import { refusalLines } from "@/components/report/report-labels";
+import { newUuid } from "@/components/report/new-uuid";
 import { newDraft } from "@/components/report/report-state";
 import { reportMessages } from "@/i18n/report";
 
@@ -58,5 +59,15 @@ describe("refusalLines", () => {
     expect(refusalLines({ issue: "conflict", message: null }, reportMessages.ru)).toHaveLength(1);
     expect(refusalLines({ issue: "network", message: "x" }, reportMessages.ru)).toEqual([]);
     expect(refusalLines({ issue: null, message: null }, reportMessages.ru)).toEqual([]);
+  });
+});
+
+describe("newUuid", () => {
+  it("is a UUID v4 with and without crypto.randomUUID", () => {
+    const v4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+    const insecure = { getRandomValues: <T extends ArrayBufferView>(array: T) => crypto.getRandomValues(array as never) as T };
+    const ids = Array.from({ length: 50 }, () => newUuid(insecure as never));
+    for (const id of [newUuid(), ...ids]) expect(id).toMatch(v4);
+    expect(new Set(ids).size).toBe(50);
   });
 });

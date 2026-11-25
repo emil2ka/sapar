@@ -43,7 +43,7 @@ export function QueueList({ t, queue, hiddenId, nameOf, onOpened }: QueueListPro
         {t.queueTitle}
       </h2>
       {queue.persistent ? null : <p className="border-l-2 border-warn pl-3 text-sm">{t.memoryNote}</p>}
-      <p role="status" className="text-danger empty:hidden">
+      <p role="status" className="text-danger empty:absolute">
         {storeFailed ? t.errorQueue : null}
       </p>
       {reports.length === 0 ? (
@@ -139,7 +139,10 @@ function details(
   { t, locale, now, online, configured }: { t: ReportText; locale: Locale; now: number; online: boolean; configured: boolean },
 ): string[] {
   const lines: string[] = [];
-  if (report.createdAt !== null) lines.push(t.confirmedAgo(formatDuration(minutesBetween(Date.parse(report.createdAt), now), locale)));
+  if (report.createdAt !== null) {
+    const age = minutesBetween(Date.parse(report.createdAt), now);
+    lines.push(age === 0 ? t.writtenNow : t.writtenAgo(formatDuration(age, locale)));
+  }
   if (report.state === "synced") lines.push(report.demo ? t.publishedDemo : t.published(report.publishedCount ?? 0));
   if (report.state === "needs_confirmation") lines.push(...refusalLines(report, t));
   else if (report.state !== "draft" && report.issue !== null) lines.push(issueLabel(report.issue, t) ?? "");

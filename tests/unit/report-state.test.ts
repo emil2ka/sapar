@@ -176,7 +176,9 @@ describe("editing", () => {
     expect(go(refused("invalid"), { type: "edit", newId: OTHER_ID }).id).toBe(ID);
     const renewed = go(refused("conflict"), { type: "edit", newId: OTHER_ID });
     expect(renewed).toMatchObject({ id: OTHER_ID, createdAt: T0 });
-    expect(go(renewed, CONFIRM)).toMatchObject({ state: "queued", issue: null, message: null });
+    const again = go(renewed, CONFIRM);
+    expect(again).toMatchObject({ state: "queued", issue: null, message: null });
+    expect(canEdit(again)).toBe(true);
   });
 
   it("a report being sent cannot be thrown away", () => {

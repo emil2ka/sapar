@@ -9,6 +9,7 @@ import { ConfirmAction } from "./confirm-action";
 import { DEMO_MODE } from "./demo-mode";
 import { draftErrors, hasErrors, hasTextErrors, REPORT_TEXT_MAX, type DraftErrors } from "./draft-errors";
 import { CheckField, SelectField, TextAreaField } from "./fields";
+import { focusSoon } from "./focus";
 import { analyseForm, changeForm, confirmForm, discardForm, EMPTY_CONTENT, reviewByHand } from "./form-actions";
 import { useForm } from "./form-store";
 import { PreviewSection } from "./preview-section";
@@ -56,8 +57,6 @@ export function ReportForm({ t, queue, places, placesError, onRetryPlaces }: Rep
     document.getElementById(id)?.focus();
   };
 
-  const focusPreview = () => requestAnimationFrame(() => document.getElementById(PREVIEW_ID)?.focus());
-
   const textReady = () => {
     setChecked((current) => (current === "all" ? "all" : "text"));
     setStatus(null);
@@ -75,13 +74,13 @@ export function ReportForm({ t, queue, places, placesError, onRetryPlaces }: Rep
     if (!mounted.current) return;
     work.current = null;
     setWorking(false);
-    if (result === "done") focusPreview();
+    if (result === "done") focusSoon(PREVIEW_ID);
   };
 
   const byHand = () => {
     if (!textReady()) return;
     reviewByHand();
-    focusPreview();
+    focusSoon(PREVIEW_ID);
   };
 
   const confirm = async () => {

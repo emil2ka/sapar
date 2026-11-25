@@ -19,6 +19,7 @@ export type ExtractionNote =
   | "device_cut"
   | "numbers_dropped"
   | "offline"
+  | "server_unreachable"
   | "server_not_configured"
   | "server_limited"
   | "server_failed"
@@ -61,7 +62,7 @@ export async function extractCandidates(
             : outcome.reason === "rate_limited"
               ? "server_limited"
               : outcome.reason === "network"
-                ? "offline"
+                ? "server_unreachable"
                 : "server_failed",
         );
       }

@@ -91,6 +91,7 @@ export const reportMessages = defineMessages(
     noteDeviceCut: "Модель прочитала только начало: первые 500 знаков.",
     noteNumbersDropped: "Модель назвала число, которого нет в отзыве. Оно убрано.",
     noteOffline: "Сети нет, сервер не спрашивали.",
+    noteServerUnreachable: "Сервер не ответил.",
     noteServerNotConfigured: "В этой сборке не задан адрес сервера.",
     noteServerLimited: "Сервер просит подождать: слишком много запросов.",
     noteServerFailed: "Сервер не смог разобрать отзыв.",
@@ -131,7 +132,8 @@ export const reportMessages = defineMessages(
     stateNeedsConfirmation: "Нужно ваше решение",
     stateSynced: "Отправлен",
     stateFailed: "Не отправлен",
-    confirmedAgo: (duration: string) => `Подтверждён ${duration} назад.`,
+    writtenNow: "Записан только что.",
+    writtenAgo: (duration: string) => `Записан ${duration} назад.`,
     published: (n: number) => {
       if (n === 0) return "Принят без событий.";
       if (n === 1) return "1 событие опубликовано как неподтверждённое.";
@@ -210,6 +212,7 @@ export const reportMessages = defineMessages(
     noteDeviceCut: "Модель тек басын оқыды: алғашқы 500 таңба.",
     noteNumbersDropped: "Модель пікірде жоқ санды атады. Ол алынып тасталды.",
     noteOffline: "Желі жоқ, серверден сұралған жоқ.",
+    noteServerUnreachable: "Сервер жауап бермеді.",
     noteServerNotConfigured: "Бұл нұсқада сервер мекенжайы көрсетілмеген.",
     noteServerLimited: "Сервер күтуді сұрайды: сұраныс тым көп.",
     noteServerFailed: "Сервер пікірді талдай алмады.",
@@ -249,7 +252,8 @@ export const reportMessages = defineMessages(
     stateNeedsConfirmation: "Сіздің шешіміңіз керек",
     stateSynced: "Жіберілді",
     stateFailed: "Жіберілмеді",
-    confirmedAgo: (duration: string) => `${duration} бұрын расталды.`,
+    writtenNow: "Жаңа ғана жазылды.",
+    writtenAgo: (duration: string) => `${duration} бұрын жазылды.`,
     published: (n: number) => (n === 0 ? "Оқиғасыз қабылданды." : `${n} оқиға расталмаған ретінде жарияланды.`),
     publishedDemo: "Сынақ қабылданды. Басқаларға арналған оқиғаларға ол қосылмайды.",
     waitingNetwork: "Желі пайда болғанда жіберіледі.",
