@@ -9,6 +9,7 @@ import { shellMessages } from "@/i18n/shell";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { ConnectionBadge } from "./connection-badge";
 import { LocaleSwitch } from "./locale-switch";
+import { NativeBridge } from "./native-bridge";
 import { BOTTOM_NAV, SIDEBAR_NAV, isCurrent } from "./nav-items";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -21,6 +22,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <>
+      <NativeBridge />
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"

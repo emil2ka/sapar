@@ -6,6 +6,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | ID | State | Commit | Tests | Blocker |
 |---|---|---|---|---|
 | FE01 (E1) | REVIEW | feat/ui-shell | typecheck, lint, vitest 79/79, build, pack:validate OK (2026-11-25 18:08) | Emil to review on screen; `/plan` and `/explore` arrive with E2/E3 |
+| E1a (APK shell) | IN_PROGRESS | feat/ui-shell | `pnpm apk:sync`, typecheck, lint, vitest 79/79, server build OK (2026-11-25 18:13); Gradle not run | no Android SDK on A's Mac; APK to be built by Actions, then tried on a phone |
 | FE02 (E2) | IN_PROGRESS | own branch | — | real trip store waits for N4 |
 | FE03 (E3) | IN_PROGRESS | own branch | — | — |
 
@@ -40,6 +41,8 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 - 2026-11-25 (B): storage — with `NEXT_PUBLIC_SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` reports go to Supabase via the `submit_report` RPC (migration in `supabase/migrations/`); without them an in-memory store is used (per instance, lost on restart; response header `X-Sapar-Store: memory`). AI: `AI_PROVIDER=gemini|openai`, `AI_API_KEY`, `AI_MODEL`; nothing is called without all three.
 
 - 2026-11-25 (A, pending B review): project brain in `brain/` (idea, plan, decisions, knowledge, tasks for both). Proposals: APK via Capacitor, fine-tuned Gemma 3 270M, QR relay, storage/sync ownership moves to B, session header instead of cookie. B: please mark each row in `brain/DECISIONS.md`. Five core issues found by A are in `brain/KNOWLEDGE.md`.
+
+- 2026-11-25 (A, pending B review): `cacheComponents`/`partialPrefetching` are off (static export refuses them). API routes stay `.ts`, pages `.tsx` (the APK build uses `pageExtensions: ["tsx"]`). New: Capacitor 8.6.2, `pnpm build:apk`, `pnpm apk:sync`, `.github/workflows/android.yml`. The typed API client needs an absolute server URL in the APK.
 
 ## Known issues
 - Rate limiting is in-memory per instance (demo-grade, not abuse protection).
