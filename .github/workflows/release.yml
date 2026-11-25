@@ -1,0 +1,28 @@
+name: Release
+
+# git tag v0.1.0 && git push origin v0.1.0 → a GitHub Release with the APK.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    uses: ./.github/workflows/android.yml
+  publish:
+    needs: android
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: sapar-debug-apk
+      - run: mv app-debug.apk SAPAR.apk && sha256sum SAPAR.apk > SHA256SUMS.txt
+      - run: gh release create "$TAG" SAPAR.apk SHA256SUMS.txt --repo "$REPO" --title "SAPAR $TAG" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}

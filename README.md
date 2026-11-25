@@ -43,12 +43,15 @@ npm run app
 | `AI_API_KEY` | ключ ИИ, только на сервере | то же |
 | `AI_MODEL` | имя модели | то же |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` включает помеченные демо-события | демо выключено |
+| `NEXT_PUBLIC_APK_URL` | адрес APK для страницы `/download` | страница говорит, что файла ещё нет |
 
-## Android
+## Приложение для Android
 
-APK собирает GitHub Actions: вкладка Actions → Android APK → `sapar-debug-apk`. Интерфейс и данные региона лежат внутри APK.
+На телефоне SAPAR ставится как приложение, на компьютере это сайт. Код один.
 
-Сборка у себя (нужны Android SDK и Java 21):
+APK собирает GitHub Actions: вкладка Actions → Android APK → `sapar-debug-apk`. Интерфейс и данные региона лежат внутри файла, для запуска сеть не нужна.
+
+Собрать самим (нужны Android SDK и Java 21):
 
 ```bash
 npm run apk:sync
