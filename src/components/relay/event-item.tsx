@@ -21,7 +21,7 @@ export function EventItem({ t, item, pack, now, children }: EventItemProps) {
   const left = minutesBetween(now, Date.parse(event.expiresAt));
   const facts = [
     hops === 0 ? t.ownTag : t.receivedTag,
-    t.age(formatDuration(age, locale)),
+    age === 0 ? t.ageNow : t.age(formatDuration(age, locale)),
     ...(hops === 0 ? [] : [t.hops(hops)]),
     t.source(relaySourceLabels[locale][event.source]),
     t.left(formatDuration(left, locale)),

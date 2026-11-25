@@ -61,7 +61,7 @@ export function ReceivedList({ t, view, pack, now }: ReceivedListProps) {
           />
         </div>
       ) : null}
-      <p role="status" className="text-danger empty:hidden">
+      <p role="status" className="text-danger empty:absolute">
         {failed ? t.errorStore : null}
       </p>
     </section>

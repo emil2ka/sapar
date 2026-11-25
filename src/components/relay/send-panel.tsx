@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { DEMO_MODE } from "@/components/report/demo-mode";
+import { newUuid } from "@/components/report/new-uuid";
 import type { QueuedReport } from "@/components/report/report-state";
 import { communityEvent } from "@/domain/events";
 import type { RegionPack } from "@/domain/types";
@@ -48,7 +49,7 @@ export function SendPanel({ t, reports, view, pack, now }: SendPanelProps) {
     if (place === undefined) return;
     const at = new Date().toISOString();
     const event = communityEvent({
-      id: `demo-${crypto.randomUUID()}`,
+      id: `demo-${newUuid()}`,
       poiId: place.id,
       candidate: { type: "parking", severity: "warning", description: t.demoEvent, waitMinutes: null, priceKzt: null },
       reportedAt: at,
@@ -112,7 +113,7 @@ export function SendPanel({ t, reports, view, pack, now }: SendPanelProps) {
           </Button>
         ) : null}
       </div>
-      <p role="status" className="text-danger empty:hidden">
+      <p role="status" className="text-danger empty:absolute">
         {error === null ? null : error === "unsupported" ? t.sendUnsupported : error === "store" ? t.errorStore : t.sendFailed}
       </p>
 

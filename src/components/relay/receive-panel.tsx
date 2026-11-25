@@ -118,7 +118,7 @@ export function ReceivePanel({ t, reports, pack }: ReceivePanelProps) {
         )}
       />
 
-      <p role="status" className={cx("max-w-prose empty:hidden", PROBLEM.has(state) && "text-danger")}>
+      <p role="status" className={cx("max-w-prose empty:absolute", PROBLEM.has(state) && "text-danger")}>
         {scannerLabel(state, t)}
       </p>
 
@@ -126,7 +126,7 @@ export function ReceivePanel({ t, reports, pack }: ReceivePanelProps) {
         <div className="space-y-2">
           <progress aria-label={t.progressLabel} max={progress.total} value={progress.received} className="h-2 w-full accent-accent" />
           <p role="status" className="tabular-nums">
-            {t.progress(progress.received, progress.total)}
+            {t.progress(progress.received, progress.total)} {on ? null : t.partialKept}
           </p>
           {progress.missing.length <= 12 ? (
             <p className="text-sm text-mute tabular-nums">{t.missing(progress.missing.join(", "))}</p>
@@ -151,7 +151,7 @@ export function ReceivePanel({ t, reports, pack }: ReceivePanelProps) {
         ) : null}
       </div>
 
-      <div role="status" className="space-y-1 empty:hidden">
+      <div role="status" className="space-y-1 empty:absolute">
         {result === null ? null : result.kind === "error" ? (
           <p className="text-danger">{errorLabel(result.code, t)}</p>
         ) : (
