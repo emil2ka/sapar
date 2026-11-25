@@ -35,6 +35,45 @@ export function fixedTripCostsKzt(
   };
 }
 
+/** Unrounded KZT per category. */
+export type CostParts = Omit<CostBreakdown, "total">;
+
+export const ZERO_COST: CostParts = { fuel: 0, food: 0, lodging: 0, fees: 0, transfer: 0, other: 0 };
+
+export function sumParts(parts: CostParts): number {
+  return parts.fuel + parts.food + parts.lodging + parts.fees + parts.transfer + parts.other;
+}
+
+/** Round each category, then total = sum of rounded categories. */
+export function roundBreakdown(parts: CostParts): CostBreakdown {
+  const rounded: CostParts = {
+    fuel: Math.round(parts.fuel),
+    food: Math.round(parts.food),
+    lodging: Math.round(parts.lodging),
+    fees: Math.round(parts.fees),
+    transfer: Math.round(parts.transfer),
+    other: Math.round(parts.other),
+  };
+  return { ...rounded, total: sumParts(rounded) };
+}
+
+/**
+ * Committed costs (food/lodging for a fresh plan; elapsed + future fixed on replan)
+ * plus the fuel and fees of a searched route suffix.
+ */
+export function composeBreakdown(
+  committed: CostParts,
+  suffix: { distanceM: number; feesKzt: number },
+  input: FuelInput,
+): CostBreakdown {
+  return roundBreakdown({
+    ...committed,
+    fuel: committed.fuel + fuelCostKzt(suffix.distanceM, input),
+    fees: committed.fees + suffix.feesKzt,
+  });
+}
+
+/** Full-trip breakdown for a fresh plan. */
 export function buildCostBreakdown(args: {
   distanceM: number;
   feesKzt: number;
@@ -43,16 +82,11 @@ export function buildCostBreakdown(args: {
   otherKzt?: number;
 }): CostBreakdown {
   const { food, lodging } = fixedTripCostsKzt(args.input);
-  const parts = {
-    fuel: Math.round(fuelCostKzt(args.distanceM, args.input)),
-    food: Math.round(food),
-    lodging: Math.round(lodging),
-    fees: Math.round(args.feesKzt),
-    transfer: Math.round(args.transferKzt ?? 0),
-    other: Math.round(args.otherKzt ?? 0),
-  };
-  const total = parts.fuel + parts.food + parts.lodging + parts.fees + parts.transfer + parts.other;
-  return { ...parts, total };
+  return composeBreakdown(
+    { ...ZERO_COST, food, lodging, transfer: args.transferKzt ?? 0, other: args.otherKzt ?? 0 },
+    { distanceM: args.distanceM, feesKzt: args.feesKzt },
+    args.input,
+  );
 }
 
 /** Hard budget constraint: planned expenses plus reserve must fit the budget. */

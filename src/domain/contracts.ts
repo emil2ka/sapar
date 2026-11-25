@@ -29,7 +29,18 @@ export type PlanDiff = {
   reasonCodes: string[];
 };
 
-export type Proposal = { baseRevision: number; plan: Plan; diff: PlanDiff; changes: ReplanChanges };
+export type Proposal = {
+  baseRevision: number;
+  plan: Plan;
+  diff: PlanDiff;
+  changes: ReplanChanges;
+  /**
+   * EXTENSION: hash of the trip state the proposal was computed from (revision, position,
+   * visited, expenses, budget). acceptProposal rejects it as stale if any of these changed,
+   * even when the revision did not. UI must recompute when events change.
+   */
+  fingerprint: string;
+};
 export type ReplanResult = { ok: true; proposal: Proposal } | Failure;
 export type AcceptResult = { ok: true; trip: Trip } | Failure;
 

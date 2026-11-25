@@ -14,7 +14,7 @@
  * was found, the result is `search_exhausted`, not `infeasible`.
  */
 import type { Failure, PlanResult } from "./contracts";
-import { buildCostBreakdown, fitsBudget, fixedTripCostsKzt, fuelCostKzt, poiFeeKzt } from "./costs";
+import { composeBreakdown, fitsBudget, fixedTripCostsKzt, fuelCostKzt, poiFeeKzt, sumParts, ZERO_COST, type CostParts } from "./costs";
 import { deriveEventEffects, type EventEffects } from "./events";
 import { validatePack } from "./pack";
 import { TripInputSchema } from "./schemas";
@@ -57,8 +57,24 @@ type SearchState = {
   done: boolean;
 };
 
+/**
+ * Where the search starts. planTrip seeds day 1 at startId; replan seeds the traveler's current
+ * position with already visited/skipped POIs excluded and the elapsed costs committed.
+ */
+export type SearchSeed = {
+  day: number;
+  node: string;
+  clock: number;
+  excludedPoiIds: string[];
+  requiredPoiIds: string[];
+  committed: CostParts;
+  /** Replan may legitimately end with no further attractions (e.g. just drive home). */
+  allowNoAttractions: boolean;
+};
+
 type Context = {
   input: TripInput;
+  seed: SearchSeed;
   pack: RegionPack;
   poiById: Map<string, POI>;
   edgeByKey: Map<string, Edge>;
@@ -66,14 +82,14 @@ type Context = {
   bases: string[];
   /** Shortest accessible road distance from node to endId (meters), for admissible budget bounds. */
   distToEnd: Map<string, number>;
-  fixedCost: number;
+  committedTotal: number;
   effects: EventEffects;
   weekdayByDay: number[];
   norm: { interestMax: number; categoryMax: number };
 };
 
-export function planTrip(input: TripInput, pack: RegionPack, now: string): PlanResult {
-  const parsedInput = TripInputSchema.safeParse(input);
+export function planTrip(rawInput: TripInput, pack: RegionPack, now: string): PlanResult {
+  const parsedInput = TripInputSchema.safeParse(rawInput);
   if (!parsedInput.success) {
     return fail("invalid_input", "Некорректные параметры поездки", parsedInput.error.issues);
   }
@@ -81,7 +97,28 @@ export function planTrip(input: TripInput, pack: RegionPack, now: string): PlanR
   if (!packCheck.ok) return fail("invalid_input", "Некорректный пакет региона", packCheck.issues);
   if (Number.isNaN(Date.parse(now))) return fail("invalid_input", "Некорректное время now");
 
-  const ctxOrFailure = buildContext(parsedInput.data, packCheck.pack, packCheck.pack.events, now);
+  const input = parsedInput.data;
+  const { food, lodging } = fixedTripCostsKzt(input);
+  return searchFromSeed(input, packCheck.pack, packCheck.pack.events, now, {
+    day: 1,
+    node: input.startId,
+    clock: DAY_START_MINUTE,
+    excludedPoiIds: input.avoidPoiIds ?? [],
+    requiredPoiIds: input.requiredPoiIds,
+    committed: { ...ZERO_COST, food, lodging },
+    allowNoAttractions: false,
+  });
+}
+
+/** Shared search entry for planTrip and replan. Inputs must already be validated. */
+export function searchFromSeed(
+  input: TripInput,
+  pack: RegionPack,
+  events: readonly TravelEvent[],
+  now: string,
+  seed: SearchSeed,
+): PlanResult {
+  const ctxOrFailure = buildContext(input, pack, events, now, seed);
   if ("ok" in ctxOrFailure) return ctxOrFailure;
   return search(ctxOrFailure);
 }
@@ -114,14 +151,21 @@ export function equivalenceKey(plan: Pick<Plan, "stops">, pack: Pick<RegionPack,
 
 // ---------------------------------------------------------------------------------------------
 
-function buildContext(input: TripInput, pack: RegionPack, events: readonly TravelEvent[], now: string): Context | Failure {
+function buildContext(
+  input: TripInput,
+  pack: RegionPack,
+  events: readonly TravelEvent[],
+  now: string,
+  seed: SearchSeed,
+): Context | Failure {
   const poiById = new Map(pack.pois.map((poi) => [poi.id, poi]));
   const effects = deriveEventEffects(events, now);
 
-  for (const nodeId of [input.startId, input.endId]) {
+  for (const nodeId of [seed.node, input.endId]) {
     if (!poiById.has(nodeId)) return fail("invalid_input", `Неизвестная точка старта/финиша: ${nodeId}`);
   }
-  const unknownRequired = input.requiredPoiIds.filter((id) => !poiById.has(id));
+  if (seed.day < 1 || seed.day > input.days) return fail("invalid_input", `День ${seed.day} вне поездки`);
+  const unknownRequired = seed.requiredPoiIds.filter((id) => !poiById.has(id));
   if (unknownRequired.length > 0) {
     return fail("invalid_input", "Неизвестные обязательные точки", { poiIds: unknownRequired });
   }
@@ -129,16 +173,15 @@ function buildContext(input: TripInput, pack: RegionPack, events: readonly Trave
   const edgeByKey = new Map<string, Edge>();
   for (const edge of [...pack.edges].sort((a, b) => a.id.localeCompare(b.id))) {
     if (!edge.accessible || effects.closedEdgeIds.has(edge.id)) continue;
-    if (effects.closedPoiIds.has(edge.from) || effects.closedPoiIds.has(edge.to)) continue;
+    // Edges INTO a closed POI are removed; edges out of it stay so a traveler already there can leave.
+    if (effects.closedPoiIds.has(edge.to)) continue;
     edgeByKey.set(edgeKey(edge.from, edge.to), edge);
   }
 
   const distToEnd = shortestDistancesTo(input.endId, pack.pois, edgeByKey);
-  for (const nodeId of [input.startId, input.endId]) {
-    if (effects.closedPoiIds.has(nodeId)) return fail("infeasible", `Точка ${nodeId} закрыта (подтверждено)`);
-  }
-  if (!distToEnd.has(input.startId)) {
-    return fail("infeasible", "Нет доступного маршрута от старта до финиша", { startId: input.startId, endId: input.endId });
+  if (effects.closedPoiIds.has(input.endId)) return fail("infeasible", `Точка финиша ${input.endId} закрыта (подтверждено)`);
+  if (!distToEnd.has(seed.node)) {
+    return fail("infeasible", "Нет доступного маршрута до финиша", { from: seed.node, endId: input.endId });
   }
 
   const bases = [...new Set(pack.overnightBaseIds)]
@@ -146,9 +189,11 @@ function buildContext(input: TripInput, pack: RegionPack, events: readonly Trave
     .sort();
   if (input.days > 1 && bases.length === 0) return fail("infeasible", "Нет доступных мест для ночёвки");
 
-  const nonAttraction = new Set([input.startId, input.endId, ...pack.overnightBaseIds]);
+  const nonAttraction = new Set([input.startId, input.endId, seed.node, ...pack.overnightBaseIds]);
+  const excluded = new Set(seed.excludedPoiIds);
   const exclusionReason = (poi: POI): string | null => {
-    if (nonAttraction.has(poi.id)) return "это база или старт/финиш";
+    if (excluded.has(poi.id)) return "уже посещено, пропущено или исключено";
+    if (nonAttraction.has(poi.id)) return "это база, текущая точка или старт/финиш";
     if (effects.closedPoiIds.has(poi.id)) return "закрыто (подтверждено)";
     if (poi.access !== "car") return "нет подтверждённого доступа на автомобиле";
     if (poiFeeKzt(poi, input.people) === null) return "неизвестна стоимость входа";
@@ -157,19 +202,17 @@ function buildContext(input: TripInput, pack: RegionPack, events: readonly Trave
   };
 
   const attractions = pack.pois.filter((poi) => exclusionReason(poi) === null).sort((a, b) => a.id.localeCompare(b.id));
-  const blockedRequired = input.requiredPoiIds
+  const blockedRequired = seed.requiredPoiIds
     .map((id) => ({ id, reason: exclusionReason(poiById.get(id) as POI) }))
     .filter((r): r is { id: string; reason: string } => r.reason !== null);
   if (blockedRequired.length > 0) {
     return fail("infeasible", "Обязательные точки недоступны", { required: blockedRequired });
   }
 
-  const { food, lodging } = fixedTripCostsKzt(input);
-  const fixedCost = food + lodging;
-  if (fixedCost + input.reserveKzt > input.budgetKzt) {
-    return fail("infeasible", "Бюджет не покрывает питание, проживание и резерв", {
-      foodKzt: food,
-      lodgingKzt: lodging,
+  const committedTotal = sumParts(seed.committed);
+  if (Math.round(committedTotal) + input.reserveKzt > input.budgetKzt) {
+    return fail("infeasible", "Бюджет не покрывает уже понесённые и обязательные расходы (питание, проживание) и резерв", {
+      committed: seed.committed,
       reserveKzt: input.reserveKzt,
       budgetKzt: input.budgetKzt,
     });
@@ -177,13 +220,14 @@ function buildContext(input: TripInput, pack: RegionPack, events: readonly Trave
 
   return {
     input,
+    seed,
     pack,
     poiById,
     edgeByKey,
     attractions,
     bases,
     distToEnd,
-    fixedCost,
+    committedTotal,
     effects,
     weekdayByDay: Array.from({ length: input.days }, (_, i) => weekdayOf(input.startDate, i)),
     norm: {
@@ -194,12 +238,12 @@ function buildContext(input: TripInput, pack: RegionPack, events: readonly Trave
 }
 
 function search(ctx: Context): PlanResult {
-  const { input } = ctx;
+  const { input, seed } = ctx;
   let frontier: SearchState[] = [
     {
-      day: 1,
-      node: input.startId,
-      clock: DAY_START_MINUTE,
+      day: seed.day,
+      node: seed.node,
+      clock: seed.clock,
       stops: [],
       edgeIds: [],
       visited: [],
@@ -235,7 +279,7 @@ function search(ctx: Context): PlanResult {
   const plans: Plan[] = [];
   const seen = new Set<string>();
   const ranked = complete
-    .filter((s) => s.visited.length > 0 && input.requiredPoiIds.every((id) => s.visited.includes(id)))
+    .filter((s) => (seed.allowNoAttractions || s.visited.length > 0) && seed.requiredPoiIds.every((id) => s.visited.includes(id)))
     .map((s) => toPlan(s, ctx))
     .filter((plan) => fitsBudget(plan.cost, input))
     .sort(
@@ -346,7 +390,7 @@ function canCloseDay(node: string, clock: number, day: number, ctx: Context): bo
 function withinBudgetBound(distanceM: number, feesKzt: number, node: string, ctx: Context): boolean {
   const remaining = ctx.distToEnd.get(node);
   if (remaining === undefined) return false;
-  const lowerBound = ctx.fixedCost + feesKzt + fuelCostKzt(distanceM + remaining, ctx.input);
+  const lowerBound = ctx.committedTotal + feesKzt + fuelCostKzt(distanceM + remaining, ctx.input);
   return Math.round(lowerBound) + ctx.input.reserveKzt <= ctx.input.budgetKzt;
 }
 
@@ -377,7 +421,11 @@ function pruneDominated(states: SearchState[]): SearchState[] {
           other.clock <= state.clock &&
           other.distanceM <= state.distanceM &&
           other.feesKzt <= state.feesKzt &&
-          (other.clock < state.clock || other.distanceM < state.distanceM || stateKey(other) < stateKey(state)),
+          (other.clock < state.clock ||
+            other.distanceM < state.distanceM ||
+            other.feesKzt < state.feesKzt ||
+            visitDaySum(other) < visitDaySum(state) ||
+            (visitDaySum(other) === visitDaySum(state) && stateKey(other) < stateKey(state))),
       );
       if (!dominated) kept.push(state);
     }
@@ -385,8 +433,13 @@ function pruneDominated(states: SearchState[]): SearchState[] {
   return kept;
 }
 
+/** Sum of the days attractions are visited on; lower = experiences earlier, later days left as buffer. */
+function visitDaySum(state: SearchState): number {
+  return state.stops.filter((s) => state.visited.includes(s.poiId)).reduce((sum, s) => sum + s.day, 0);
+}
+
 function compareStates(a: SearchState, b: SearchState, ctx: Context): number {
-  const requiredBonus = (s: SearchState) => ctx.input.requiredPoiIds.filter((id) => s.visited.includes(id)).length;
+  const requiredBonus = (s: SearchState) => ctx.seed.requiredPoiIds.filter((id) => s.visited.includes(id)).length;
   return (
     requiredBonus(b) - requiredBonus(a) ||
     scoreState(b, ctx) - scoreState(a, ctx) ||
@@ -407,7 +460,7 @@ function scoreState(state: SearchState, ctx: Context): number {
     visited.length === 0
       ? 0
       : visited.reduce((s, p) => s + [p.infrastructure.parking, p.infrastructure.toilet, p.infrastructure.food].filter((v) => v === true).length / 3, 0) / n;
-  const cost = clamp01((ctx.fixedCost + state.feesKzt + fuelCostKzt(state.distanceM, input)) / input.budgetKzt);
+  const cost = clamp01((ctx.committedTotal + state.feesKzt + fuelCostKzt(state.distanceM, input)) / input.budgetKzt);
   const drive = clamp01(state.driveMinutes / (input.dailyMinutes * input.days));
   const crowd = visited.reduce((s, p) => s + (effects.crowdByPoi.get(p.id) ?? 0), 0) / n;
   const uncertainty =
@@ -425,7 +478,7 @@ function scoreState(state: SearchState, ctx: Context): number {
 }
 
 function toPlan(state: SearchState, ctx: Context): Plan {
-  const cost = buildCostBreakdown({ distanceM: state.distanceM, feesKzt: state.feesKzt, input: ctx.input });
+  const cost = composeBreakdown(ctx.seed.committed, { distanceM: state.distanceM, feesKzt: state.feesKzt }, ctx.input);
   const key = routeKey(state.stops);
   return {
     id: `plan-${ctx.input.profile}-${hash(key)}`,

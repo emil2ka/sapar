@@ -88,6 +88,8 @@ export const TripInputSchema = z
     reserveKzt: kzt,
     interests: z.array(z.string().min(1)),
     requiredPoiIds: z.array(id),
+    /** EXTENSION: POIs the traveler chose to avoid; persisted on accept so later replans keep them out. */
+    avoidPoiIds: z.array(id).optional(),
     dailyMinutes: z.number().int().min(60).max(1440),
     fuelPriceKztPerL: kzt.positive(),
     consumptionLPer100Km: z.number().positive().max(50),
