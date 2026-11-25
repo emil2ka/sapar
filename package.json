@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "pack:build": "tsx scripts/build-pack.ts",
     "pack:validate": "tsx scripts/validate-pack.ts",
-    "lab": "tsx scripts/lab.ts"
+    "lab": "tsx scripts/lab.ts",
+    "backend:check": "tsx --import ./scripts/server-only-hook.mjs scripts/check-backend.ts"
   },
   "dependencies": {
     "dexie": "^4.4.7",

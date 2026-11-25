@@ -21,6 +21,16 @@ pnpm test
 pnpm build
 ```
 
+## Backend (shared reports, AI extraction)
+
+Without these values the app still works: reports stay in server memory and extraction falls back to manual classification.
+
+1. Create a Supabase project. Put the project URL in `NEXT_PUBLIC_SUPABASE_URL` and the **service_role** key in `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (server-only, never `NEXT_PUBLIC_`). The newer `sb_secret_…` keys are not verified yet; `pnpm backend:check` will tell.
+2. Apply `supabase/migrations/` either by pasting the SQL into the dashboard SQL editor, or with the CLI: `pnpm dlx supabase link --project-ref <ref>` then `pnpm dlx supabase db push`.
+3. AI: set `AI_PROVIDER` (`gemini` or `openai`), `AI_API_KEY`, `AI_MODEL`.
+4. `pnpm backend:check` — inserts and deletes one demo report, checks idempotency and that demo events never reach live reads, runs one extraction. Prints statuses only, never keys.
+5. Deployment: add the same variables in the host's environment settings (e.g. `vercel env add`), not in git.
+
 ## Region pack
 
 ```bash
