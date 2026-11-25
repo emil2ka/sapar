@@ -28,6 +28,8 @@ export type ScannerDeps<Stream extends CameraStream> = {
   loadDecoder(): Promise<Decode>;
   /** Shows the stream, or takes it off the screen with null. */
   show(stream: Stream | null): Promise<void> | void;
+  /** The page is in the background. */
+  isHidden(): boolean;
   /** null while the video has no picture yet. */
   readFrame(): Pixels | null;
   /** Returns a function that cancels the call. */
@@ -36,7 +38,15 @@ export type ScannerDeps<Stream extends CameraStream> = {
   onState(state: ScannerState): void;
 };
 
-export type Scanner = { start(): Promise<void>; stop(next?: ScannerState): void };
+export type Scanner = {
+  start(): Promise<void>;
+  stop(next?: ScannerState): void;
+  /**
+   * The page was hidden. An open camera is released at once. An open permission question may hide the page
+   * by itself, so a start is not cancelled: it checks `isHidden` when the answer comes.
+   */
+  pause(): void;
+};
 
 /** About eight looks per second: a frame is shown for half a second, and the phone stays cool. */
 export const LOOK_EVERY_MS = 120;
@@ -97,6 +107,10 @@ export function createScanner<Stream extends CameraStream>(deps: ScannerDeps<Str
           return;
         }
         stream = opened;
+        if (deps.isHidden()) {
+          stop("paused");
+          return;
+        }
         for (const track of opened.getTracks()) {
           track.addEventListener("ended", () => {
             if (own === session) stop("failed");
@@ -111,6 +125,9 @@ export function createScanner<Stream extends CameraStream>(deps: ScannerDeps<Str
       }
     },
     stop,
+    pause() {
+      if (stream !== null) stop("paused");
+    },
   };
 }
 

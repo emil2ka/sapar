@@ -19,7 +19,7 @@ class FakeStream {
   }
 }
 
-function setup(options: { open?: () => Promise<FakeStream>; decode?: Decode; load?: () => Promise<Decode>; frame?: boolean } = {}) {
+function setup(options: { hidden?: () => boolean; open?: () => Promise<FakeStream>; decode?: Decode; load?: () => Promise<Decode>; frame?: boolean } = {}) {
   const world = {
     states: [] as ScannerState[],
     shown: [] as (FakeStream | null)[],
@@ -47,6 +47,7 @@ function setup(options: { open?: () => Promise<FakeStream>; decode?: Decode; loa
     show: (stream) => {
       world.shown.push(stream);
     },
+    isHidden: options.hidden ?? (() => false),
     readFrame: () => (options.frame === false ? null : { data: new Uint8ClampedArray(4), width: 1, height: 1 }),
     schedule: (run, delayMs) => {
       const timer = { run, delayMs, cancelled: false };
@@ -160,6 +161,38 @@ describe("scanner", () => {
     await scanner.start();
     expect(world.streams).toHaveLength(2);
     expect(world.streams.map((s) => s.tracks[0].stopped)).toEqual([1, 0]);
+  });
+
+  it("releases an open camera when the page is hidden and does nothing when there is none", async () => {
+    const { world, scanner, live } = setup();
+    scanner.pause();
+    expect(world.states).toEqual([]);
+    await scanner.start();
+    scanner.pause();
+    expect(world.states.at(-1)).toBe("paused");
+    expect(world.streams[0].tracks[0].stopped).toBe(1);
+    expect(live()).toEqual([]);
+    scanner.pause();
+    expect(world.states.filter((s) => s === "paused")).toHaveLength(1);
+  });
+
+  it("does not cancel the permission question when it hides the page", async () => {
+    let allow: (stream: FakeStream) => void = () => {};
+    const { world, scanner } = setup({ open: () => new Promise((resolve) => (allow = resolve)) });
+    const starting = scanner.start();
+    await Promise.resolve();
+    scanner.pause();
+    allow(new FakeStream());
+    await starting;
+    expect(world.states).toEqual(["starting", "scanning"]);
+  });
+
+  it("releases a camera that was allowed while the page is in the background", async () => {
+    const { world, scanner, live } = setup({ hidden: () => true });
+    await scanner.start();
+    expect(world.states).toEqual(["starting", "paused"]);
+    expect(world.streams[0].tracks[0].stopped).toBe(1);
+    expect(live()).toEqual([]);
   });
 
   it("says when another app takes the camera away", async () => {
