@@ -6,7 +6,7 @@ import { placeKind, routeBlockers } from "@/components/map/places";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import type { OpeningWindow, POI, RegionPack } from "@/domain/types";
-import { formatDuration } from "@/i18n/format";
+import { formatDuration, formatKzt } from "@/i18n/format";
 import { categoryMessages, exploreMessages, tagMessages, WEEKDAYS, weekdayMessages } from "@/i18n/map";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { formatSourceDate, groupHours } from "./catalogue";
@@ -57,6 +57,16 @@ export function PlaceDetails({ poi, pack, onClose }: PlaceDetailsProps) {
         <Fact name={t.category}>{categories[poi.category] ?? poi.category}</Fact>
         {interests.length > 0 ? <Fact name={t.tags}>{interests.join(", ")}</Fact> : null}
         <Fact name={t.access}>{accessLabel(poi.access, t)}</Fact>
+        {poi.transfer === undefined ? null : (
+          <Fact name={t.transfer}>
+            {t.transferFacts(
+              pack.pois.find((place) => place.id === poi.transfer?.fromPoiId)?.name ?? poi.transfer.fromPoiId,
+              formatKzt(poi.transfer.priceKzt),
+              formatDuration(poi.transfer.durationMin, locale),
+            )}
+            {poi.transfer.provenance.source === "demo" ? ` (${t.estimate})` : ""}
+          </Fact>
+        )}
         {isBase ? (
           <Fact name={t.lodging}>{t.lodgingUnknown}</Fact>
         ) : (
@@ -97,6 +107,7 @@ export function PlaceDetails({ poi, pack, onClose }: PlaceDetailsProps) {
         )}
       </dl>
       {poi.access === "car" ? <p className="mt-3 text-sm text-mute">{t.carMeaning}</p> : null}
+      {poi.transfer === undefined ? null : <p className="mt-3 text-sm text-mute">{t.transferMeaning}</p>}
       {isBase ? <p className="mt-2 text-sm text-mute">{t.lodgingNotChecked}</p> : null}
     </Card>
   );

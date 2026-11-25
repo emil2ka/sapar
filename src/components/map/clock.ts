@@ -50,13 +50,16 @@ export function carAt(schedule: DaySchedule | undefined, minute: number, lines: 
     const line = lines.get(moment.drive.geometryId);
     return line === undefined ? null : carOnRoad(line, moment.share);
   }
+  const here = pois.find((poi) => poi.id === moment.poiId);
+  // On a transfer the car waits where the jeep or the gondola starts.
+  const parkedId = here?.access === "transfer" ? (here.transfer?.fromPoiId ?? moment.poiId) : moment.poiId;
   // Parked at the end of the road it came by, otherwise at the start of the one it will take.
-  const arrived = schedule.items.filter((item) => item.kind === "drive").findLast((drive) => drive.to === moment.poiId && drive.end <= minute + 1);
-  const leaves = schedule.items.filter((item) => item.kind === "drive").find((drive) => drive.from === moment.poiId && drive.start >= minute - 1);
+  const arrived = schedule.items.filter((item) => item.kind === "drive").findLast((drive) => drive.to === parkedId && drive.end <= minute + 1);
+  const leaves = schedule.items.filter((item) => item.kind === "drive").find((drive) => drive.from === parkedId && drive.start >= minute - 1);
   const road = arrived ?? leaves;
   const line = road === undefined ? undefined : lines.get(road.geometryId);
   if (line !== undefined) return carOnRoad(line, road === arrived ? 1 : 0);
-  const place = pois.find((poi) => poi.id === moment.poiId);
+  const place = pois.find((poi) => poi.id === parkedId);
   return place === undefined ? null : { coordinates: place.coordinates, bearing: 0 };
 }
 

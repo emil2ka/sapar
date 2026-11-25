@@ -35,7 +35,8 @@ describe("placeKind", () => {
     expect(kind("charyn")).toBe("attraction");
     expect(kind("saty")).toBe("base");
     expect(kind("kolsai-2")).toBe("display");
-    expect(kind("kaindy")).toBe("display");
+    expect(kind("kaindy")).toBe("attraction");
+    expect(kind("butakovka-waterfall")).toBe("display");
   });
 });
 
@@ -50,8 +51,11 @@ describe("shortName", () => {
 describe("routeBlockers", () => {
   it("explains display-only places", () => {
     expect(routeBlockers(poi("kolsai-2"), pack)).toEqual(["walk"]);
-    expect(routeBlockers(poi("kaindy"), pack)).toEqual(["access_unknown"]);
-    expect(routeBlockers(poi("shymbulak"), pack)).toEqual(["access_unknown", "fee_unknown"]);
+    expect(routeBlockers(poi("butakovka-waterfall"), pack)).toEqual(["access_unknown"]);
+    // Reached by a jeep and a gondola with a known price, so they can be in a route.
+    expect(routeBlockers(poi("kaindy"), pack)).toEqual([]);
+    expect(routeBlockers(poi("shymbulak"), pack)).toEqual([]);
+    expect(routeBlockers({ ...poi("kaindy"), transfer: undefined }, pack)).toEqual(["transfer"]);
     expect(routeBlockers(poi("charyn"), pack)).toEqual([]);
   });
 

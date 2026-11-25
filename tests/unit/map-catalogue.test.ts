@@ -46,7 +46,7 @@ describe("filters", () => {
   });
 
   it("offers only what the pack has", () => {
-    expect(accessOptions(pack.pois)).toEqual(["car", "walk", "unknown"]);
+    expect(accessOptions(pack.pois)).toEqual(["car", "transfer", "walk", "unknown"]);
     expect(new Set(tagOptions(pack.pois))).toEqual(new Set(pack.pois.flatMap((place) => place.tags)));
   });
 

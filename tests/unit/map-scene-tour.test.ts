@@ -10,7 +10,7 @@ import { firstTier, FRAMES_PER_VERDICT, medianOf, QualityGovernor } from "@/comp
 import { eyeOf } from "@/components/map/scene/rig";
 import { parseRoads } from "@/components/map/scene/roads-data";
 import { buildSchedule, darkMinutes, darkSince, momentAt, pointAt, sliderRange, type DaySchedule, type Drive } from "@/components/map/scene/schedule";
-import { sunPosition, SUNSET_ALTITUDE_DEG } from "@/components/map/scene/sun";
+import { sunTimes } from "@/components/map/scene/sun";
 import { validatePack } from "@/domain/pack";
 import type { Coordinates, RegionPack, Stop } from "@/domain/types";
 
@@ -133,7 +133,7 @@ describe("buildSchedule", () => {
     expect(since).toBeGreaterThanOrEqual(968);
     expect(since).toBeLessThanOrEqual(978);
     const here = pointAt(roads.lines.get(evening.geometryId) as Coordinates[], evening.dark[0].from);
-    expect(Math.abs(sunPosition("2026-12-05", since, here).altitudeDeg - SUNSET_ALTITUDE_DEG)).toBeLessThan(0.35);
+    expect(Math.abs(sunTimes("2026-12-05", here).sunsetMin - since)).toBeLessThanOrEqual(1);
     expect(darkMinutes(schedule[0])).toBeGreaterThan(90);
     expect(darkMinutes(schedule[1])).toBe(0);
   });
@@ -165,6 +165,16 @@ describe("buildSchedule", () => {
     const [lng, lat] = (car as { coordinates: Coordinates }).coordinates;
     expect(Math.hypot(lng - at("charyn")[0], lat - at("charyn")[1])).toBeLessThan(0.02);
     expect(carAt(undefined, 800, roads.lines, pack.pois)).toBeNull();
+  });
+
+  it("leaves the car where the transfer starts", () => {
+    const saty = stop("kaindy", 1, 900, 960);
+    const trip = buildItinerary({ stops: [saty], edgeIds: ["almaty__saty", "saty__almaty"] }, pack.edges, pack.pois);
+    const [day] = buildSchedule({ itinerary: trip, pois: pack.pois, lines: roads.lines, startDate: "2026-12-05" });
+    expect(momentAt(day, 930)).toMatchObject({ kind: "stay", poiId: "kaindy" });
+    const car = carAt(day, 930, roads.lines, pack.pois);
+    const [lng, lat] = (car as { coordinates: Coordinates }).coordinates;
+    expect(Math.hypot(lng - at("saty")[0], lat - at("saty")[1])).toBeLessThan(0.02);
   });
 
   it("gives a slider that covers the light and the trip", () => {

@@ -6,10 +6,10 @@ import { DAY_START_MINUTE } from "@/domain/optimizer";
 import type { Coordinates, POI } from "@/domain/types";
 import { isOvernight, type Itinerary } from "../itinerary";
 import type { GeometryIndex } from "../roads";
-import { addDays, SUNSET_ALTITUDE_DEG, sunPosition, sunTimes } from "./sun";
+import { addDays, sunTimes } from "./sun";
 
 const MINUTES_PER_DAY = 1440;
-/** Finer than the minute the sun is computed for would not change the picture. */
+/** Sunset is a whole minute, so a finer step would not change the picture. */
 const DARK_STEP_MIN = 2;
 
 export type Span = { from: number; to: number };
@@ -94,7 +94,10 @@ function darkSpans(start: number, end: number, date: string, at: (share: number)
   if (length <= 0) return [];
   const isDark = (share: number): boolean => {
     const coordinates = at(share);
-    return coordinates !== null && sunPosition(date, start + share * length, coordinates).altitudeDeg < SUNSET_ALTITUDE_DEG;
+    if (coordinates === null) return false;
+    const { sunriseMin, sunsetMin } = sunTimes(date, coordinates);
+    const minute = start + share * length;
+    return minute < sunriseMin || minute >= sunsetMin;
   };
   const steps = Math.max(1, Math.ceil(length / DARK_STEP_MIN));
   const spans: Span[] = [];

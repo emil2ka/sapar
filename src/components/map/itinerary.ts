@@ -5,7 +5,7 @@
  * leg home belongs to the day after the last night. Nights spent where the traveler already is have
  * no leg, and skipped stops may have none.
  */
-import type { Edge, Plan, Stop } from "@/domain/types";
+import type { Edge, Plan, POI, Stop } from "@/domain/types";
 
 export type PlanLeg = { edge: Edge; day: number };
 export type DayItem = { kind: "leg"; leg: PlanLeg } | { kind: "stop"; stop: Stop };
@@ -27,7 +27,17 @@ export function isOvernight(stop: Pick<Stop, "departureMinute">): boolean {
   return stop.departureMinute >= MINUTES_PER_DAY;
 }
 
-export function buildItinerary(plan: Pick<Plan, "stops" | "edgeIds">, edges: readonly Edge[]): Itinerary {
+/**
+ * `pois` tell where the car waits while the traveler goes on by a transfer: such a stop is at the place the road leads to. Without
+ * them every stop is taken to be on a road.
+ */
+export function buildItinerary(
+  plan: Pick<Plan, "stops" | "edgeIds">,
+  edges: readonly Edge[],
+  pois: readonly Pick<POI, "id" | "access" | "transfer">[] = [],
+): Itinerary {
+  const carPlace = new Map(pois.flatMap((poi) => (poi.access === "transfer" && poi.transfer !== undefined ? [[poi.id, poi.transfer.fromPoiId] as const] : [])));
+  const nodeOf = (stop: Stop) => carPlace.get(stop.poiId) ?? stop.poiId;
   const edgeById = new Map(edges.map((edge) => [edge.id, edge]));
   const { stops } = plan;
   const legs: PlanLeg[] = [];
@@ -68,10 +78,10 @@ export function buildItinerary(plan: Pick<Plan, "stops" | "edgeIds">, edges: rea
       unknownEdgeIds.push(edgeId);
       continue;
     }
-    // Already there: a night at the same base.
-    while (next < stops.length && stops[next].poiId === edge.from) take();
+    // Already there: a night at the same base, or a transfer from here and back.
+    while (next < stops.length && nodeOf(stops[next]) === edge.from) take();
 
-    const target = stops.findIndex((stop, index) => index >= next && stop.poiId === edge.to);
+    const target = stops.findIndex((stop, index) => index >= next && nodeOf(stop) === edge.to);
     if (target === -1) {
       addLeg(edge, day);
       continue;

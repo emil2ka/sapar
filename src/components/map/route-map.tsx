@@ -86,7 +86,7 @@ export function RouteMap({
   const firstDate = startDate ?? today;
   const reducedMotion = useReducedMotion();
 
-  const itinerary = useMemo(() => (plan === null ? null : buildItinerary(plan, pack.edges)), [plan, pack]);
+  const itinerary = useMemo(() => (plan === null ? null : buildItinerary(plan, pack.edges, pack.pois)), [plan, pack]);
   const schedule = useMemo(
     () => (itinerary === null || firstDate === null ? [] : buildSchedule({ itinerary, pois: pack.pois, lines: lines ?? NO_LINES, startDate: firstDate })),
     [itinerary, pack, lines, firstDate],

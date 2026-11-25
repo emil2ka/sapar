@@ -5,7 +5,13 @@ import { isOvernight, type Itinerary } from "./itinerary";
 
 export type PlaceKind = "attraction" | "base" | "display";
 
-export function placeKind(poi: Pick<POI, "id" | "access">, baseIds: readonly string[]): PlaceKind {
+/** A place the car does not reach, but a jeep or a gondola with a known price does. */
+export function reachedByTransfer(poi: Pick<POI, "access" | "transfer">): boolean {
+  return poi.access === "transfer" && poi.transfer !== undefined;
+}
+
+export function placeKind(poi: Pick<POI, "id" | "access" | "transfer">, baseIds: readonly string[]): PlaceKind {
+  if (reachedByTransfer(poi)) return "attraction";
   if (poi.access !== "car") return "display";
   return baseIds.includes(poi.id) ? "base" : "attraction";
 }
@@ -21,13 +27,15 @@ export type RouteBlocker = "walk" | "transfer" | "access_unknown" | "fee_unknown
 export function routeBlockers(poi: POI, pack: Pick<RegionPack, "edges">): RouteBlocker[] {
   const blockers: RouteBlocker[] = [];
   if (poi.access === "walk") blockers.push("walk");
-  if (poi.access === "transfer") blockers.push("transfer");
+  if (poi.access === "transfer" && poi.transfer === undefined) blockers.push("transfer");
   if (poi.access === "unknown") blockers.push("access_unknown");
   if (poi.feePerPersonKzt === null || poi.fixedFeeKzt === null) blockers.push("fee_unknown");
-  if (poi.access === "car") {
+  if (poi.access === "car" || reachedByTransfer(poi)) {
+    // The car waits where the transfer starts.
+    const node = poi.transfer?.fromPoiId ?? poi.id;
     const usable = pack.edges.filter((edge) => edge.accessible);
-    const canArrive = usable.some((edge) => edge.to === poi.id);
-    const canLeave = usable.some((edge) => edge.from === poi.id);
+    const canArrive = usable.some((edge) => edge.to === node);
+    const canLeave = usable.some((edge) => edge.from === node);
     if (!canArrive || !canLeave) blockers.push("no_roads");
   }
   return blockers;
