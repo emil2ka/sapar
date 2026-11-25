@@ -5,22 +5,29 @@ import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/icon";
+import { phoneMessages } from "@/i18n/phone";
 import { shellMessages } from "@/i18n/shell";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { ConnectionBadge } from "./connection-badge";
 import { LocaleSwitch } from "./locale-switch";
+import { NativeBridge } from "./native-bridge";
 import { BOTTOM_NAV, SIDEBAR_NAV, isCurrent } from "./nav-items";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const t = useMessages(shellMessages);
+  const pathname = usePathname();
 
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
 
+  // The phone window frames the whole app, so it has no shell of its own.
+  if (pathname === "/phone") return <>{children}</>;
+
   return (
     <>
+      <NativeBridge />
       <a
         href="#content"
         className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-control focus:bg-accent focus:px-4 focus:py-2 focus:text-on-accent"
@@ -70,6 +77,7 @@ function TopBar() {
 
 function Sidebar() {
   const t = useMessages(shellMessages);
+  const phone = useMessages(phoneMessages);
   const pathname = usePathname();
   return (
     <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-ground px-4 py-6 lg:flex">
@@ -97,6 +105,9 @@ function Sidebar() {
       </nav>
       <div className="mt-auto flex flex-col items-start gap-3 px-3">
         <ConnectionBadge />
+        <Link href="/phone" className="text-sm text-mute underline underline-offset-4 hover:text-ink">
+          {phone.enter}
+        </Link>
         <LocaleSwitch />
       </div>
     </aside>
