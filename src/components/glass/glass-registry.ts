@@ -22,6 +22,8 @@ let engine: LiquidEngine | null = null;
 /** A canvas keeps its context for life: a lost or released one cannot be asked for again. */
 const engines = new WeakMap<HTMLCanvasElement, LiquidEngine>();
 let imageReady = false;
+/** The picture in the texture; while the <img> loads another one, nothing is drawn. */
+let uploadedSrc = "";
 let lastKey = "";
 let sceneKey = "";
 let activeUntil = 0;
@@ -72,6 +74,7 @@ export function attachStage(canvas: HTMLCanvasElement, image: HTMLImageElement, 
       .then(() => {
         if (stage?.image !== image || !engine) return;
         engine.setImage(image);
+        uploadedSrc = image.currentSrc;
         imageReady = true;
         lastKey = "";
         sceneKey = "";
@@ -157,6 +160,7 @@ function tick(now: number): void {
 function draw(): void {
   if (!stage || !engine || !imageReady) return;
   const { canvas, image } = stage;
+  if (image.naturalWidth === 0 || image.currentSrc !== uploadedSrc) return;
   const area = canvas.getBoundingClientRect();
   if (area.width < 1 || area.height < 1) return;
 

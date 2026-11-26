@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
   ...(isApk
     ? { output: "export" as const, pageExtensions: ["tsx"], typescript: { tsconfigPath: "tsconfig.static.json" } }
     : {}),
+  // The dev badge sits in the bottom-left corner, right on the first tab of the floating tab bar.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

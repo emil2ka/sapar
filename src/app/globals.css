@@ -54,6 +54,7 @@
   --color-field: #14253d;
   --glass-solid: #ffffff;
   --glass-accent: #ffd27d;
+  --scene-shadow: 0 1px 2px rgb(4 10 24 / 0.35), 0 2px 18px rgb(4 10 24 / 0.5);
 }
 :root[data-sky="day"],
 :root[data-sky="dawn"] {
@@ -75,6 +76,7 @@
   --color-field: #ffffff;
   --glass-solid: #06223f;
   --glass-accent: #06223f;
+  --scene-shadow: 0 0 2px rgb(255 255 255 / 0.5), 0 1px 16px rgb(255 255 255 / 0.65);
 }
 :root[data-sky="night"] {
   --color-on-primary: #0a1a4a;
@@ -197,4 +199,10 @@
     letter-spacing: -0.03em;
     font-variant-numeric: lining-nums tabular-nums;
   }
+}
+
+/* Text straight on the scene (titles, the trip's time): a soft halo of the sky's opposite keeps it readable
+   over the bright horizon. A utility, so that variants like [[data-sky]_&]: work with it. */
+@utility on-scene {
+  text-shadow: var(--scene-shadow);
 }

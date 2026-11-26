@@ -9,6 +9,7 @@ import { sectionMessages } from "@/i18n/sections";
 import { shellMessages } from "@/i18n/shell";
 import { useMessages } from "@/i18n/use-locale";
 import { LocaleSwitch } from "./locale-switch";
+import { SkyChoices } from "./sky-switch";
 import { SECONDARY_NAV } from "./nav-items";
 
 export function MoreMenu() {
@@ -32,6 +33,10 @@ export function MoreMenu() {
       <div className="mt-6 flex items-center justify-between gap-4">
         <span className="text-mute">{shell.language}</span>
         <LocaleSwitch />
+      </div>
+      <div className="mt-6">
+        <h2 className="mb-3 text-lg font-semibold">{shell.sky}</h2>
+        <SkyChoices />
       </div>
       <AboutSections />
     </Page>

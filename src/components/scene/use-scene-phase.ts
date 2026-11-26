@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { almatyNow, phaseAt, type ScenePhase } from "./phase";
+import { useSky } from "./sky-choice";
 
 function subscribe(listener: () => void): () => void {
   const timer = window.setInterval(listener, 60_000);
@@ -13,7 +14,7 @@ function currentPhase(): ScenePhase {
   return phaseAt(date, minute);
 }
 
-/** The light outside right now. The prerendered page shows dusk, the look of the app. */
+/** The light of the scenes: the one chosen by hand, else the light outside now. Prerendered: dusk. */
 export function useScenePhase(): ScenePhase {
-  return useSyncExternalStore(subscribe, currentPhase, () => "dusk");
+  return useSky(useSyncExternalStore(subscribe, currentPhase, () => "dusk"));
 }

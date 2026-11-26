@@ -8,6 +8,7 @@ import { PLAN_B_HEADING_ID, PlanBPanel } from "@/components/resilience/plan-b-pa
 import { phaseAt, REGION_CENTRE } from "@/components/scene/phase";
 import { usePackGeometry } from "@/components/map/use-pack-geometry";
 import { SceneBackdrop } from "@/components/scene/scene-backdrop";
+import { useSky } from "@/components/scene/sky-choice";
 import type { SceneRoute } from "@/components/scene/scene-route";
 import { useChrome } from "@/components/shell/use-chrome";
 import { Card } from "@/components/ui/card";
@@ -72,7 +73,8 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   const date = tripDate(trip.input.startDate, day);
   const at = pack.pois.find((poi) => poi.id === trip.currentPoiId)?.coordinates ?? REGION_CENTRE;
   const clock = departure.kind === "ready" ? departure.reference.minute : trip.currentMinute;
-  const phase = phaseAt(date, clock, at);
+  // The light of the trip's own clock, unless one is chosen by hand.
+  const phase = useSky(phaseAt(date, clock, at));
 
   // Today's road and stops, painted into the scene as on the mockups; the current place gets the dot.
   const { geometry } = usePackGeometry(pack.geometryAssetUrl, pack.version);

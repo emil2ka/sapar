@@ -9,6 +9,11 @@ const PATHS = {
   relay: "M4 4h6v6H4V4Zm10 0h6v6h-6V4ZM4 14h6v6H4v-6Zm10 0h2v2h-2v-2Zm4 0h2m-6 4v2m4-2h2v2",
   offline: "M4 4l16 16M8.5 12.8a5 5 0 0 1 4-1.3M5 9.5A10 10 0 0 1 8.6 7.3m3.2-.6A10 10 0 0 1 19 9.5M12 17.5h.01",
   chevron: "M9 6l6 6-6 6",
+  auto: "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Zm0-13v4l3 2",
+  dawn: "M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5m0-5L9.5 6.5M12 4l2.5 2.5M5 11l1.5 1.5M19 11l-1.5 1.5",
+  day: "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm0-5v2m0 14v2M3 12h2m14 0h2M5.6 5.6 7 7m10 10 1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4",
+  dusk: "M3 18h18M7 18a5 5 0 0 1 10 0M12 4v5m0 0L9.5 6.5M12 9l2.5-2.5M5 11l1.5 1.5M19 11l-1.5 1.5",
+  night: "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z",
 } as const;
 
 export type IconName = keyof typeof PATHS;

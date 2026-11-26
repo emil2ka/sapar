@@ -67,12 +67,12 @@ function Catalogue({ pack }: { pack: RegionPack }) {
 
   return (
     <>
-      {pack.version.startsWith("demo") ? <p className="mb-6 max-w-prose px-2 text-sm">{t.demoNote}</p> : null}
       {/* The document order is the phone order; on a wide screen the map moves to the right column. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] lg:items-start">
-        <Filters pack={pack} filter={filter} shown={places.length} onChange={setFilter} />
+        <Filters pack={pack} filter={filter} shown={places.length} onChange={setFilter} note={pack.version.startsWith("demo") ? t.demoNote : null} />
 
-        <div className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-3rem)] lg:overflow-y-auto">
+        {/* The map's legend and notes are text: they lie on the glass, not on the scene. */}
+        <Card className="flex min-w-0 flex-col gap-4 p-3 sm:p-4 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto">
           <RouteMap
             pack={pack}
             selectedPoiId={selectedId}
@@ -84,14 +84,14 @@ function Catalogue({ pack }: { pack: RegionPack }) {
           <p role="status" className="sr-only">
             {selected?.name}
           </p>
-          <section ref={detailsRef} tabIndex={-1} aria-label={t.details} className="scroll-mt-20 outline-none">
+          <section ref={detailsRef} tabIndex={-1} aria-label={t.details} className="scroll-mt-20 px-2 pb-2 outline-none">
             {selected === null ? (
               <p className="text-mute">{t.chooseHint}</p>
             ) : (
               <PlaceDetails poi={selected} pack={pack} onClose={close} />
             )}
           </section>
-        </div>
+        </Card>
 
         <PlaceList places={places} pack={pack} selectedId={selectedId} onSelect={chooseFromList} />
       </div>

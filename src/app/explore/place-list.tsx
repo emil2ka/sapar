@@ -27,15 +27,15 @@ export function PlaceList({ places, pack, selectedId, onSelect }: PlaceListProps
     display: t.groupDisplay,
   };
 
-  if (places.length === 0) return <p className="text-mute lg:col-start-1 lg:row-start-2">{t.nothing}</p>;
+  if (places.length === 0) return <p className="glass rounded-[1.75rem] p-5 text-mute lg:col-start-1 lg:row-start-2">{t.nothing}</p>;
   return (
     <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
       {groupPlaces(places, pack).map((group) => (
-        <section key={group.kind} aria-labelledby={`places-${group.kind}`}>
-          <h2 id={`places-${group.kind}`} className="text-lg font-semibold">
+        <section key={group.kind} ref={glassRef} data-glass="pane" aria-labelledby={`places-${group.kind}`} className="glass overflow-hidden rounded-[1.75rem]">
+          <h2 id={`places-${group.kind}`} className="px-5 pt-4 pb-1 text-lg font-semibold">
             {titles[group.kind]}
           </h2>
-          <ul ref={glassRef} data-glass="pane" className="glass mt-3 divide-y divide-line overflow-hidden rounded-[1.75rem]">
+          <ul className="divide-y divide-line">
             {group.places.map((poi) => (
               <li key={poi.id}>
                 <PlaceRow

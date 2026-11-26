@@ -31,7 +31,7 @@ export function Landing() {
       <div className="fixed inset-0 overflow-hidden">
         <SceneBackdrop scene="region" phase={phase} route={trip?.route ?? null} />
       </div>
-      <h1 className="relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-12 lg:pt-36 lg:text-7xl">
+      <h1 className="on-scene relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-12 lg:pt-36 lg:text-7xl">
         {t.title}
       </h1>
       <div className="relative mt-auto flex flex-col gap-3 px-3 pt-16 pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:max-w-xl lg:px-12 lg:pb-12">

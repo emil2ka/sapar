@@ -73,6 +73,13 @@ void main(){
     g=look(g,uLook[i].x,mix(1.,uLook[i].y,mix(.7,1.,body)));
     g*=mix(vec3(1.),uMul[i].rgb,mix(.35,1.,body));
     g=mix(g,uTint[i].rgb,uTint[i].a*mix(uLook[i].z,1.,body));
+    // Text lies on the middle of the glass: keep it in a readable band whatever shines behind, darker
+    // under white text, lighter under dark text, as Apple's regular glass adapts to its content.
+    // Only panes and bars (a tint of their own); clear buttons and solid colours are left as they are.
+    float tl=dot(uTint[i].rgb,vec3(.2126,.7152,.0722)); float gl=dot(g,vec3(.2126,.7152,.0722));
+    float keep=(uTint[i].a>=.2&&uTint[i].a<.9)?body*.85:0.;
+    if(tl<.5){ g*=mix(1.,min(1.,.22/max(gl,.001)),keep); }
+    else { g+=vec3(max(0.,.8-gl))*keep; }
     vec2 q=(p-b.xy)/b.zw; float nz=1./sqrt(1.+slope*slope); float fr=pow(1.-nz,2.4);
     vec3 sky=pick(vec2(p.x,mix(b.y-40.,b.y-330.,q.y)),2.8); vec3 near=pick(p+n*34.,2.2);
     g+=sky*uMul[i].a*soft*body*(1.-.45*q.y)+near*fr*.42*soft;

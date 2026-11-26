@@ -79,7 +79,7 @@ function RequestSummary({ t, request, nameOf }: { t: PlannerText; request: PlanR
   const locale = useLocale();
   const { input } = request;
   return (
-    <div className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
+    <Card className="flex flex-col items-start gap-4 sm:flex-row sm:justify-between">
       <div className="space-y-1">
         <p>
           {nameOf(input.startId)} → {nameOf(input.endId)}, {formatTripDate(input.startDate, 1, locale)}, {t.days(input.days)},{" "}
@@ -91,7 +91,7 @@ function RequestSummary({ t, request, nameOf }: { t: PlannerText; request: PlanR
       <Link href="/plan" className={buttonClass("secondary", "shrink-0")}>
         {t.edit}
       </Link>
-    </div>
+    </Card>
   );
 }
 

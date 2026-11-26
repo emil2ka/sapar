@@ -11,6 +11,7 @@ import { shellMessages } from "@/i18n/shell";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { ConnectionBadge } from "./connection-badge";
 import { LocaleSwitch } from "./locale-switch";
+import { SkyButton } from "./sky-switch";
 import { NativeBridge } from "./native-bridge";
 import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
 
@@ -64,7 +65,9 @@ function Header() {
     <header
       className={cx(
         "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink",
-        "[[data-sky]_&]:bg-transparent [[data-sky]_&]:bg-linear-to-b [[data-sky]_&]:from-ground/90 [[data-sky]_&]:via-ground/55 [[data-sky]_&]:to-transparent",
+        "[[data-sky]_&]:on-scene [[data-sky]_&]:bg-transparent [[data-sky]_&]:bg-linear-to-b [[data-sky]_&]:from-ground/90 [[data-sky]_&]:via-ground/55 [[data-sky]_&]:to-transparent",
+        // Scroll edge, as in iOS: what passes under the header is frosted, fading out downwards.
+        "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:backdrop-blur-lg before:[mask-image:linear-gradient(to_bottom,black_45%,transparent)]",
         "[[data-float]_&]:absolute [[data-float]_&]:inset-x-0 [[data-float]_&]:bg-none",
         "max-lg:[[data-bare]_&]:hidden",
       )}
@@ -98,6 +101,7 @@ function Header() {
           <Link href="/phone" className="hidden text-sm opacity-75 hover:opacity-100 xl:inline">
             {phone.enter}
           </Link>
+          <SkyButton />
           <LocaleSwitch />
         </div>
       </div>
@@ -105,7 +109,10 @@ function Header() {
   );
 }
 
-/** Floating glass capsule; the lens under the current section slides when it changes. */
+/**
+ * Floating glass capsule; the lens under the current section slides when it changes. The tabs sit inside a
+ * small inset, so the lens of the first and last tab stays within the rounded ends.
+ */
 function BottomNav() {
   const t = useMessages(shellMessages);
   const pathname = usePathname();
@@ -117,35 +124,37 @@ function BottomNav() {
       aria-label={t.navLabel}
       className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
     >
-      {index === -1 ? null : (
-        <span
-          ref={glassRef}
-          data-glass="lens"
-          aria-hidden="true"
-          style={{ transform: `translateX(${index * 100}%)` }}
-          className="glass absolute top-[7px] left-0 h-[3.375rem] w-1/5 rounded-[1.6875rem] transition-transform duration-500 ease-[cubic-bezier(.3,1.35,.45,1)]"
-        />
-      )}
-      <ul className="relative grid h-full grid-cols-5">
-        {BOTTOM_NAV.map((item, i) => {
-          const current = i === index;
-          return (
-            <li key={item.key}>
-              <Link
-                href={item.href}
-                aria-current={current ? "page" : undefined}
-                className={cx(
-                  "flex h-full flex-col items-center justify-center gap-0.5 text-xs transition-colors",
-                  current ? "font-semibold text-on-primary" : "text-ink",
-                )}
-              >
-                <Icon name={item.icon} className="size-[1.375rem]" />
-                {t[item.key]}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
+      <div className="absolute inset-[0.4375rem]">
+        {index === -1 ? null : (
+          <span
+            ref={glassRef}
+            data-glass="lens"
+            aria-hidden="true"
+            style={{ transform: `translateX(${index * 100}%)` }}
+            className="glass absolute inset-y-0 left-0 w-1/5 rounded-full transition-transform duration-500 ease-[cubic-bezier(.3,1.35,.45,1)]"
+          />
+        )}
+        <ul className="relative grid h-full grid-cols-5">
+          {BOTTOM_NAV.map((item, i) => {
+            const current = i === index;
+            return (
+              <li key={item.key} className="min-w-0">
+                <Link
+                  href={item.href}
+                  aria-current={current ? "page" : undefined}
+                  className={cx(
+                    "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-tight transition-colors min-[380px]:text-xs",
+                    current ? "font-semibold text-on-primary" : "text-ink",
+                  )}
+                >
+                  <Icon name={item.icon} className="size-[1.375rem]" />
+                  {t[item.key]}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
     </nav>
   );
 }

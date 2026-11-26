@@ -1,6 +1,7 @@
 "use client";
 
 import { glassRef } from "@/components/glass/glass-registry";
+import { SkyButton } from "@/components/shell/sky-switch";
 import { cx } from "@/components/ui/cx";
 import type { HeroView } from "./trip-hero";
 
@@ -13,10 +14,13 @@ type TripTopProps = { dayLine: string; dateLine: string; hero: HeroView; covered
  */
 export function TripTop({ dayLine, dateLine, hero, covered }: TripTopProps) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-10 px-6 pt-[calc(2.375rem+env(safe-area-inset-top))] text-ink lg:left-[36rem] lg:pt-32">
-      <div className="flex justify-between text-[0.9375rem] lg:hidden">
+    <div className="on-scene pointer-events-none absolute inset-x-0 top-0 z-10 px-6 pt-[calc(2.375rem+env(safe-area-inset-top))] text-ink lg:left-[36rem] lg:pt-32">
+      <div className="pointer-events-auto flex items-center justify-between text-[0.9375rem] lg:hidden">
         <span className="font-medium">{dayLine}</span>
-        <span>{dateLine}</span>
+        <span className="-mr-3 flex items-center gap-1">
+          {dateLine}
+          <SkyButton className="size-9" />
+        </span>
       </div>
       {/* Glass is drawn under the page, so whatever the sheet covers has to step back by itself. */}
       <div className={cx("transition-opacity duration-300", covered ? "max-lg:opacity-0" : null)}>
