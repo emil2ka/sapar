@@ -9,6 +9,9 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.google.gms:google-services:4.4.4'
+        // Kotlin is only used by the on-device review model (kz.sapar.app.offlineai, OfflineAiPlugin).
+        // litertlm-android is built with Kotlin 2.4, a 2.2 compiler cannot read its metadata.
+        classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0'
 
         // NOTE: Do not place your application dependencies here; they belong
         // in the individual module build.gradle files
