@@ -1,6 +1,5 @@
 "use client";
 
-import { glassRef } from "@/components/glass/glass-registry";
 import { PlaceGlyph } from "@/components/map/place-glyph";
 import type { PlaceKind } from "@/components/map/places";
 import { cx } from "@/components/ui/cx";
@@ -35,7 +34,7 @@ export function PlaceList({ places, pack, selectedId, onSelect }: PlaceListProps
           <h2 id={`places-${group.kind}`} className="text-lg font-semibold">
             {titles[group.kind]}
           </h2>
-          <ul ref={glassRef} data-glass="sheet" className="glass mt-3 divide-y divide-line overflow-hidden rounded-[1.75rem]">
+          <ul className="card mt-3 divide-y divide-line overflow-hidden">
             {group.places.map((poi) => (
               <li key={poi.id}>
                 <PlaceRow

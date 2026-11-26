@@ -15,7 +15,7 @@ import { landingMessages } from "@/i18n/landing";
 import { tripScreenMessages } from "@/i18n/trip-screen";
 import { useMessages } from "@/i18n/use-locale";
 
-/** One screen over the region at the light of this hour, as in the approved mockup. */
+/** One screen over the region at the light of this hour; the text lies on solid cards, glass only on buttons. */
 export function Landing() {
   const t = useMessages(landingMessages);
   const phase = useScenePhase();
@@ -31,7 +31,7 @@ export function Landing() {
       </h1>
       <div className="relative mt-auto flex flex-col gap-3 px-3 pt-16 pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:max-w-xl lg:px-12 lg:pb-12">
         <ActiveTrip />
-        <div ref={glassRef} data-glass="pane" className="glass rounded-[2.5rem] px-6 pt-6 pb-5">
+        <div className="card px-6 pt-6 pb-5">
           <p className="text-[1.0625rem] leading-relaxed">{t.lead}</p>
           <p className="mt-2 text-sm text-mute">{t.demoNote}</p>
           <div className="mt-5 flex gap-2.5">
@@ -61,17 +61,12 @@ function ActiveTrip() {
   const nameOf = placeNames(pack);
 
   return (
-    <Link
-      ref={glassRef}
-      data-glass="pane"
-      href={`/trip?id=${encodeURIComponent(trip.id)}`}
-      className="glass grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[2.125rem] px-6"
-    >
+    <Link href={`/trip?id=${encodeURIComponent(trip.id)}`} className="card grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-6">
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm text-mute">{t.onTheWay(view.day, trip.input.days)}</span>
         <span className="truncate text-[1.0625rem] font-medium">{t.leaveFrom(nameOf(view.current.poiId))}</span>
       </span>
-      <span className="figure text-5xl text-glow [[data-sky=day]_&]:text-accent [[data-sky=dawn]_&]:text-accent">{formatClock(view.current.leaveBy.latestMin)}</span>
+      <span className="figure text-5xl text-glow">{formatClock(view.current.leaveBy.latestMin)}</span>
     </Link>
   );
 }

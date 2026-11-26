@@ -44,13 +44,12 @@
 }
 
 /*
- * Over a scene the colours follow the sky: SceneBackdrop sets data-sky on <html>. Glass reads its solid
- * colours from --glass-*; the WebGL glass paints them itself and the element turns transparent.
+ * Over a clear scene the colours follow the sky: SceneBackdrop sets data-sky on <html> (a muted scene is
+ * always "dusk"). Glass reads its solid colours from --glass-*; the WebGL glass paints them itself and the
+ * element turns transparent.
  */
 :root {
   --glass-fill: rgb(11 33 72 / 0.5);
-  --glass-flat: rgb(255 255 255 / 0.07);
-  --glass-sheet: rgb(12 26 46 / 0.9);
   --color-field: #14253d;
   --glass-solid: #ffffff;
   --glass-accent: #ffd27d;
@@ -71,8 +70,6 @@
   --color-warn: #9a3a00;
   --color-danger: #b3211a;
   --glass-fill: rgb(244 250 255 / 0.62);
-  --glass-flat: rgb(6 34 63 / 0.06);
-  --glass-sheet: rgb(246 249 252 / 0.93);
   --color-field: #ffffff;
   --glass-solid: #06223f;
   --glass-accent: #06223f;
@@ -82,7 +79,6 @@
   --color-accent: #ffb58a;
   --color-on-accent: #2d1003;
   --glass-fill: rgb(11 32 96 / 0.5);
-  --glass-sheet: rgb(11 26 62 / 0.9);
   --color-field: #142a5a;
   --glass-accent: #ffb58a;
 }
@@ -125,13 +121,56 @@
 
 @layer components {
   /*
-   * Liquid glass. Without WebGL (or outside a scene) this CSS stands in: frost, a light rim and a soft
-   * shadow. With WebGL the element is marked data-glass-live and the canvas under it draws the lens.
+   * Content lies on cards: a dark navy island at every hour of the day, with its own colours, so that
+   * everything inside reads the same over any sky. A card inside a card is a flat section of it.
+   */
+  .card {
+    --color-ink: #ffffff;
+    --color-mute: #b6c4d6;
+    --color-line: rgb(255 255 255 / 0.12);
+    --color-ground: #0b1a2f;
+    --color-surface: #0f2038;
+    --color-raised: #192c47;
+    --color-field: #192c47;
+    --color-primary: #ffffff;
+    --color-on-primary: #0b1f3f;
+    --color-accent: #ffd27d;
+    --color-on-accent: #2a1a02;
+    --color-night: #b9c8ff;
+    --color-warn: #ffb58a;
+    --color-danger: #ff8f7a;
+    --glass-fill: rgb(255 255 255 / 0.1);
+    --glass-solid: #ffffff;
+    --glass-accent: #ffd27d;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    border: 1px solid rgb(255 255 255 / 0.07);
+    border-radius: 1.625rem;
+    box-shadow: 0 14px 34px rgb(0 4 16 / 0.45);
+  }
+  .card .card {
+    background: rgb(255 255 255 / 0.05);
+    border-color: transparent;
+    box-shadow: none;
+  }
+  /* The gold line above a card's content: СЕГОДНЯ, БЮДЖЕТ. */
+  .card-label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  /*
+   * Liquid glass, only on the tab bar and buttons. Over a clear scene WebGL draws it (data-glass-live);
+   * elsewhere this CSS stands in: frost, a light rim, a soft shadow, and on Chromium a refracting edge
+   * (--lens, set by svg-lens.ts).
    */
   .glass {
     background: var(--glass-fill);
     -webkit-backdrop-filter: blur(18px) saturate(1.6);
-    backdrop-filter: blur(18px) saturate(1.6);
+    backdrop-filter: blur(14px) var(--lens,) saturate(1.6);
     box-shadow:
       0 10px 30px rgb(2 8 22 / 0.26),
       inset 0 1px 1px rgb(255 255 255 / 0.55),
@@ -144,8 +183,9 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
     box-shadow:
-      0 4px 14px rgb(2 8 22 / 0.18),
-      inset 0 1px 1px rgb(255 255 255 / 0.6);
+      0 8px 22px rgb(0 0 0 / 0.3),
+      inset 0 1px 1px rgb(255 255 255 / 0.9),
+      inset 0 -4px 10px rgb(11 31 63 / 0.1);
   }
   .glass[data-glass="accent"] {
     background: var(--glass-accent);
@@ -154,22 +194,13 @@
     backdrop-filter: none;
     box-shadow: inset 0 1px 1px rgb(255 255 255 / 0.5);
   }
-  .glass[data-glass="sheet"] {
-    background: var(--glass-sheet);
-    -webkit-backdrop-filter: blur(24px) saturate(1.2);
-    backdrop-filter: blur(24px) saturate(1.2);
-  }
   .glass[data-glass="ghost"] {
-    background: rgb(255 255 255 / 0.14);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
-  }
-  /* A pane inside a pane is a flat section of it: no glass on glass. */
-  .glass .glass[data-glass="pane"],
-  .glass .glass[data-glass="sheet"] {
-    background: var(--glass-flat);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    box-shadow: none;
+    background: rgb(255 255 255 / 0.12);
+    -webkit-backdrop-filter: blur(12px) saturate(1.5);
+    backdrop-filter: blur(8px) var(--lens,) saturate(1.5);
+    box-shadow:
+      inset 0 1.5px 1px rgb(255 255 255 / 0.55),
+      inset 0 0 0 1px rgb(255 255 255 / 0.22);
   }
   .glass[data-glass-live] {
     background: transparent;
@@ -183,6 +214,12 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
+  }
+
+  /* A scene under content: blurred and dimmed, only the light of the hour comes through. */
+  .scene-muted {
+    filter: blur(4px) brightness(0.5) saturate(1.05);
+    transform: scale(1.06);
   }
 
   /* The one big number of a screen: a time, a price. Set the size with text-*. */

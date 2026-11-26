@@ -7,10 +7,11 @@
 import type { ScenePhase } from "@/components/scene/phase";
 import { CONTROL_KINDS, rgb, shapeOf, themeFor, type GlassKind } from "./glass-theme";
 import { LiquidEngine, MAX_GLASS, type GlassShape } from "./liquid-engine";
+import { attachLens } from "./svg-lens";
 
 type Stage = { canvas: HTMLCanvasElement; image: HTMLImageElement; phase: ScenePhase; region: boolean };
 
-const KINDS: ReadonlySet<string> = new Set<GlassKind>(["pane", "sheet", "bar", "solid", "accent", "ghost", "lens"]);
+const KINDS: ReadonlySet<string> = new Set<GlassKind>(["pane", "bar", "solid", "accent", "ghost", "lens"]);
 const LIGHT: readonly [number, number] = [-0.66, -0.75];
 /** How long the loop keeps measuring after the last event: CSS transitions move glass without events. */
 const SETTLE_MS = 700;
@@ -34,8 +35,10 @@ export function glassRef(element: HTMLElement | null): (() => void) | undefined 
   if (!element) return undefined;
   items.add(element);
   observe(element);
+  const dropLens = attachLens(element);
   kick();
   return () => {
+    dropLens?.();
     items.delete(element);
     unobserve(element);
     element.removeAttribute("data-glass-live");
@@ -171,7 +174,9 @@ function draw(): void {
     const holder = element.parentElement?.closest<HTMLElement>("[data-glass]") ?? null;
     // A pane inside another piece of glass is a flat section of it (globals.css): no glass on glass.
     const nested = !control && holder !== null;
-    const holderDrawn = !control || holder === null || holder.hasAttribute("data-glass-live");
+    // A control is drawn by WebGL only over glass that is, or straight over the scene; on a solid card
+    // the canvas under it is hidden, so it keeps its CSS look.
+    const holderDrawn = !control || (holder === null ? element.closest(".card") === null : holder.hasAttribute("data-glass-live"));
     // Fixed bars see the scene only on full-screen scenes; elsewhere page content scrolls under them and
     // only CSS frost can show it.
     const barOk = kind !== "bar" || floating;

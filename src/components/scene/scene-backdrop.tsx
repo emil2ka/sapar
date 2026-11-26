@@ -8,7 +8,8 @@ import type { ScenePhase } from "./phase";
 /** `road`: towards Charyn and Kegen. `region`: the whole region from the north. */
 export type SceneName = "road" | "region";
 
-type SceneBackdropProps = { scene: SceneName; phase: ScenePhase; className?: string };
+/** `muted`: blurred and dimmed under content; the glass over it is CSS and the screen keeps dark colours. */
+type SceneBackdropProps = { scene: SceneName; phase: ScenePhase; muted?: boolean; className?: string };
 
 /**
  * Real relief of the region (Terrain Tiles on AWS) rendered ahead of time, without any route: routes
@@ -16,23 +17,23 @@ type SceneBackdropProps = { scene: SceneName; phase: ScenePhase; className?: str
  * files are part of the app. The canvas over the picture draws the liquid glass of the screen; until it
  * is ready, or where WebGL is missing, the picture shows through and the glass falls back to CSS.
  */
-export function SceneBackdrop({ scene, phase, className }: SceneBackdropProps) {
+export function SceneBackdrop({ scene, phase, muted = false, className }: SceneBackdropProps) {
   const image = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!image.current || !canvas.current) return undefined;
+    if (muted || !image.current || !canvas.current) return undefined;
     return attachStage(canvas.current, image.current, phase, scene === "region");
-  }, [phase, scene]);
+  }, [phase, scene, muted]);
 
   // Text colours of the whole screen follow the sky: see [data-sky] in globals.css.
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.sky = phase;
+    root.dataset.sky = muted ? "dusk" : phase;
     return () => {
       delete root.dataset.sky;
     };
-  }, [phase]);
+  }, [phase, muted]);
 
   return (
     <>
@@ -44,10 +45,10 @@ export function SceneBackdrop({ scene, phase, className }: SceneBackdropProps) {
           src={`/scenes/${scene}-${phase}.webp`}
           alt=""
           decoding="async"
-          className={cx("absolute inset-0 size-full object-cover object-top", className)}
+          className={cx("absolute inset-0 size-full object-cover object-top", muted ? "scene-muted" : null, className)}
         />
       </picture>
-      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none invisible absolute inset-0 size-full" />
+      {muted ? null : <canvas ref={canvas} aria-hidden="true" className="pointer-events-none invisible absolute inset-0 size-full" />}
     </>
   );
 }

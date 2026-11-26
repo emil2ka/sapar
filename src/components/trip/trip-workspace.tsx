@@ -29,7 +29,6 @@ import { Revisions } from "./revisions";
 import { StorageNote } from "./storage-note";
 import { SunArc } from "./sun-arc";
 import { heroView } from "./trip-hero";
-import { TripSheet } from "./trip-sheet";
 import { TripTop } from "./trip-top";
 import { addExpense, markSkipped, markVisited, removeExpense, restoreExpense, setPosition, undoMark, type TripAction } from "./trip-actions";
 import { runTripAction, type CommandResult } from "./trip-commands";
@@ -52,7 +51,6 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   const screen = useMessages(tripScreenMessages);
   const locale = useLocale();
   const now = useNow();
-  const [expanded, setExpanded] = useState(false);
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [selectedPoiId, setSelectedPoiId] = useState<string | null>(null);
   const [sheetDraft, setSheetDraft] = useState<ReplanDraft>(EMPTY_DRAFT);
@@ -135,12 +133,9 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   };
 
   const showPlanB = () => {
-    setExpanded(true);
-    window.setTimeout(() => {
-      const heading = document.getElementById(PLAN_B_HEADING_ID);
-      heading?.scrollIntoView({ block: "start", behavior: "smooth" });
-      heading?.focus({ preventScroll: true });
-    }, 480);
+    const heading = document.getElementById(PLAN_B_HEADING_ID);
+    heading?.scrollIntoView({ block: "start", behavior: "smooth" });
+    heading?.focus({ preventScroll: true });
   };
 
   const saveExpense = async (draft: ExpenseDraft): Promise<boolean> => {
@@ -198,13 +193,92 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   };
   const sun = departure.kind === "ready" ? sunTimes(date, at) : null;
 
-  const top = (
+  return (
     <>
-      {sun && departure.kind === "ready" ? (
-        <SunArc sunriseMin={sun.sunriseMin} sunsetMin={sun.sunsetMin} nowMin={departure.reference.minute} endMin={departure.lastLeg.arrivalMin} />
-      ) : null}
-      <UpcomingRows days={days} day={day} states={states} nameOf={nameOf} darkLegs={darkLegs} overnight={screen.overnight} darkText={screen.darkMinutes} locale={locale} />
-      <div className="mt-3 flex gap-2.5">
+      <div className="fixed inset-0 -z-10 overflow-hidden">
+        <SceneBackdrop scene="road" phase={phase} muted />
+      </div>
+      <div className="mx-auto w-full max-w-5xl px-3 pb-[calc(10.5rem+env(safe-area-inset-bottom))] sm:px-6 lg:px-12 lg:pb-32">
+        <h1 className="sr-only">{t.route(nameOf(input.startId), nameOf(input.endId))}</h1>
+        <TripTop dayLine={screen.dayOf(day, input.days)} dateLine={formatTripDate(input.startDate, day, locale)} hero={hero} />
+
+        <div className="mt-6 grid items-start gap-3 lg:grid-cols-2 lg:gap-5">
+          <div className="min-w-0 space-y-3 lg:space-y-5">
+            <Card className="pb-2">
+              <h2 className="card-label">{screen.today}</h2>
+              {sun && departure.kind === "ready" ? (
+                <div className="mt-3">
+                  <SunArc sunriseMin={sun.sunriseMin} sunsetMin={sun.sunsetMin} nowMin={departure.reference.minute} endMin={departure.lastLeg.arrivalMin} />
+                </div>
+              ) : null}
+              <UpcomingRows days={days} day={day} states={states} nameOf={nameOf} darkLegs={darkLegs} overnight={screen.overnight} darkText={screen.darkMinutes} locale={locale} />
+            </Card>
+            {events.length > 0 ? (
+              <Card className="border-warn">
+                <h2 className="card-label mb-3">{t.eventsTitle}</h2>
+                <EventList events={events} nameOf={nameOf} />
+              </Card>
+            ) : null}
+            {samePack ? null : (
+              <Card className="border-warn">
+                <p>{t.packMismatch}</p>
+              </Card>
+            )}
+            <BudgetPanel trip={trip} />
+            <DepartureCard trip={trip} pack={pack} now={now} nameOf={nameOf} />
+            <NowCard
+              trip={trip}
+              pack={pack}
+              states={states}
+              days={days}
+              nameOf={nameOf}
+              canRecompute={samePack}
+              onVisited={(i) => visit(i, "trip-now")}
+              onSkipped={(i) => skip(i, "trip-now")}
+              onPosition={setHere}
+              onRecompute={() => openSheet(EMPTY_DRAFT)}
+            />
+            <PlanBPanel
+              trip={trip}
+              pack={pack}
+              now={now}
+              nameOf={nameOf}
+              canRecompute={samePack}
+              onOpen={(draft) => openSheet(draft, true)}
+              onRecompute={() => openSheet(EMPTY_DRAFT)}
+            />
+          </div>
+          <div className="min-w-0 space-y-3 lg:space-y-5">
+            <TripMapSlot pack={pack} plan={trip.activePlan} selectedPoiId={selectedPoiId} onSelectPoi={setSelectedPoiId} day={trip.currentDay} startDate={input.startDate} />
+            <DayTimeline
+              trip={trip}
+              pack={pack}
+              days={days}
+              states={states}
+              nameOf={nameOf}
+              selectedPoiId={selectedPoiId}
+              onSelectPoi={setSelectedPoiId}
+              onVisited={(i) => visit(i, stopElementId(i))}
+              onSkipped={(i) => skip(i, stopElementId(i))}
+              onUndo={undo}
+              darkLegs={darkLegs}
+            />
+            <ExpensesPanel trip={trip} onAdd={saveExpense} onRemove={(expense) => void deleteExpense(expense)} />
+            <PlanWarnings codes={trip.activePlan.warnings} nameOf={nameOf} />
+            <Revisions trip={trip} pack={pack} nameOf={nameOf} />
+            <Card>
+              <p className="font-medium">{t.route(nameOf(input.startId), nameOf(input.endId))}</p>
+              <p className="mt-1 text-sm text-mute">
+                {formatTripDate(input.startDate, 1, locale)}, {t.days(input.days)}, {t.people(input.people)}. {t.revision(trip.activePlan.revision)}.
+              </p>
+            </Card>
+            <StorageNote />
+          </div>
+        </div>
+      </div>
+
+      {/* The two actions of the moment float over the page, above the tab bar: glass buttons. */}
+      <div className="fixed inset-x-3 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mx-auto flex max-w-md gap-2.5 lg:right-12 lg:bottom-8 lg:left-auto lg:mx-0 lg:w-[26rem]">
         {primary ? (
           <button
             ref={glassRef}
@@ -212,7 +286,7 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
             type="button"
             onClick={onPrimary}
             aria-label={stop ? t.markAria(primary, nameOf(stop.poiId)) : undefined}
-            className="glass min-h-[3.125rem] min-w-0 flex-1 rounded-full px-4 text-[1.0625rem] font-semibold"
+            className="glass min-h-[3.25rem] min-w-0 flex-1 rounded-full px-4 text-[1.0625rem] font-semibold"
           >
             {primary}
           </button>
@@ -222,86 +296,11 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
           data-glass="ghost"
           type="button"
           onClick={showPlanB}
-          className={cx("glass min-h-[3.125rem] rounded-full px-5 text-base font-medium", primary ? "w-28" : "flex-1")}
+          className={cx("glass min-h-[3.25rem] rounded-full px-5 text-base font-medium text-ink", primary ? "w-32" : "flex-1")}
         >
           {screen.planB}
         </button>
       </div>
-    </>
-  );
-
-  return (
-    <>
-      <div className="fixed inset-0 overflow-hidden">
-        <SceneBackdrop scene="road" phase={phase} />
-      </div>
-      <TripTop
-        dayLine={screen.dayOf(day, input.days)}
-        dateLine={formatTripDate(input.startDate, day, locale)}
-        hero={hero}
-        covered={expanded}
-      />
-
-      <TripSheet expanded={expanded} onExpandedChange={setExpanded} top={top}>
-        <div className="px-2 pt-2">
-          <h1 className="text-2xl font-light tracking-tight text-balance">{t.route(nameOf(input.startId), nameOf(input.endId))}</h1>
-          <p className="mt-1 text-sm text-mute">
-            {formatTripDate(input.startDate, 1, locale)}, {t.days(input.days)}, {t.people(input.people)}. {t.revision(trip.activePlan.revision)}.
-          </p>
-        </div>
-        <StorageNote />
-        {samePack ? null : (
-          <Card className="border border-warn">
-            <p>{t.packMismatch}</p>
-          </Card>
-        )}
-        {events.length > 0 ? (
-          <Card className="border border-warn">
-            <h2 className="mb-3 text-lg font-semibold">{t.eventsTitle}</h2>
-            <EventList events={events} nameOf={nameOf} />
-          </Card>
-        ) : null}
-        <DepartureCard trip={trip} pack={pack} now={now} nameOf={nameOf} />
-        <NowCard
-          trip={trip}
-          pack={pack}
-          states={states}
-          days={days}
-          nameOf={nameOf}
-          canRecompute={samePack}
-          onVisited={(i) => visit(i, "trip-now")}
-          onSkipped={(i) => skip(i, "trip-now")}
-          onPosition={setHere}
-          onRecompute={() => openSheet(EMPTY_DRAFT)}
-        />
-        <PlanBPanel
-          trip={trip}
-          pack={pack}
-          now={now}
-          nameOf={nameOf}
-          canRecompute={samePack}
-          onOpen={(draft) => openSheet(draft, true)}
-          onRecompute={() => openSheet(EMPTY_DRAFT)}
-        />
-        <TripMapSlot pack={pack} plan={trip.activePlan} selectedPoiId={selectedPoiId} onSelectPoi={setSelectedPoiId} day={trip.currentDay} startDate={input.startDate} />
-        <DayTimeline
-          trip={trip}
-          pack={pack}
-          days={days}
-          states={states}
-          nameOf={nameOf}
-          selectedPoiId={selectedPoiId}
-          onSelectPoi={setSelectedPoiId}
-          onVisited={(i) => visit(i, stopElementId(i))}
-          onSkipped={(i) => skip(i, stopElementId(i))}
-          onUndo={undo}
-          darkLegs={darkLegs}
-        />
-        <BudgetPanel trip={trip} />
-        <ExpensesPanel trip={trip} onAdd={saveExpense} onRemove={(expense) => void deleteExpense(expense)} />
-        <PlanWarnings codes={trip.activePlan.warnings} nameOf={nameOf} />
-        <Revisions trip={trip} pack={pack} nameOf={nameOf} />
-      </TripSheet>
 
       <Notice notice={notice} onClose={() => setNotice(null)} />
       {sheetOpen && samePack ? (
