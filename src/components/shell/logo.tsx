@@ -1,25 +1,17 @@
-import { useId } from "react";
 import { cx } from "@/components/ui/cx";
 
 /** The mark: a gold map pin with a winding road inside it, shaped like an S. Same drawing as src/app/icon.svg. */
 export function LogoMark({ className }: { className?: string }) {
-  const gold = useId();
   return (
-    <svg viewBox="128 80 256 384" aria-hidden="true" className={cx("h-7 w-auto", className)}>
-      <defs>
-        <linearGradient id={gold} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#ffe2a8" />
-          <stop offset="1" stopColor="#ff9f2e" />
-        </linearGradient>
-      </defs>
-      <path d="M256 452C196 372 128 300 128 220a128 128 0 0 1 256 0c0 80-68 152-128 232Z" fill={`url(#${gold})`} />
-      <path d="M300 150H234a34 34 0 0 0 0 68h44a34 34 0 0 1 0 68H200" fill="none" stroke="#0b1f3f" strokeWidth="26" strokeLinecap="round" />
-      <circle cx="200" cy="286" r="15" fill="#0b1f3f" />
+    <svg viewBox="150 88 216 344" aria-hidden="true" className={cx("h-7 w-auto", className)}>
+      <path d="M249.6 414.6L159.2 306.9A129 129 0 1 1 356.8 306.9L266.4 414.6Q258 424.6 249.6 414.6Z" fill="#ffd27d" />
+      <path d="M305 168C270 170 222 180 206 200C190 222 205 240 240 255C280 272 325 285 322 310C320 333 285 343 244 352" fill="none" stroke="#183a6b" strokeWidth="33" />
+      <circle cx="305" cy="168" r="16.5" fill="#183a6b" />
     </svg>
   );
 }
 
-/** Mark and wordmark, as chosen on the design canvas ("Логотип: варианты", 4 Метка-путь). */
+/** Mark and wordmark, as Emil chose: the pin with the S road ("Метка-путь"). */
 export function Logo() {
   return (
     <span className="inline-flex items-center gap-2">
