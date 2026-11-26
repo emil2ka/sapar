@@ -60,7 +60,7 @@ def main() -> None:
 
     set_seed(args.seed)
     random.seed(args.seed)
-    bf16 = torch.cuda.is_available() and torch.cuda.is_bf16_supported()
+    bf16 = torch.cuda.is_available() and torch.cuda.get_device_capability()[0] >= 8
     dtype = torch.bfloat16 if bf16 else torch.float32  # T4 has no bf16: stay in fp32, Gemma is fragile in fp16
 
     tok = AutoTokenizer.from_pretrained(args.model)
@@ -81,7 +81,7 @@ def main() -> None:
         num_train_epochs=args.epochs,
         learning_rate=args.lr,
         lr_scheduler_type="cosine",
-        warmup_ratio=0.05,
+        warmup_steps=0.05,  # a value below 1 is a share of all steps (transformers 5)
         per_device_train_batch_size=args.micro_batch,
         gradient_accumulation_steps=max(1, args.batch // args.micro_batch),
         max_length=args.max_length,
@@ -93,8 +93,25 @@ def main() -> None:
         report_to="none",
         seed=args.seed,
     )
-    trainer = SFTTrainer(model=model, args=cfg, train_dataset=train_ds, processing_class=tok,
-                         peft_config=peft_config)
+    class AnswerOnlyTrainer(SFTTrainer):
+        """Computes the 262k-token output layer only where there is an answer token to score.
+
+        With logits over the whole sequence a 4 GB GPU spills into system memory and a step takes ~30 s.
+        """
+
+        def compute_loss(self, model, inputs, return_outputs=False, num_items_in_batch=None):
+            labels = inputs["labels"]
+            keep = (labels[:, 1:] != -100).any(dim=0).nonzero(as_tuple=True)[0]  # positions that predict
+            out = model(input_ids=inputs["input_ids"], attention_mask=inputs["attention_mask"],
+                        logits_to_keep=keep, use_cache=False)
+            target = labels[:, keep + 1]
+            loss = torch.nn.functional.cross_entropy(out.logits.flatten(0, 1).float(), target.flatten(),
+                                                     ignore_index=-100)
+            return (loss, out) if return_outputs else loss
+
+    trainer = AnswerOnlyTrainer(model=model, args=cfg, train_dataset=train_ds, processing_class=tok,
+                                peft_config=peft_config)
+    trainer.model_accepts_loss_kwargs = False  # so that the trainer divides the loss by the accumulation steps
 
     best = {"f1": -1.0, "epoch": 0}
     log: list[dict] = []
@@ -124,7 +141,7 @@ def main() -> None:
                                             encoding="utf-8")
     print(f"best epoch {best['epoch']} (dev type-F1 {best['f1']:.3f}) saved to {args.out / 'best'}")
     if args.lora:
-        print("LoRA run: merge before export -> python ml/merge_lora.py (to be added if LoRA wins)")
+        print(f"LoRA run: merge before export -> python ml/merge_lora.py --adapter {args.out / 'best'} --out {args.out / 'merged'}")
 
 
 if __name__ == "__main__":
