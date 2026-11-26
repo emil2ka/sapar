@@ -18,13 +18,6 @@ export const SECONDARY_NAV: readonly NavItem[] = [
 export const BOTTOM_NAV: readonly NavItem[] = [PLAN, TRIP, EXPLORE, REPORT, MORE];
 export const HEADER_NAV: readonly NavItem[] = [PLAN, TRIP, EXPLORE, REPORT, ...SECONDARY_NAV];
 
-/** Pages whose scene runs under the header. The header is transparent there. */
-const IMMERSIVE: readonly string[] = ["/"];
-
-export function isImmersive(pathname: string): boolean {
-  return IMMERSIVE.includes(pathname);
-}
-
 function isUnder(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
 }

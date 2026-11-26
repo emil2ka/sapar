@@ -1,7 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, SelectHTMLAttributes } from "react";
 import { cx } from "@/components/ui/cx";
 
-const CONTROL = "min-h-11 w-full rounded-control border border-line bg-ground px-3 text-base text-ink aria-[invalid=true]:border-danger";
+const CONTROL = "min-h-11 w-full rounded-control border border-line bg-ink/[0.06] px-3 text-base text-ink aria-[invalid=true]:border-danger";
 
 type FieldProps = { id: string; label: string; hint?: string; error?: string | null };
 

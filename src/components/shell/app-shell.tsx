@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
+import { glassRef } from "@/components/glass/glass-registry";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/icon";
 import { phoneMessages } from "@/i18n/phone";
@@ -11,7 +12,7 @@ import { useLocale, useMessages } from "@/i18n/use-locale";
 import { ConnectionBadge } from "./connection-badge";
 import { LocaleSwitch } from "./locale-switch";
 import { NativeBridge } from "./native-bridge";
-import { BOTTOM_NAV, HEADER_NAV, isCurrent, isImmersive } from "./nav-items";
+import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
 
 export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
@@ -24,7 +25,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // The phone window frames the whole app, so it has no shell of its own.
   if (pathname === "/phone") return <>{children}</>;
-  const immersive = isImmersive(pathname);
 
   return (
     <>
@@ -36,11 +36,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         {t.skip}
       </a>
       <div className="relative flex min-h-dvh flex-col">
-        <Header immersive={immersive} />
+        <Header />
         <main
           id="content"
           tabIndex={-1}
-          className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
+          className="min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
         >
           {children}
         </main>
@@ -50,16 +50,20 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
 }
 
-function Header({ immersive }: { immersive: boolean }) {
+/**
+ * Over a scene (SceneBackdrop sets data-sky) the header is transparent and takes the colour of the sky;
+ * a screen that draws its own top line sets data-bare and the header steps aside on a phone.
+ */
+function Header() {
   const t = useMessages(shellMessages);
   const phone = useMessages(phoneMessages);
   const pathname = usePathname();
   return (
     <header
       className={cx(
-        "z-30 pt-[env(safe-area-inset-top)] text-ink",
-        // Over a scene the shade keeps white text readable on any sky.
-        immersive ? "absolute inset-x-0 top-0 bg-linear-to-b from-black/45 to-transparent" : "sticky top-0 bg-ground",
+        "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink",
+        "[[data-sky]_&]:absolute [[data-sky]_&]:inset-x-0 [[data-sky]_&]:bg-transparent",
+        "max-lg:[[data-bare]_&]:hidden",
       )}
     >
       <div className="mx-auto flex h-16 items-center justify-between gap-4 px-6 lg:h-20 lg:px-12">
@@ -98,28 +102,41 @@ function Header({ immersive }: { immersive: boolean }) {
   );
 }
 
+/** Floating glass capsule; the lens under the current section slides when it changes. */
 function BottomNav() {
   const t = useMessages(shellMessages);
   const pathname = usePathname();
+  const index = BOTTOM_NAV.findIndex((item) => isCurrent(pathname, item));
   return (
     <nav
+      ref={glassRef}
+      data-glass="bar"
       aria-label={t.navLabel}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
     >
-      <ul className="grid grid-cols-5">
-        {BOTTOM_NAV.map((item) => {
-          const current = isCurrent(pathname, item);
+      {index === -1 ? null : (
+        <span
+          ref={glassRef}
+          data-glass="lens"
+          aria-hidden="true"
+          style={{ transform: `translateX(${index * 100}%)` }}
+          className="glass absolute top-[7px] left-0 h-[3.375rem] w-1/5 rounded-[1.6875rem] transition-transform duration-500 ease-[cubic-bezier(.3,1.35,.45,1)]"
+        />
+      )}
+      <ul className="relative grid h-full grid-cols-5">
+        {BOTTOM_NAV.map((item, i) => {
+          const current = i === index;
           return (
             <li key={item.key}>
               <Link
                 href={item.href}
                 aria-current={current ? "page" : undefined}
                 className={cx(
-                  "flex h-[4.5rem] flex-col items-center justify-center gap-1 text-xs",
-                  current ? "font-semibold text-accent" : "text-mute",
+                  "flex h-full flex-col items-center justify-center gap-0.5 text-xs transition-colors",
+                  current ? "font-semibold text-on-primary" : "text-ink",
                 )}
               >
-                <Icon name={item.icon} className="size-6" />
+                <Icon name={item.icon} className="size-[1.375rem]" />
                 {t[item.key]}
               </Link>
             </li>

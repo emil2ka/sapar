@@ -3,7 +3,7 @@
  * compares them).
  */
 export const MAP_COLORS = {
-  ground: "#101715",
+  ground: "#07111f",
   /** Quiet road network: 3:1 against the plain of the relief. */
   network: "#857f80",
   /** The same on the lit ground of the 3D view. */
@@ -11,7 +11,7 @@ export const MAP_COLORS = {
   /** Plan roads of a day that is not in focus. */
   muted: "#8a7d80",
   /** Numbers on a mark in the colour of a day. */
-  onDay: "#191019",
+  onDay: "#0b1f3f",
 } as const;
 
 export type DayStyle = {
@@ -50,13 +50,13 @@ export const DAY_STYLES: readonly DayStyle[] = [
 export const ROUTE_LOOK = {
   width: 4.5,
   /** A soft edge that keeps the line readable on snow and sand. */
-  casing: "#191019",
+  casing: "#0b1f3f",
   casingWidth: 7.5,
   casingOpacity: 0.6,
   /** Share of the colour left between the dashes of a day, so that a dashed line stays one line. */
   gap: 0.4,
   /** Driven with the sun down, whatever the day: a hollow line, two lavender edges around a plum middle. Also the colour of the words about it. */
-  night: { color: "#c3bcf2", width: 6, edge: 1.4, inside: "#191019", insideOpacity: 0.9 },
+  night: { color: "#c3bcf2", width: 6, edge: 1.4, inside: "#0b1f3f", insideOpacity: 0.9 },
 } as const;
 
 /** Index into DAY_STYLES; days beyond the list reuse it from the start. */

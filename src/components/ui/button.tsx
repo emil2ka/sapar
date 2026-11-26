@@ -5,9 +5,9 @@ import { cx } from "./cx";
 export type ButtonVariant = "primary" | "secondary" | "quiet" | "danger" | "night";
 
 const VARIANT: Record<ButtonVariant, string> = {
-  primary: "bg-accent font-semibold text-on-accent hover:bg-glow",
-  secondary: "border border-mute/40 bg-transparent font-medium text-ink hover:border-mute hover:bg-raised",
-  quiet: "font-medium text-mute hover:bg-raised hover:text-ink",
+  primary: "bg-primary font-semibold text-on-primary hover:brightness-95",
+  secondary: "border border-ink/35 bg-transparent font-medium text-ink hover:border-ink/60 hover:bg-ink/8",
+  quiet: "font-medium text-mute hover:bg-ink/8 hover:text-ink",
   danger: "border border-danger/60 font-medium text-danger hover:bg-danger/10",
   night: "bg-night font-semibold text-on-night hover:brightness-105",
 };

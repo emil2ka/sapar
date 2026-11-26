@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AboutSections } from "@/components/landing/landing";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
@@ -71,6 +72,7 @@ export function MoreMenu() {
         <span className="text-mute">{shell.language}</span>
         <LocaleSwitch />
       </div>
+      <AboutSections />
     </Page>
   );
 }

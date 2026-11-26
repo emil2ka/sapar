@@ -1,0 +1,200 @@
+/**
+ * Which elements are glass and where the scene is. Glass elements register themselves with a ref
+ * (`glassRef`); a scene registers its <img> and canvas (`attachStage`). While a scene is on screen, every
+ * glass element inside its canvas is drawn by WebGL and marked `data-glass-live`; everything else keeps
+ * the CSS glass. Browser-only; nothing here runs on the server.
+ */
+import type { ScenePhase } from "@/components/scene/phase";
+import { CONTROL_KINDS, rgb, shapeOf, themeFor, type GlassKind } from "./glass-theme";
+import { LiquidEngine, MAX_GLASS, type GlassShape } from "./liquid-engine";
+
+type Stage = { canvas: HTMLCanvasElement; image: HTMLImageElement; phase: ScenePhase; region: boolean };
+
+const KINDS: ReadonlySet<string> = new Set<GlassKind>(["pane", "bar", "solid", "accent", "ghost", "lens"]);
+const LIGHT: readonly [number, number] = [-0.66, -0.75];
+/** How long the loop keeps measuring after the last event: CSS transitions move glass without events. */
+const SETTLE_MS = 700;
+
+const items = new Set<HTMLElement>();
+let stage: Stage | null = null;
+let engine: LiquidEngine | null = null;
+/** A canvas keeps its context for life: a lost or released one cannot be asked for again. */
+const engines = new WeakMap<HTMLCanvasElement, LiquidEngine>();
+let imageReady = false;
+let lastKey = "";
+let activeUntil = 0;
+let frame = 0;
+let touch: [number, number, number] = [0, 0, 0];
+let touchFade = 0;
+let listening = false;
+
+/** Ref callback for any element with `data-glass`. Returns the cleanup React 19 calls on unmount. */
+export function glassRef(element: HTMLElement | null): (() => void) | undefined {
+  if (!element) return undefined;
+  items.add(element);
+  observe(element);
+  kick();
+  return () => {
+    items.delete(element);
+    unobserve(element);
+    element.removeAttribute("data-glass-live");
+    kick();
+  };
+}
+
+export function attachStage(canvas: HTMLCanvasElement, image: HTMLImageElement, phase: ScenePhase, region: boolean): () => void {
+  stage = { canvas, image, phase, region };
+  imageReady = false;
+  lastKey = "";
+  if (prefersSolid()) return detach(canvas);
+  try {
+    engine = engines.get(canvas) ?? null;
+    if (!engine) {
+      engine = new LiquidEngine(canvas);
+      engines.set(canvas, engine);
+      canvas.addEventListener("webglcontextlost", lose, { once: true });
+    }
+  } catch {
+    engine = null;
+    return detach(canvas);
+  }
+  listen();
+  observe(canvas);
+  const load = () => {
+    if (stage?.image !== image || !engine) return;
+    image
+      .decode()
+      .then(() => {
+        if (stage?.image !== image || !engine) return;
+        engine.setImage(image);
+        imageReady = true;
+        lastKey = "";
+        kick();
+      })
+      .catch(() => undefined);
+  };
+  if (image.complete && image.naturalWidth > 0) load();
+  image.addEventListener("load", load);
+  return () => {
+    image.removeEventListener("load", load);
+    unobserve(canvas);
+    detach(canvas)();
+  };
+}
+
+function detach(canvas: HTMLCanvasElement): () => void {
+  return () => {
+    if (stage?.canvas !== canvas) return;
+    stage = null;
+    imageReady = false;
+    engine = null;
+    canvas.style.visibility = "hidden";
+    for (const element of items) element.removeAttribute("data-glass-live");
+  };
+}
+
+function lose(this: HTMLCanvasElement): void {
+  engines.delete(this);
+  engine = null;
+  imageReady = false;
+  if (stage) stage.canvas.style.visibility = "hidden";
+  for (const element of items) element.removeAttribute("data-glass-live");
+}
+
+function prefersSolid(): boolean {
+  return window.matchMedia("(prefers-reduced-transparency: reduce)").matches;
+}
+
+const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => kick());
+function observe(element: Element): void {
+  resize?.observe(element);
+}
+function unobserve(element: Element): void {
+  resize?.unobserve(element);
+}
+
+function listen(): void {
+  if (listening) return;
+  listening = true;
+  const wake = () => kick();
+  for (const type of ["scroll", "resize", "transitionrun", "transitionend", "animationstart", "pointermove", "pointerup", "keydown"]) {
+    window.addEventListener(type, wake, { capture: true, passive: true });
+  }
+  window.addEventListener(
+    "pointerdown",
+    (event) => {
+      const target = event.target instanceof Element ? event.target.closest("[data-glass-live]") : null;
+      if (!target || !stage) return kick();
+      const box = stage.canvas.getBoundingClientRect();
+      touch = [event.clientX - box.left, event.clientY - box.top, 1];
+      touchFade = performance.now() + 450;
+      kick();
+    },
+    { capture: true, passive: true },
+  );
+}
+
+/** Keeps measuring for a while; draws only when something moved. */
+export function kick(ms = SETTLE_MS): void {
+  if (typeof window === "undefined") return;
+  activeUntil = Math.max(activeUntil, performance.now() + ms);
+  if (!frame) frame = window.requestAnimationFrame(tick);
+}
+
+function tick(now: number): void {
+  frame = 0;
+  if (touch[2] > 0) touch = [touch[0], touch[1], Math.max(0, (touchFade - now) / 450)];
+  draw();
+  if (now < activeUntil || touch[2] > 0) frame = window.requestAnimationFrame(tick);
+}
+
+function draw(): void {
+  if (!stage || !engine || !imageReady) return;
+  const { canvas, image } = stage;
+  const area = canvas.getBoundingClientRect();
+  if (area.width < 1 || area.height < 1) return;
+
+  const theme = themeFor(stage.phase, stage.region);
+  const panes: GlassShape[] = [];
+  const controls: GlassShape[] = [];
+  const keys: string[] = [];
+  for (const element of items) {
+    const kind = element.dataset.glass ?? "";
+    const rect = element.getBoundingClientRect();
+    const inside =
+      KINDS.has(kind) &&
+      rect.width >= 1 &&
+      rect.height >= 1 &&
+      rect.left >= area.left - 0.5 &&
+      rect.top >= area.top - 0.5 &&
+      rect.right <= area.right + 0.5 &&
+      rect.bottom <= area.bottom + 0.5 &&
+      (element.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true);
+    const list = CONTROL_KINDS.has(kind as GlassKind) ? controls : panes;
+    if (!inside || list.length >= MAX_GLASS) {
+      element.removeAttribute("data-glass-live");
+      continue;
+    }
+    const style = getComputedStyle(element);
+    const radius = Number.parseFloat(style.borderTopLeftRadius) || 0;
+    const tint = rgb(style.getPropertyValue(kind === "accent" ? "--glass-accent" : "--glass-solid") || "#ffffff");
+    const box = [rect.left - area.left, rect.top - area.top, rect.width, rect.height] as const;
+    list.push(shapeOf(kind as GlassKind, box, radius, theme, tint));
+    keys.push(`${kind}${box.map((n) => n.toFixed(1)).join(",")}${radius}${tint.join(",")}`);
+    element.setAttribute("data-glass-live", "");
+  }
+
+  const key = `${area.width}x${area.height}|${stage.phase}|${touch.map((n) => n.toFixed(2)).join(",")}|${keys.join("|")}`;
+  if (key === lastKey) return;
+  lastKey = key;
+
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  engine.resize(area.width, area.height, dpr);
+  // object-fit: cover; object-position: top, as the <img> under the canvas.
+  const scale = Math.max(area.width / image.naturalWidth, area.height / image.naturalHeight);
+  const width = image.naturalWidth * scale;
+  const ground = rgb(getComputedStyle(document.documentElement).getPropertyValue("--color-ground") || "#07111f");
+  engine.placeScene({ x: (area.width - width) / 2, y: 0, width, height: image.naturalHeight * scale }, [ground[0], ground[1], ground[2]]);
+  engine.draw(panes, controls, LIGHT, touch);
+  canvas.style.visibility = "visible";
+}

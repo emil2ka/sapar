@@ -1,7 +1,8 @@
 /**
- * Where a chosen trip goes. `TripStore` is the port; the IndexedDB adapter (N4, `src/lib/db.ts`)
- * replaces the temporary implementation below. Swap `tripStore` and set `tripStorePersists` to true.
+ * Where a chosen trip goes: the trip repository the trip screen reads (E4). It still lives in memory
+ * until the IndexedDB adapter (N4, `src/lib/db.ts`) replaces it there; `tripStorePersists` follows it.
  */
+import { tripRepository } from "@/components/trip/trip-repository";
 import { TripSchema } from "@/domain/schemas";
 import type { Trip } from "@/domain/types";
 
@@ -9,7 +10,7 @@ export interface TripStore {
   save(trip: Trip): Promise<void>;
 }
 
-/** TEMPORARY: keeps trips in memory only, so they are gone after a reload. */
+/** Keeps trips in memory only. Tests use it; the app saves through the trip repository. */
 export class TemporaryInMemoryTripStore implements TripStore {
   readonly trips = new Map<string, Trip>();
 
@@ -18,10 +19,10 @@ export class TemporaryInMemoryTripStore implements TripStore {
   }
 }
 
-export const tripStore: TripStore = new TemporaryInMemoryTripStore();
+export const tripStore: TripStore = { save: (trip) => tripRepository.saveTrip(TripSchema.parse(trip)) };
 
 /** The results page tells the traveler when a saved trip does not survive a reload. */
-export const tripStorePersists = false;
+export const tripStorePersists = tripRepository.persistent;
 
 /** `crypto.randomUUID` needs HTTPS; this also works on a phone over plain http during development. */
 export function newTripId(): string {
