@@ -1,10 +1,13 @@
+"use client";
+
 import type { HTMLAttributes } from "react";
+import { glassRef } from "@/components/glass/glass-registry";
 import { cx } from "./cx";
 
 /**
- * Content on a solid card: dark navy at every hour of the day with its own colours (globals.css), over a
- * muted scene. A card inside a card is a flat section of it. Lists inside are separated by hairlines.
+ * A glass panel over the scene, like the trip sheet of the mockups. Inside another piece of glass it
+ * turns into a flat section of it (globals.css). Lists inside are separated by hairlines.
  */
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cx("card p-5", className)} {...props} />;
+  return <div ref={glassRef} data-glass="pane" className={cx("glass rounded-[1.75rem] p-5", className)} {...props} />;
 }

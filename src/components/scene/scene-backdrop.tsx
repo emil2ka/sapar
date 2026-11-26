@@ -12,8 +12,6 @@ export type SceneName = "road" | "region";
 type SceneBackdropProps = {
   scene: SceneName;
   phase: ScenePhase;
-  /** Blurred and dimmed under content; the glass over it is CSS and the screen keeps dark colours. */
-  muted?: boolean;
   /** The day's road and stops, drawn into the picture. Memoise it: a new object repaints. */
   route?: SceneRoute | null;
   /** With a route: the scenes to choose from, the one that shows most of the road wins. */
@@ -30,7 +28,7 @@ const ENOUGH = 0.45;
  * road painted in lies over it. The canvas over both draws the liquid glass of the screen; until it is
  * ready, or where WebGL is missing, the picture shows through and the glass falls back to CSS.
  */
-export function SceneBackdrop({ scene, phase, muted = false, route = null, candidates, className }: SceneBackdropProps) {
+export function SceneBackdrop({ scene, phase, route = null, candidates, className }: SceneBackdropProps) {
   const image = useRef<HTMLImageElement>(null);
   const painted = useRef<HTMLImageElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -87,20 +85,20 @@ export function SceneBackdrop({ scene, phase, muted = false, route = null, candi
 
   useEffect(() => {
     const picture = overlay ? painted.current : image.current;
-    if (muted || !picture || !canvas.current) return undefined;
+    if (!picture || !canvas.current) return undefined;
     return attachStage(canvas.current, picture, phase, chosen === "region");
-  }, [phase, chosen, muted, overlay]);
+  }, [phase, chosen, overlay]);
 
   // Text colours of the whole screen follow the sky: see [data-sky] in globals.css.
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.sky = muted ? "dusk" : phase;
+    root.dataset.sky = phase;
     return () => {
       delete root.dataset.sky;
     };
-  }, [phase, muted]);
+  }, [phase]);
 
-  const look = cx("absolute inset-0 size-full object-cover object-top", muted ? "scene-muted" : null, className);
+  const look = cx("absolute inset-0 size-full object-cover object-top", className);
   return (
     <>
       <picture>
@@ -111,7 +109,7 @@ export function SceneBackdrop({ scene, phase, muted = false, route = null, candi
       {/* A blob made on the device from the picture above: there is nothing for next/image to optimise. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {overlay ? <img ref={painted} src={overlay} alt="" className={look} /> : null}
-      {muted ? null : <canvas ref={canvas} aria-hidden="true" className="pointer-events-none invisible absolute inset-0 size-full" />}
+      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none invisible absolute inset-0 size-full" />
     </>
   );
 }

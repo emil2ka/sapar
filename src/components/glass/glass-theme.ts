@@ -31,8 +31,8 @@ const EVENING: Theme = {
 };
 const DAY: Theme = {
   mul: [0.9, 0.97, 1.16, 0.1],
-  pane: rgb("#f4faff", 0.5),
-  paneLook: [1.05, 1.03, 0.4, 0.45],
+  pane: rgb("#f4faff", 0.58),
+  paneLook: [1.15, 1.0, 0.45, 0.45],
   bar: rgb("#f4faff", 0.44),
   ghost: rgb("#ffffff", 0.4),
   shadow: 0.14,

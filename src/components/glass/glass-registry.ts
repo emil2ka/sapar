@@ -174,9 +174,8 @@ function draw(): void {
     const holder = element.parentElement?.closest<HTMLElement>("[data-glass]") ?? null;
     // A pane inside another piece of glass is a flat section of it (globals.css): no glass on glass.
     const nested = !control && holder !== null;
-    // A control is drawn by WebGL only over glass that is, or straight over the scene; on a solid card
-    // the canvas under it is hidden, so it keeps its CSS look.
-    const holderDrawn = !control || (holder === null ? element.closest(".card") === null : holder.hasAttribute("data-glass-live"));
+    // A control is drawn by WebGL only over glass that is drawn, or straight over the scene.
+    const holderDrawn = !control || holder === null || holder.hasAttribute("data-glass-live");
     // Fixed bars see the scene only on full-screen scenes; elsewhere page content scrolls under them and
     // only CSS frost can show it.
     const barOk = kind !== "bar" || floating;
