@@ -10,7 +10,7 @@ import { LiquidEngine, MAX_GLASS, type GlassShape } from "./liquid-engine";
 
 type Stage = { canvas: HTMLCanvasElement; image: HTMLImageElement; phase: ScenePhase; region: boolean };
 
-const KINDS: ReadonlySet<string> = new Set<GlassKind>(["pane", "bar", "solid", "accent", "ghost", "lens"]);
+const KINDS: ReadonlySet<string> = new Set<GlassKind>(["pane", "sheet", "bar", "solid", "accent", "ghost", "lens"]);
 const LIGHT: readonly [number, number] = [-0.66, -0.75];
 /** How long the loop keeps measuring after the last event: CSS transitions move glass without events. */
 const SETTLE_MS = 700;

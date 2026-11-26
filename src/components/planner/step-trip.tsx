@@ -84,7 +84,7 @@ function DaysField({ t, draft, errorFor, change }: Pick<StepProps, "t" | "draft"
             name={fieldId("days")}
             checked={draft.days === value}
             onChange={(checked) => checked && change("days", value)}
-            className="items-center rounded-control border border-line bg-ink/[0.07] px-2 text-sm has-checked:border-accent"
+            className="items-center rounded-control border border-line bg-field px-2 text-sm has-checked:border-accent"
           >
             {t.days(Number(value))}
           </Choice>

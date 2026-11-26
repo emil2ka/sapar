@@ -35,7 +35,7 @@ export function PlaceList({ places, pack, selectedId, onSelect }: PlaceListProps
           <h2 id={`places-${group.kind}`} className="text-lg font-semibold">
             {titles[group.kind]}
           </h2>
-          <ul ref={glassRef} data-glass="pane" className="glass mt-3 divide-y divide-line overflow-hidden rounded-[1.75rem]">
+          <ul ref={glassRef} data-glass="sheet" className="glass mt-3 divide-y divide-line overflow-hidden rounded-[1.75rem]">
             {group.places.map((poi) => (
               <li key={poi.id}>
                 <PlaceRow

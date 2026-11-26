@@ -68,7 +68,7 @@ export function TripSheet({ expanded, onExpandedChange, top, children }: TripShe
   return (
     <section
       ref={glassRef}
-      data-glass="pane"
+      data-glass={open ? "sheet" : "pane"}
       aria-label={t.sheetLabel}
       style={wide ? undefined : { height }}
       className={cx(

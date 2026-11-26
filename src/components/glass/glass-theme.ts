@@ -5,12 +5,16 @@
 import type { ScenePhase } from "@/components/scene/phase";
 import type { GlassShape } from "./liquid-engine";
 
-/** `pane` and `bar` lie over the scene, the rest lie over a pane. */
-export type GlassKind = "pane" | "bar" | "solid" | "accent" | "ghost" | "lens";
+/**
+ * `pane`, `sheet` and `bar` lie over the scene, the rest lie over a pane. `sheet` is the dense material
+ * for content (forms, lists, long text): glass only at the rim, nearly solid inside, as Apple keeps
+ * content readable. `pane` is clear glass for short things over the scene.
+ */
+export type GlassKind = "pane" | "sheet" | "bar" | "solid" | "accent" | "ghost" | "lens";
 export const CONTROL_KINDS: ReadonlySet<GlassKind> = new Set(["solid", "accent", "ghost", "lens"]);
 
 type Rgba = readonly [number, number, number, number];
-type Theme = { mul: Rgba; pane: Rgba; paneLook: Rgba; bar: Rgba; ghost: Rgba; shadow: number; light: boolean };
+type Theme = { mul: Rgba; pane: Rgba; paneLook: Rgba; bar: Rgba; ghost: Rgba; sheet: Rgba; shadow: number; light: boolean };
 
 export function rgb(hex: string, alpha = 1): Rgba {
   const h = hex.trim().replace("#", "");
@@ -26,6 +30,7 @@ const EVENING: Theme = {
   paneLook: [1.5, 0.74, 0.3, 1],
   bar: rgb("#0b2a5c", 0.24),
   ghost: rgb("#ffffff", 0.1),
+  sheet: rgb("#0c1a2e", 0.88),
   shadow: 0.26,
   light: false,
 };
@@ -35,6 +40,7 @@ const DAY: Theme = {
   paneLook: [1.05, 1.03, 0.4, 0.45],
   bar: rgb("#f4faff", 0.44),
   ghost: rgb("#ffffff", 0.4),
+  sheet: rgb("#f6f9fc", 0.9),
   shadow: 0.14,
   light: true,
 };
@@ -44,6 +50,7 @@ const NIGHT: Theme = {
   paneLook: [1.5, 0.82, 0.35, 1],
   bar: rgb("#0b2060", 0.28),
   ghost: rgb("#dce6ff", 0.1),
+  sheet: rgb("#0b1a3e", 0.88),
   shadow: 0.32,
   light: false,
 };
@@ -65,6 +72,15 @@ export function shapeOf(kind: GlassKind, box: GlassShape["box"], radius: number,
       const bezel = Math.min(28, box[3] * 0.27);
       return { box, par: [r, bezel, bezel * 3.15, 1.45], tint: theme.pane, look: theme.paneLook, more: [theme.shadow, 10, 30, 0.62], mul: theme.mul };
     }
+    case "sheet":
+      return {
+        box,
+        par: [r, 16, 40, 2.6],
+        tint: theme.sheet,
+        look: [1.15, theme.light ? 1.02 : 0.9, 0.55, 0.35],
+        more: [theme.shadow, 10, 30, 0.8],
+        mul: [1, 1, 1, 0.05],
+      };
     case "bar": {
       const [a, b, c, d] = theme.mul;
       return {

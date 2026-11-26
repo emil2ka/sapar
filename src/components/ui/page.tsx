@@ -23,7 +23,7 @@ export function Page({ title, children, className, scene = "region", panel = tru
       <div className={cx("mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-12 lg:py-12", className)}>
         <h1 className="px-2 text-3xl font-light tracking-tight text-balance lg:px-0 lg:text-5xl">{title}</h1>
         {panel ? (
-          <div ref={glassRef} data-glass="pane" className="glass mt-6 rounded-[2rem] p-5 sm:p-7">
+          <div ref={glassRef} data-glass="sheet" className="glass mt-6 rounded-[2rem] p-5 sm:p-7">
             {children}
           </div>
         ) : (

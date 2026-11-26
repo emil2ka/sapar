@@ -102,7 +102,7 @@ export function PlannerForm({ interests }: { interests: readonly Interest[] }) {
 
   return (
     <Page title={t.title} panel={false}>
-      <form ref={glassRef} data-glass="pane" noValidate onSubmit={handleSubmit} className="glass max-w-2xl rounded-[2rem] p-5 sm:p-7">
+      <form ref={glassRef} data-glass="sheet" noValidate onSubmit={handleSubmit} className="glass max-w-2xl rounded-[2rem] p-5 sm:p-7">
         <nav aria-label={t.stepsLabel}>
           <ol className="grid grid-cols-3 gap-2">
             {steps.map((name, index) => (
