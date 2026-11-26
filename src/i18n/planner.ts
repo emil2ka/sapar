@@ -62,6 +62,10 @@ export const plannerMessages = defineMessages(
     dailyMinutes: "Время в день на дорогу и места",
     dailyHint: (from: string, to: string) => `Каждый день с ${from} до ${to}.`,
     dailyHintNextDay: (from: string, to: string) => `Каждый день с ${from} до ${to} следующего дня.`,
+    nightDriving: "Дорога в темноте",
+    nightDrivingAllow: "Можно",
+    nightDrivingAvoid: "Лучше избегать",
+    nightDrivingForbid: "Нельзя",
 
     // Step 2
     budgetKzt: "Бюджет на всю группу, ₸",
@@ -210,6 +214,10 @@ export const plannerMessages = defineMessages(
     dailyMinutes: "Жол мен орындарға күндік уақыт",
     dailyHint: (from: string, to: string) => `Күн сайын ${from}–${to} аралығында.`,
     dailyHintNextDay: (from: string, to: string) => `Күн сайын ${from}–${to} аралығында, соңы келесі күні.`,
+    nightDriving: "Қараңғыда жол жүру",
+    nightDrivingAllow: "Болады",
+    nightDrivingAvoid: "Болмағаны жақсы",
+    nightDrivingForbid: "Болмайды",
 
     budgetKzt: "Бүкіл топқа бюджет, ₸",
     reserveKzt: "Резерв, ₸",

@@ -14,6 +14,7 @@ import { composeBreakdown, fitsBudget, poiFeeKzt, routeNodeOf, transferCostKzt, 
 import { deriveEventEffects } from "./events";
 import { DAY_START_MINUTE, searchFromSeed, WARNING } from "./optimizer";
 import { validatePack } from "./pack";
+import { canonicalJson } from "./relay";
 import { TripInputSchema, TripSchema } from "./schemas";
 import type { Edge, Expense, Plan, RegionPack, Stop, TravelEvent, Trip, TripInput } from "./types";
 
@@ -137,8 +138,9 @@ export function tripFingerprint(trip: Trip): string {
   const expenses = [...trip.expenses]
     .sort((a, b) => a.id.localeCompare(b.id))
     .map((e) => [e.id, e.category, e.amountKzt]);
+  // Canonical: a trip read back from storage keeps its meaning but not always its key order.
   return hash(
-    JSON.stringify([
+    canonicalJson([
       trip.activePlan.revision,
       trip.activePlan.id,
       trip.currentPoiId,

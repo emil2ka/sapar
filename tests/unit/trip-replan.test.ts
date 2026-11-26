@@ -121,16 +121,14 @@ describe("review", () => {
   });
 
   it("KNOWN CORE ISSUE: starting the day at tonight's base makes the core's diff wrong; the review says so", () => {
-    // Day 1 of the economy plan ends in Almaty, where it starts. The core counts that night as reached,
-    // reports no_route_change, and drops all three places. Once B fixes it this test fails: expect `true` then.
-    const trip = demoTrip({ profile: "economy" }, BUILT_PACK);
+    // Day 1 of this plan ends in Almaty, where it starts. The core takes that night for reached: the route
+    // it returns is the same, yet its diff calls Big Almaty Lake added. Once B fixes it, expect `true` here.
+    const trip = demoTrip({ profile: "economy", requiredPoiIds: ["charyn"], days: 3, dailyMinutes: 720, startDate: "2026-06-20" }, BUILT_PACK);
+    expect(trip.activePlan.stops.some((stop) => stop.day === 1 && stop.poiId === "almaty")).toBe(true);
     const proposal = propose(trip, {}, [], BUILT_PACK);
     const review = reviewProposal(trip, proposal, BUILT_PACK);
     expect(review.coreDiffReliable).toBe(false);
-    if (proposal.diff.reasonCodes.includes("no_route_change") && proposal.plan.stops.length < trip.activePlan.stops.length) {
-      expect(review.kind).toBe("changed");
-      expect(review.removedPoiIds.length).toBeGreaterThan(0);
-    }
+    expect(review).toMatchObject({ kind: "same", addedPoiIds: [], removedPoiIds: [] });
   });
 });
 
@@ -150,10 +148,11 @@ describe("failures", () => {
     expect(fail(demoTrip(), {}, [], { ...PACK, version: "demo-9" })).toEqual({ kind: "pack_version" });
   });
 
-  it("KNOWN CORE LIMIT: past the daily limit on the last day is explained as such", () => {
+  it("past the daily limit on the last day: the core gives the road home instead of a failure", () => {
     const trip: Trip = { ...demoTrip({ budgetKzt: 200_000 }), currentPoiId: "charyn", currentDay: 3, currentMinute: 19 * 60, visitedPoiIds: ["charyn"] };
     expect(isPastDailyLimit(trip, PACK)).toBe(true);
-    expect(fail(trip)).toEqual({ kind: "past_daily_limit", lastDay: true, limitMinute: 480 + 600 });
+    const result = replan(trip, PACK, [], {}, NOW);
+    expect(result.ok && result.proposal.diff.reasonCodes).toContain("emergency_route_home");
   });
 
   it("does not blame the clock when there is time left", () => {

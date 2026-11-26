@@ -6,7 +6,7 @@ import { DEMO_PACK } from "@/data/fixtures/almaty-demo";
 import { DEMO_NOW, DEMO_TRIP_INPUT } from "@/data/fixtures/demo-trip-input";
 import { createTrip, planTrip } from "@/domain/planner";
 import { RegionPackSchema } from "@/domain/schemas";
-import type { Profile, RegionPack, Trip, TripInput } from "@/domain/types";
+import type { Profile, RegionPack, Stop, Trip, TripInput } from "@/domain/types";
 
 export const NOW = DEMO_NOW;
 export const BUILT_PACK: RegionPack = RegionPackSchema.parse(JSON.parse(readFileSync("public/packs/almaty/pack.json", "utf8")));
@@ -21,6 +21,24 @@ export function plannedTrip(input: Partial<TripInput> = {}, pack: RegionPack = B
 
 /** The jury's plan: day 2 drives Charyn 14:50 → Esik 17:55. */
 export const juryTrip = () => plannedTrip({ requiredPoiIds: ["charyn", "kolsai-1"] });
+
+/** Spends the first night in Almaty, which is also where the trip ends. */
+export const nightAtHomeTrip = () => plannedTrip({ profile: "economy", days: 3, dailyMinutes: 720, startDate: "2026-06-20" });
+
+/**
+ * Day 1 Medeu and the night at home in Almaty, day 2 nothing but that night, day 3 Kok-Tobe. The planner
+ * now avoids idle days, so this shape is written out by hand, with the times of the built pack's roads.
+ */
+export function homeDayTrip(): Trip {
+  const trip = plannedTrip({ profile: "economy" });
+  const stops: Stop[] = [
+    { poiId: "medeu", day: 1, arrivalMinute: 508, departureMinute: 598, status: "planned" },
+    { poiId: "almaty", day: 1, arrivalMinute: 628, departureMinute: 1920, status: "planned" },
+    { poiId: "almaty", day: 2, arrivalMinute: 480, departureMinute: 1920, status: "planned" },
+    { poiId: "kok-tobe", day: 3, arrivalMinute: 493, departureMinute: 583, status: "planned" },
+  ];
+  return { ...trip, activePlan: { ...trip.activePlan, stops } };
+}
 
 /** Marks the next stop visited `times` times. */
 export function advance(trip: Trip, times: number, pack: RegionPack = BUILT_PACK): Trip {

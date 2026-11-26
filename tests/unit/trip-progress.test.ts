@@ -7,6 +7,7 @@ import { DEMO_NOW as NOW, DEMO_TRIP_INPUT } from "@/data/fixtures/demo-trip-inpu
 import { createTrip, planTrip } from "@/domain/planner";
 import { RegionPackSchema } from "@/domain/schemas";
 import type { RegionPack, Trip, TripInput } from "@/domain/types";
+import { homeDayTrip } from "./resilience-fixtures";
 
 const BUILT_PACK: RegionPack = RegionPackSchema.parse(JSON.parse(readFileSync("public/packs/almaty/pack.json", "utf8")));
 const LATER = "2026-12-06T03:00:00Z";
@@ -33,7 +34,7 @@ describe("stop states", () => {
   });
 
   it("starting the day in the town where it ends does not end the day", () => {
-    const trip = demoTrip({ profile: "economy" }, BUILT_PACK);
+    const trip = homeDayTrip();
     const night = trip.activePlan.stops.findIndex((s) => s.day === 1 && s.poiId === "almaty");
     expect(night).toBeGreaterThan(0); // day 1 ends where it started
     const states = stopStates(trip, BUILT_PACK);
@@ -43,7 +44,7 @@ describe("stop states", () => {
   });
 
   it("a day with nothing but the night is at its night from the morning", () => {
-    const trip = demoTrip({ profile: "economy" }, BUILT_PACK);
+    const trip = homeDayTrip();
     const second = trip.activePlan.stops.findIndex((s) => s.day === 2);
     expect(stopStates({ ...trip, currentDay: 2 }, BUILT_PACK)[second]).toBe("here");
   });

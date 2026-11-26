@@ -3,7 +3,7 @@ import { planDayChains, type ChainNode, type DayChain } from "@/components/resil
 import { ALL_LIMITS, computeSlack, departureAfterVisit, latestDeparture, projectLegs } from "@/components/resilience/engine/slack";
 import { DAY_START_MINUTE } from "@/domain/optimizer";
 import type { RegionPack } from "@/domain/types";
-import { BUILT_PACK, juryTrip, manyTrips, plannedTrip } from "./resilience-fixtures";
+import { BUILT_PACK, homeDayTrip, juryTrip, manyTrips } from "./resilience-fixtures";
 
 const TRIPS = manyTrips();
 const plain = (poiId: string, visitMinutes = 60, windows: ChainNode["windows"] = null): ChainNode => ({ poiId, stopIndex: null, visitMinutes, windows });
@@ -125,9 +125,14 @@ describe("computeSlack on the jury's plan", () => {
     const rows = computeSlack({ ...trip.activePlan, stops }, trip.input, BUILT_PACK);
     expect(rows.some((row) => row.poiId === "kok-tobe")).toBe(false);
 
-    // Economy stays in Almaty from the evening of day 1 to the end.
-    const home = plannedTrip({ profile: "economy" });
-    expect(computeSlack(home.activePlan, home.input, BUILT_PACK).every((row) => row.day === 1 && row.poiId !== "almaty")).toBe(true);
+    // Day 2 is spent at home: the night before it has no road to leave by.
+    const home = homeDayTrip();
+    const days = computeSlack(home.activePlan, home.input, BUILT_PACK).map((row) => [row.poiId, row.day]);
+    expect(days).toEqual([
+      ["medeu", 1],
+      ["almaty", 2],
+      ["kok-tobe", 3],
+    ]);
   });
 
   it("leaves out stops whose road is missing from the pack instead of guessing it", () => {

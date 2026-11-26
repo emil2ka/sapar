@@ -1,9 +1,10 @@
 import { DAY_START_MINUTE } from "@/domain/optimizer";
+import type { NightDriving } from "@/domain/types";
 import { formatClock, formatDuration } from "@/i18n/format";
 import type { PlannerText } from "@/i18n/planner";
 import { useLocale } from "@/i18n/use-locale";
 import { Choice, FieldErrorText, SelectField, TextField } from "./fields";
-import { DAILY_MINUTE_OPTIONS, DAY_OPTIONS } from "./form-model";
+import { DAILY_MINUTE_OPTIONS, DAY_OPTIONS, NIGHT_DRIVING_OPTIONS } from "./form-model";
 import { PackNotice, type PackView } from "./pack-notice";
 import { fieldId, type StepProps } from "./step-props";
 
@@ -65,6 +66,15 @@ export function StepTrip({ t, draft, errorFor, change, reveal, pack }: StepProps
         onChange={(value) => change("dailyMinutes", value)}
         error={errorFor("dailyMinutes")}
       />
+
+      <SelectField
+        id={fieldId("nightDriving")}
+        label={t.nightDriving}
+        value={draft.nightDriving}
+        options={NIGHT_DRIVING_OPTIONS.map((value) => ({ value, label: nightDrivingLabel(t, value) }))}
+        onChange={(value) => change("nightDriving", NIGHT_DRIVING_OPTIONS.find((option) => option === value) ?? draft.nightDriving)}
+        error={errorFor("nightDriving")}
+      />
     </div>
   );
 }
@@ -93,6 +103,10 @@ function DaysField({ t, draft, errorFor, change }: Pick<StepProps, "t" | "draft"
       {error ? <FieldErrorText id={errorId} text={error} /> : null}
     </fieldset>
   );
+}
+
+function nightDrivingLabel(t: PlannerText, value: NightDriving): string {
+  return { allow: t.nightDrivingAllow, avoid: t.nightDrivingAvoid, forbid: t.nightDrivingForbid }[value];
 }
 
 /** A select always has its current value among the options, even one the data no longer offers. */

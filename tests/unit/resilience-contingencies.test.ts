@@ -9,7 +9,7 @@ import { fitsBudget } from "@/domain/costs";
 import { acceptProposal, replan, tripFingerprint } from "@/domain/planner";
 import { PlanSchema } from "@/domain/schemas";
 import type { TravelEvent, Trip } from "@/domain/types";
-import { advance, BUILT_PACK, juryTrip, manyTrips, NOW, plannedTrip, withExpense } from "./resilience-fixtures";
+import { advance, BUILT_PACK, juryTrip, manyTrips, nightAtHomeTrip, NOW, withExpense } from "./resilience-fixtures";
 
 const TRIPS = manyTrips();
 
@@ -48,7 +48,7 @@ describe("computeContingencies on the jury's plan", () => {
 
   it("releases only the required place it is about", () => {
     const charyn = computeContingencies(juryTrip(), BUILT_PACK, [], NOW).find((row) => row.poiId === "charyn");
-    expect(charyn?.proposal?.changes).toEqual({ releaseRequiredPoiIds: ["charyn"] });
+    expect(charyn?.proposal?.changes).toEqual({ avoidPoiIds: ["charyn"], releaseRequiredPoiIds: ["charyn"] });
     expect(charyn?.proposal?.plan.stops.map((stop) => stop.poiId)).toContain("kolsai-1");
   });
 
@@ -58,7 +58,7 @@ describe("computeContingencies on the jury's plan", () => {
   });
 
   it("does not claim an answer for a town that is also the end of the trip", () => {
-    const trip = plannedTrip();
+    const trip = nightAtHomeTrip();
     const targets = contingencyTargets(trip, BUILT_PACK);
     expect(targets.uncheckedNights).toEqual(["almaty"]);
     expect(computeContingencies(trip, BUILT_PACK, [], NOW).some((row) => row.poiId === "almaty")).toBe(false);
@@ -176,18 +176,17 @@ describe("planBView", () => {
     expect(view.baselineChanges).toBe(false);
     expect(view.baselineFailed).toBe(false);
     const charyn = view.places.find((row) => row.source.poiId === "charyn");
-    expect(charyn).toMatchObject({ droppedPoiIds: [], addedPoiIds: ["bartogay"], delta: { costKzt: -285, driveMin: 139 } });
+    expect(charyn).toMatchObject({ droppedPoiIds: [], addedPoiIds: ["bartogay"], delta: { costKzt: -735, driveMin: 115 } });
     const esik = view.nights.find((row) => row.source.poiId === "esik");
     expect(esik?.nightChanges.length).toBeGreaterThan(0);
   });
 
   it("does not call an empty road home a plan B", async () => {
-    // Economy drops every place at any recompute: a known issue of the core, shown as it is.
-    const trip = plannedTrip({ profile: "economy" });
+    // At Kok-Tobe on the last day only Medeu is left: without it there is nothing but the road home.
+    const trip = advance(juryTrip(), 7);
     const view = planBView(trip, BUILT_PACK, await reportOf(trip));
-    expect(view.summary.places).toEqual({ total: 3, withPlanB: 0, onlyByRelease: 0, roadOnly: 3 });
-    expect(view.baselineChanges).toBe(true);
-    expect(view.places.every((row) => row.delta === null)).toBe(true);
+    expect(view.summary.places).toEqual({ total: 1, withPlanB: 0, onlyByRelease: 0, roadOnly: 1 });
+    expect(view.places[0]).toMatchObject({ kind: "road_only", placesAhead: 0 });
   });
 
   it("says when the route cannot be recomputed at all", async () => {

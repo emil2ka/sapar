@@ -5,7 +5,8 @@
 import { z } from "zod";
 import { DEMO_TRIP_INPUT } from "@/data/fixtures/demo-trip-input";
 import { fixedTripCostsKzt } from "@/domain/costs";
-import { TripInputSchema } from "@/domain/schemas";
+import { DEFAULT_NIGHT_DRIVING } from "@/domain/daylight";
+import { NightDrivingSchema, TripInputSchema } from "@/domain/schemas";
 import type { TripInput } from "@/domain/types";
 import type { PlaceOptions } from "./places";
 
@@ -16,6 +17,7 @@ export const PlannerDraftSchema = z.object({
   days: z.string(),
   people: z.string(),
   dailyMinutes: z.string(),
+  nightDriving: NightDrivingSchema,
   budgetKzt: z.string(),
   reserveKzt: z.string(),
   fuelPriceKztPerL: z.string(),
@@ -29,7 +31,7 @@ export type PlannerDraft = z.infer<typeof PlannerDraftSchema>;
 export type DraftField = keyof PlannerDraft;
 
 export const STEP_FIELDS = [
-  ["startId", "endId", "startDate", "days", "people", "dailyMinutes"],
+  ["startId", "endId", "startDate", "days", "people", "dailyMinutes", "nightDriving"],
   [
     "budgetKzt",
     "reserveKzt",
@@ -149,6 +151,7 @@ export function parseDraft(draft: PlannerDraft, places: PlaceOptions | null): Pa
     interests: draft.interests,
     requiredPoiIds: selectedRequired(draft, places),
     dailyMinutes: value("dailyMinutes"),
+    nightDriving: draft.nightDriving,
     fuelPriceKztPerL: value("fuelPriceKztPerL"),
     consumptionLPer100Km: value("consumptionLPer100Km"),
     foodPerPersonDayKzt: value("foodPerPersonDayKzt"),
@@ -201,6 +204,8 @@ export const DAY_OPTIONS: readonly string[] = [1, 2, 3, 4, 5, 6, 7]
   .map(String);
 
 /** Every half hour the schema allows, in minutes. */
+export const NIGHT_DRIVING_OPTIONS = NightDrivingSchema.options;
+
 export const DAILY_MINUTE_OPTIONS: readonly string[] = Array.from({ length: 48 }, (_, i) => (i + 1) * 30)
   .filter((minutes) => TripInputSchema.shape.dailyMinutes.safeParse(minutes).success)
   .map(String);
@@ -213,6 +218,7 @@ export function draftFromInput(input: TripInput): PlannerDraft {
     days: String(input.days),
     people: String(input.people),
     dailyMinutes: String(input.dailyMinutes),
+    nightDriving: input.nightDriving ?? DEFAULT_NIGHT_DRIVING,
     budgetKzt: groupDigits(String(input.budgetKzt)),
     reserveKzt: groupDigits(String(input.reserveKzt)),
     fuelPriceKztPerL: groupDigits(String(input.fuelPriceKztPerL)),

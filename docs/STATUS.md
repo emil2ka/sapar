@@ -13,6 +13,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | FE02 (E2) | REVIEW (not merged) | own branch | — | real trip store waits for N4 |
 | FE03 (E3) | REVIEW (not merged) | own branch | — | — |
 | Design (glass) | REVIEW | main cd8d3bb | typecheck, lint, build, build:static OK; vitest 1522/1554, the 32 failures are the old ones from the updated core (2026-11-26); all sections on glass, map slots wired (E3/E9) | report outbox and relay events still in memory (E6/E7 → N5/N7 not wired) |
+| Tests after core N2/N8/N9 | REVIEW | local, not pushed | vitest 1554/1554, typecheck, lint, build:static OK (2026-11-26). Planner form sends `nightDriving` (select «Дорога в темноте»); plan B takes a place out the way the sheet does (avoid + release), so the panel and the sheet give the same route; tests that leaned on the old economy plan (idle day at home, night in Almaty) use hand-written or matching trips | — |
 
 ## Backend (B)
 | ID | State | Commit | Tests | Blocker |
@@ -38,6 +39,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 ## Shared decisions
 - 2026-11-25: B created the Next.js scaffold (Next 16.4, React 19.3, Tailwind 4, pnpm 10, Zod 4, Vitest 5) because the repo was empty and B01 needed it. A owns package.json/config from here on; B requests dependencies here.
 - 2026-11-25: Team works directly on `main` (no feature branches/PRs). Pull with rebase before every push; never force-push.
+- 2026-11-26 (A, for B to look at): `tripFingerprint` in `src/domain/replan.ts` now hashes `canonicalJson` (from `relay.ts`) instead of `JSON.stringify`. A trip read back through `TripSchema` gets its input keys in schema order (`nightDriving` moves), so the same trip had another fingerprint and every accept answered `stale_revision`. Still open in the core: a day that ends where it starts (economy, 3 d, 720 min, 2026-06-20, [charyn]) gives a diff that calls Big Almaty Lake added for an unchanged route (test "KNOWN CORE ISSUE" in `trip-replan.test.ts`).
 
 - 2026-11-25 (B, pending A review): contract extensions from INTEGRATION.md §2 implemented as `Edge.id` (`${from}__${to}`), `RegionPack.overnightBaseIds`, `RegionPack.geometryAssetUrl` (GeoJSON FeatureCollection, features keyed by `Edge.geometryId`). Types are inferred from Zod in `src/domain/schemas.ts`; import types from `@/domain/types`, contracts from `@/domain/contracts`.
 

@@ -1,9 +1,10 @@
 /**
  * TEMPORARY: contract of PLAN §3, written by A until B moves it to `src/domain/resilience.ts` (N8).
  *
- * Plan B for every place still ahead: one place at a time is assumed closed and the real
- * `planner.replan` answers what happens then. There is no second optimizer here. The assumed closure
- * lives in memory for the length of one call; it is never a real event, never shown and never stored.
+ * Plan B for everything still ahead: one place at a time leaves the route (see `placeCase`), or one
+ * town at a time is assumed to have nowhere to stay, and the real `planner.replan` answers what happens
+ * then. There is no second optimizer here. An assumed closure lives in memory for the length of one
+ * call; it is never a real event, never shown and never stored.
  */
 import type { FailureCode, Proposal, ReplanChanges, ReplanResult } from "@/domain/contracts";
 import { EVENT_TTL_MINUTES } from "@/domain/events";
@@ -89,18 +90,19 @@ export function* contingencySteps(trip: Trip, pack: RegionPack, events: readonly
 
 type CaseArgs = [trip: Trip, pack: RegionPack, events: readonly TravelEvent[], now: string, poiId: string];
 
+/**
+ * The place leaves the route the way the traveler takes it out in the recompute sheet: avoided, and released
+ * if it was required. So the panel promises exactly the route that accepting it gives. A closure event would
+ * also shut what starts from the place (the gondola from Medeu, the jeep from Saty) and answer differently.
+ */
 function placeCase(...[trip, pack, events, now, poiId]: CaseArgs): ContingencyCase {
   const required = trip.input.requiredPoiIds.includes(poiId);
-  const replan = (changes: ReplanChanges) => planner.replan(trip, pack, [...events, assumedClosure(poiId, now)], changes, now);
+  const changes: ReplanChanges = required ? { avoidPoiIds: [poiId], releaseRequiredPoiIds: [poiId] } : { avoidPoiIds: [poiId] };
+  const result = planner.replan(trip, pack, [...events], changes, now);
   const base = { poiId, kind: "place" as const, days: plannedDays(trip, pack, poiId, "place"), required };
-
-  const kept = replan({});
-  if (kept.ok) return { ...base, outcome: "ok", proposal: kept.proposal, failure: null };
-  if (!required) return { ...base, outcome: "none", proposal: null, failure: kept.code };
-  const released = replan({ releaseRequiredPoiIds: [poiId] });
-  return released.ok
-    ? { ...base, outcome: "drops_required", proposal: released.proposal, failure: null }
-    : { ...base, outcome: "none", proposal: null, failure: released.code };
+  return result.ok
+    ? { ...base, outcome: required ? "drops_required" : "ok", proposal: result.proposal, failure: null }
+    : { ...base, outcome: "none", proposal: null, failure: result.code };
 }
 
 function nightCase(...[trip, pack, events, now, poiId]: CaseArgs): ContingencyCase {

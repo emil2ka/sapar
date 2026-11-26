@@ -69,8 +69,7 @@ describe("departureView on the jury's plan", () => {
   });
 
   it("has nothing to say on a day at home that is the last one", () => {
-    const economy = plannedTrip({ profile: "economy" });
-    const atHome = advance(economy, 99);
+    const atHome = at(advance(TRIP, 99), "almaty", TRIP.input.days, 1200);
     expect(["finished", "nothing_to_drive"]).toContain(departureView(atHome, BUILT_PACK, ELSEWHEN).kind);
   });
 });
