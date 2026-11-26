@@ -3,37 +3,41 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { glassRef } from "@/components/glass/glass-registry";
+import { usePackGeometry } from "@/components/map/use-pack-geometry";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { departureView } from "@/components/resilience/departure";
 import { SceneBackdrop } from "@/components/scene/scene-backdrop";
+import type { SceneRoute } from "@/components/scene/scene-route";
 import { useScenePhase } from "@/components/scene/use-scene-phase";
 import { useChrome } from "@/components/shell/use-chrome";
 import { useNow, useTrips } from "@/components/trip/use-trip";
 import { placeNames } from "@/components/trip/place-names";
+import { buildTimeline } from "@/components/trip/trip-progress";
 import { formatClock } from "@/i18n/format";
 import { landingMessages } from "@/i18n/landing";
 import { tripScreenMessages } from "@/i18n/trip-screen";
-import { useMessages } from "@/i18n/use-locale";
+import { useLocale, useMessages } from "@/i18n/use-locale";
+import { placeForms } from "@/i18n/place-forms";
 
-/** One screen over the region at the light of this hour; the text lies on solid cards, glass only on buttons. */
+/** One screen over the region at the light of this hour, as in the approved mockup. */
 export function Landing() {
   const t = useMessages(landingMessages);
   const phase = useScenePhase();
+  const trip = useActiveTrip();
   useChrome("float");
 
   return (
     <section className="relative -mb-[calc(6rem+env(safe-area-inset-bottom))] flex min-h-dvh flex-col lg:mb-0">
       <div className="fixed inset-0 overflow-hidden">
-        <SceneBackdrop scene="region" phase={phase} />
+        <SceneBackdrop scene="region" phase={phase} route={trip?.route ?? null} />
       </div>
       <h1 className="relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-12 lg:pt-36 lg:text-7xl">
         {t.title}
       </h1>
       <div className="relative mt-auto flex flex-col gap-3 px-3 pt-16 pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:max-w-xl lg:px-12 lg:pb-12">
-        <ActiveTrip />
-        <div className="card px-6 pt-6 pb-5">
+        {trip ? <ActiveTrip trip={trip} /> : null}
+        <div ref={glassRef} data-glass="pane" className="glass rounded-[2.5rem] px-6 pt-6 pb-5">
           <p className="text-[1.0625rem] leading-relaxed">{t.lead}</p>
-          <p className="mt-2 text-sm text-mute">{t.demoNote}</p>
           <div className="mt-5 flex gap-2.5">
             <Link ref={glassRef} data-glass="solid" href="/plan" className="glass flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-center rounded-full px-3 text-[1.0625rem] font-semibold whitespace-nowrap">
               {t.start}
@@ -48,25 +52,50 @@ export function Landing() {
   );
 }
 
-/** The trip under way, if there is one: its next departure deadline. Hidden otherwise. */
-function ActiveTrip() {
+type ActiveTripView = { id: string; day: number; days: number; label: string; time: string; route: SceneRoute | null };
+
+/** The most recent trip with a departure ahead: its deadline for the card, its whole road for the scene. */
+function useActiveTrip(): ActiveTripView | null {
   const t = useMessages(tripScreenMessages);
+  const locale = useLocale();
   const trips = useTrips();
   const { state } = useRegionPack();
   const pack = state.status === "ready" ? state.pack : null;
+  const { geometry } = usePackGeometry(pack?.geometryAssetUrl ?? null, pack?.version ?? "");
   const now = useNow();
   const trip = trips.status === "ready" ? [...trips.value].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0] : undefined;
   const view = useMemo(() => (trip && pack ? departureView(trip, pack, now) : null), [trip, pack, now]);
+  const route = useMemo<SceneRoute | null>(() => {
+    if (!trip || !pack || !geometry) return null;
+    const lines = buildTimeline(trip.activePlan, trip.input, pack).flatMap((day) =>
+      [...day.stops.map((item) => item.leg), day.finish?.leg ?? null].flatMap((leg) => {
+        const line = leg?.edge ? geometry.lines.get(leg.edge.geometryId) : undefined;
+        return line ? [line] : [];
+      }),
+    );
+    return lines.length > 0 ? { lines, stops: [] } : null;
+  }, [trip, pack, geometry]);
   if (!trip || !pack || view?.kind !== "ready" || view.current.leaveBy === null) return null;
-  const nameOf = placeNames(pack);
+  const from = placeForms(view.current.poiId, locale)?.from;
+  const label = from ? t.leaveFrom(from) : t.leavePlace(placeNames(pack)(view.current.poiId));
+  return { id: trip.id, day: view.day, days: trip.input.days, label, time: formatClock(view.current.leaveBy.latestMin), route };
+}
 
+/** The trip under way: its next departure deadline. */
+function ActiveTrip({ trip }: { trip: ActiveTripView }) {
+  const t = useMessages(tripScreenMessages);
   return (
-    <Link href={`/trip?id=${encodeURIComponent(trip.id)}`} className="card grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-6">
+    <Link
+      ref={glassRef}
+      data-glass="pane"
+      href={`/trip?id=${encodeURIComponent(trip.id)}`}
+      className="glass grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[2.125rem] px-6"
+    >
       <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="text-sm text-mute">{t.onTheWay(view.day, trip.input.days)}</span>
-        <span className="truncate text-[1.0625rem] font-medium">{t.leaveFrom(nameOf(view.current.poiId))}</span>
+        <span className="text-sm text-mute">{t.onTheWay(trip.day, trip.days)}</span>
+        <span className="text-[1.0625rem] leading-snug font-medium text-balance">{trip.label}</span>
       </span>
-      <span className="figure text-5xl text-glow">{formatClock(view.current.leaveBy.latestMin)}</span>
+      <span className="figure text-5xl text-glow [[data-sky=day]_&]:text-accent [[data-sky=dawn]_&]:text-accent">{trip.time}</span>
     </Link>
   );
 }
