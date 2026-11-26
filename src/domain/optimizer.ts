@@ -14,11 +14,12 @@
  * was found, the result is `search_exhausted`, not `infeasible`.
  */
 import type { Failure, PlanResult } from "./contracts";
-import { composeBreakdown, fitsBudget, fixedTripCostsKzt, fuelCostKzt, poiFeeKzt, sumParts, ZERO_COST, type CostParts } from "./costs";
+import { composeBreakdown, fitsBudget, fixedTripCostsKzt, poiFeeKzt, suffixFuelKzt, sumParts, transferCostKzt, ZERO_COST, type CostParts } from "./costs";
+import { DEFAULT_NIGHT_DRIVING, sunTimes, tripDate } from "./daylight";
 import { deriveEventEffects, type EventEffects } from "./events";
 import { validatePack } from "./pack";
 import { TripInputSchema } from "./schemas";
-import type { Edge, POI, Plan, Profile, RegionPack, Stop, TravelEvent, TripInput } from "./types";
+import type { Edge, NightDriving, POI, Plan, Profile, RegionPack, Stop, TravelEvent, TripInput } from "./types";
 
 export const DAY_START_MINUTE = 8 * 60;
 export const BEAM_WIDTH = 60;
@@ -40,7 +41,40 @@ export const WARNING = {
   openingHoursUnknown: "opening_hours_unknown",
   unverifiedClosure: "unverified_closure",
   demoData: "demo_data",
+  /** A traveler reported a wait; it is added to the visit. */
+  waitReported: "wait_reported",
+  /** A traveler reported a higher price; it is used as the fee estimate. */
+  priceReported: "price_reported",
+  /** Emergency route home that breaks the daily limit (replan only). */
+  overDailyLimit: "over_daily_limit",
+  /** Price/duration of a transfer (jeep, gondola) is a demo estimate. */
+  transferEstimate: "transfer_estimate",
+  /** Emergency route home that does not fit the budget with reserve (replan only). */
+  overBudget: "over_budget",
+  /** A leg ends after sunset (nightDriving "avoid" or "allow"). */
+  nightDriving: "night_driving",
 } as const;
+
+/** Score penalty per hour driven after sunset when nightDriving is "avoid" (tunable, not validated). */
+export const NIGHT_DRIVING_PENALTY_PER_HOUR = 0.15;
+
+/** Score penalty per day with no attraction (tunable product weight, not validated). */
+export const IDLE_DAY_PENALTY = 0.1;
+
+/**
+ * Search knobs. Production always uses the defaults; `/lab` uses an unbounded, unpruned search on
+ * small instances as an exact reference to measure the beam's optimality gap.
+ */
+export type SearchOptions = {
+  beamWidth?: number;
+  maxExpansions?: number;
+  /** Drop states dominated within the same day/node/visited set (default true). */
+  pruneDominated?: boolean;
+  /** Called once with search statistics; `capped` means the result is best-so-far, not exhaustive. */
+  onStats?: (stats: SearchStats) => void;
+};
+
+export type SearchStats = { expansions: number; capped: boolean; cut: boolean };
 
 type SearchState = {
   day: number;
@@ -53,6 +87,9 @@ type SearchState = {
   distanceM: number;
   driveMinutes: number;
   feesKzt: number;
+  transferKzt: number;
+  /** Minutes driven after sunset (at the leg's destination). */
+  nightDriveMin: number;
   warnings: string[];
   done: boolean;
 };
@@ -68,6 +105,8 @@ export type SearchSeed = {
   excludedPoiIds: string[];
   requiredPoiIds: string[];
   committed: CostParts;
+  /** Value of fuel already in the tank (prepaid liters not yet burned); reduces suffix fuel, never below 0. */
+  fuelCreditKzt?: number;
   /** Replan may legitimately end with no further attractions (e.g. just drive home). */
   allowNoAttractions: boolean;
 };
@@ -84,11 +123,18 @@ type Context = {
   distToEnd: Map<string, number>;
   committedTotal: number;
   effects: EventEffects;
+  /** Visit duration including any reported wait. */
+  visitOf: (poi: POI) => number;
+  /** Group entry fee, using a reported higher price as estimate; null when unknown. */
+  feeOf: (poi: POI) => number | null;
+  nightDriving: NightDriving;
+  /** Sunset (local minute) at a POI on a trip day, memoized. */
+  sunsetAt: (poiId: string, day: number) => number;
   weekdayByDay: number[];
   norm: { interestMax: number; categoryMax: number };
 };
 
-export function planTrip(rawInput: TripInput, pack: RegionPack, now: string): PlanResult {
+export function planTrip(rawInput: TripInput, pack: RegionPack, now: string, options: SearchOptions = {}): PlanResult {
   const parsedInput = TripInputSchema.safeParse(rawInput);
   if (!parsedInput.success) {
     return fail("invalid_input", "Некорректные параметры поездки", parsedInput.error.issues);
@@ -107,7 +153,7 @@ export function planTrip(rawInput: TripInput, pack: RegionPack, now: string): Pl
     requiredPoiIds: input.requiredPoiIds,
     committed: { ...ZERO_COST, food, lodging },
     allowNoAttractions: false,
-  });
+  }, options);
 }
 
 /** Shared search entry for planTrip and replan. Inputs must already be validated. */
@@ -117,10 +163,11 @@ export function searchFromSeed(
   events: readonly TravelEvent[],
   now: string,
   seed: SearchSeed,
+  options: SearchOptions = {},
 ): PlanResult {
   const ctxOrFailure = buildContext(input, pack, events, now, seed);
   if ("ok" in ctxOrFailure) return ctxOrFailure;
-  return search(ctxOrFailure);
+  return search(ctxOrFailure, options);
 }
 
 /** Convenience wrapper for the results page: best plans for each profile, deduplicated across profiles. */
@@ -189,15 +236,41 @@ function buildContext(
     .sort();
   if (input.days > 1 && bases.length === 0) return fail("infeasible", "Нет доступных мест для ночёвки");
 
+  const visitOf = (poi: POI) => poi.visitMinutes + (effects.waitByPoi.get(poi.id) ?? 0);
+  const feeOf = (poi: POI) => {
+    const reported = effects.reportedPriceByPoi.get(poi.id);
+    const catalog = poiFeeKzt(poi, input.people);
+    if (catalog === null || reported === undefined || poi.feePerPersonKzt === null) return catalog;
+    return reported > poi.feePerPersonKzt ? reported * input.people + (poi.fixedFeeKzt ?? 0) : catalog;
+  };
+
+  // Shortest possible day spent on a POI: from any place a day can start to any place it can end.
+  const dayStarts = [...new Set([seed.node, input.startId, ...bases])];
+  const dayEnds = [...new Set([input.endId, ...bases])];
+  const minDayMinutes = (poi: POI): number => {
+    const node = poi.transfer?.fromPoiId ?? poi.id;
+    const legIn = Math.min(...dayStarts.map((s) => ctxEdge(edgeByKey, s, node)?.durationMin ?? Infinity));
+    const legOut = Math.min(...dayEnds.map((e) => ctxEdge(edgeByKey, node, e)?.durationMin ?? Infinity));
+    return legIn + (poi.transfer?.durationMin ?? 0) + visitOf(poi) + legOut;
+  };
+
   const nonAttraction = new Set([input.startId, input.endId, seed.node, ...pack.overnightBaseIds]);
   const excluded = new Set(seed.excludedPoiIds);
   const exclusionReason = (poi: POI): string | null => {
     if (excluded.has(poi.id)) return "уже посещено, пропущено или исключено";
     if (nonAttraction.has(poi.id)) return "это база, текущая точка или старт/финиш";
     if (effects.closedPoiIds.has(poi.id)) return "закрыто (подтверждено)";
-    if (poi.access !== "car") return "нет подтверждённого доступа на автомобиле";
-    if (poiFeeKzt(poi, input.people) === null) return "неизвестна стоимость входа";
-    if (!distToEnd.has(poi.id)) return "нет доступных дорог";
+    const viaTransfer = poi.access === "transfer" && poi.transfer !== undefined;
+    if (poi.access !== "car" && !viaTransfer) return "нет подтверждённого доступа на автомобиле";
+    if (viaTransfer && effects.closedPoiIds.has(poi.transfer?.fromPoiId ?? "")) return "точка трансфера закрыта";
+    if (feeOf(poi) === null) return "неизвестна стоимость входа";
+    if (!distToEnd.has(poi.transfer?.fromPoiId ?? poi.id)) return "нет доступных дорог";
+    const needed = minDayMinutes(poi);
+    if (needed > input.dailyMinutes) {
+      return Number.isFinite(needed)
+        ? `не помещается в один день: нужно минимум ${needed} мин (дорога туда, визит, дорога до ночёвки) при дневном лимите ${input.dailyMinutes} мин`
+        : "нет дороги от мест ночёвки";
+    }
     return null;
   };
 
@@ -210,6 +283,23 @@ function buildContext(
   }
 
   const committedTotal = sumParts(seed.committed);
+  // A required POI whose cheapest possible round trip (seed → it → end) already breaks the budget is
+  // proven infeasible; say so instead of letting the beam give up with search_exhausted.
+  const distFromSeed = shortestDistancesFrom(seed.node, pack.pois, edgeByKey);
+  const unaffordable = seed.requiredPoiIds.flatMap((id) => {
+    const poi = poiById.get(id) as POI;
+    const node = poi.transfer?.fromPoiId ?? poi.id;
+    const meters = (distFromSeed.get(node) ?? Infinity) + (distToEnd.get(node) ?? Infinity);
+    const minimum =
+      committedTotal +
+      (feeOf(poi) ?? 0) +
+      transferCostKzt(poi, input.people) +
+      suffixFuelKzt(meters, input, seed.fuelCreditKzt ?? 0);
+    return Math.round(minimum) + input.reserveKzt > input.budgetKzt
+      ? [{ id, reason: `не хватает бюджета: минимум ${Math.round(minimum)} ₸ + резерв ${input.reserveKzt} ₸ при бюджете ${input.budgetKzt} ₸` }]
+      : [];
+  });
+  if (unaffordable.length > 0) return fail("infeasible", "Обязательные точки не помещаются в бюджет", { required: unaffordable });
   if (Math.round(committedTotal) + input.reserveKzt > input.budgetKzt) {
     return fail("infeasible", "Бюджет не покрывает уже понесённые и обязательные расходы (питание, проживание) и резерв", {
       committed: seed.committed,
@@ -229,6 +319,10 @@ function buildContext(
     distToEnd,
     committedTotal,
     effects,
+    visitOf,
+    feeOf,
+    nightDriving: input.nightDriving ?? DEFAULT_NIGHT_DRIVING,
+    sunsetAt: memoSunset(input, poiById),
     weekdayByDay: Array.from({ length: input.days }, (_, i) => weekdayOf(input.startDate, i)),
     norm: {
       interestMax: attractions.reduce((sum, poi) => sum + interestOf(poi, input.interests), 0),
@@ -237,8 +331,11 @@ function buildContext(
   };
 }
 
-function search(ctx: Context): PlanResult {
+function search(ctx: Context, options: SearchOptions): PlanResult {
   const { input, seed } = ctx;
+  const beamWidth = options.beamWidth ?? BEAM_WIDTH;
+  const maxExpansions = options.maxExpansions ?? MAX_EXPANSIONS;
+  const prune = options.pruneDominated ?? true;
   let frontier: SearchState[] = [
     {
       day: seed.day,
@@ -250,6 +347,8 @@ function search(ctx: Context): PlanResult {
       distanceM: 0,
       driveMinutes: 0,
       feesKzt: 0,
+      transferKzt: 0,
+      nightDriveMin: 0,
       warnings: ctx.pack.version.startsWith("demo") ? [`${WARNING.demoData}:${ctx.pack.regionId}`] : [],
       done: false,
     },
@@ -266,7 +365,7 @@ function search(ctx: Context): PlanResult {
     for (const state of frontier) {
       for (const child of expand(state, ctx)) {
         expansions += 1;
-        if (expansions > MAX_EXPANSIONS) {
+        if (expansions > maxExpansions) {
           capped = true;
           break;
         }
@@ -277,15 +376,21 @@ function search(ctx: Context): PlanResult {
     // One beam per day: "close the day" states must not be crowded out by "visit one more" states
     // of an earlier day, or multi-day plans never reach their last day.
     const byDay = new Map<number, SearchState[]>();
-    for (const state of pruneDominated(next)) byDay.set(state.day, [...(byDay.get(state.day) ?? []), state]);
+    for (const state of prune ? pruneDominated(next) : next) {
+      const group = byDay.get(state.day);
+      if (group) group.push(state);
+      else byDay.set(state.day, [state]);
+    }
     frontier = [];
     for (const day of [...byDay.keys()].sort((a, b) => a - b)) {
       const ranked = (byDay.get(day) as SearchState[]).sort((a, b) => compareStates(a, b, ctx));
-      if (ranked.length > BEAM_WIDTH) cut = true;
-      frontier.push(...ranked.slice(0, BEAM_WIDTH));
+      if (ranked.length > beamWidth) cut = true;
+      // Loop, not spread: the exhaustive /lab reference can hold more states than the call stack allows.
+      for (const state of ranked.slice(0, beamWidth)) frontier.push(state);
     }
   }
 
+  options.onStats?.({ expansions, capped, cut });
   const plans: Plan[] = [];
   const seen = new Set<string>();
   const ranked = complete
@@ -320,25 +425,67 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
   const dayLimit = DAY_START_MINUTE + input.dailyMinutes;
   const children: SearchState[] = [];
 
-  // 1. Visit an attraction.
+  // 1a. Visit by transfer (jeep, gondola) from the current node; the car stays and we come back here.
   for (const poi of ctx.attractions) {
-    if (state.visited.includes(poi.id)) continue;
+    const transfer = poi.transfer;
+    if (!transfer || poi.access !== "transfer" || state.visited.includes(poi.id) || transfer.fromPoiId !== state.node) continue;
+    const half = Math.round(transfer.durationMin / 2);
+    const arrival = state.clock + half;
+    const visitMinutes = ctx.visitOf(poi);
+    const visitStart = fitOpeningWindow(poi, ctx.weekdayByDay[state.day - 1], arrival, visitMinutes);
+    if (visitStart === null) continue;
+    const departure = visitStart + visitMinutes;
+    const back = departure + (transfer.durationMin - half);
+    if (back > dayLimit || !canCloseDay(state.node, back, state.day, ctx)) continue;
+    const night = Math.min(transfer.durationMin - half, Math.max(0, back - ctx.sunsetAt(state.node, state.day)));
+    if (night > 0 && ctx.nightDriving === "forbid") continue;
+    const feesKzt = state.feesKzt + (ctx.feeOf(poi) as number);
+    const transferKzt = state.transferKzt + transferCostKzt(poi, input.people);
+    if (!withinBudgetBound(state.distanceM, feesKzt + transferKzt, state.node, ctx)) continue;
+
+    const warnings = [...state.warnings, `${WARNING.transferEstimate}:${poi.id}`];
+    if (poi.openingWindows === undefined) warnings.push(`${WARNING.openingHoursUnknown}:${poi.id}`);
+    if (ctx.effects.cautionPoiIds.has(poi.id)) warnings.push(`${WARNING.unverifiedClosure}:${poi.id}`);
+    if (ctx.effects.waitByPoi.has(poi.id)) warnings.push(`${WARNING.waitReported}:${poi.id}`);
+    if (night > 0) warnings.push(`${WARNING.nightDriving}:${state.day}`);
+    children.push({
+      ...state,
+      clock: back,
+      // Stop times are at the POI itself; the round-trip transfer is outside them.
+      stops: [...state.stops, { poiId: poi.id, day: state.day, arrivalMinute: arrival, departureMinute: departure, status: "planned" }],
+      visited: [...state.visited, poi.id],
+      feesKzt,
+      transferKzt,
+      nightDriveMin: state.nightDriveMin + night,
+      warnings,
+    });
+  }
+
+  // 1b. Drive to an attraction.
+  for (const poi of ctx.attractions) {
+    if (poi.access !== "car" || state.visited.includes(poi.id)) continue;
     const edge = ctx.edgeByKey.get(edgeKey(state.node, poi.id));
     if (!edge) continue;
     const arrival = state.clock + edge.durationMin;
-    const visitStart = fitOpeningWindow(poi, ctx.weekdayByDay[state.day - 1], arrival);
+    const visitMinutes = ctx.visitOf(poi);
+    const visitStart = fitOpeningWindow(poi, ctx.weekdayByDay[state.day - 1], arrival, visitMinutes);
     if (visitStart === null) continue;
-    const departure = visitStart + poi.visitMinutes;
+    const departure = visitStart + visitMinutes;
     if (departure > dayLimit || !canCloseDay(poi.id, departure, state.day, ctx)) continue;
 
-    const feesKzt = state.feesKzt + (poiFeeKzt(poi, input.people) as number);
+    const night = nightMinutes(arrival, edge.durationMin, poi.id, state.day, ctx);
+    if (night > 0 && ctx.nightDriving === "forbid") continue;
+    const feesKzt = state.feesKzt + (ctx.feeOf(poi) as number);
     const distanceM = state.distanceM + edge.distanceM;
-    if (!withinBudgetBound(distanceM, feesKzt, poi.id, ctx)) continue;
+    if (!withinBudgetBound(distanceM, feesKzt + state.transferKzt, poi.id, ctx)) continue;
 
     const warnings = [...state.warnings];
     if (poi.openingWindows === undefined) warnings.push(`${WARNING.openingHoursUnknown}:${poi.id}`);
     if (ctx.effects.cautionPoiIds.has(poi.id)) warnings.push(`${WARNING.unverifiedClosure}:${poi.id}`);
     if (ctx.effects.cautionEdgeIds.has(edge.id)) warnings.push(`${WARNING.unverifiedClosure}:${edge.id}`);
+    if (ctx.effects.waitByPoi.has(poi.id)) warnings.push(`${WARNING.waitReported}:${poi.id}`);
+    if (ctx.feeOf(poi) !== poiFeeKzt(poi, input.people)) warnings.push(`${WARNING.priceReported}:${poi.id}`);
+    if (night > 0) warnings.push(`${WARNING.nightDriving}:${state.day}`);
 
     children.push({
       ...state,
@@ -350,6 +497,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
       distanceM,
       driveMinutes: state.driveMinutes + edge.durationMin,
       feesKzt,
+      nightDriveMin: state.nightDriveMin + night,
       warnings,
     });
   }
@@ -361,11 +509,14 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
     if (target !== state.node && !edge) continue;
     const arrival = state.clock + (edge?.durationMin ?? 0);
     if (arrival > dayLimit) continue;
+    const night = edge ? nightMinutes(arrival, edge.durationMin, target, state.day, ctx) : 0;
+    if (night > 0 && ctx.nightDriving === "forbid") continue;
     const distanceM = state.distanceM + (edge?.distanceM ?? 0);
-    if (!withinBudgetBound(distanceM, state.feesKzt, target, ctx)) continue;
+    if (!withinBudgetBound(distanceM, state.feesKzt + state.transferKzt, target, ctx)) continue;
 
     const warnings = [...state.warnings];
     if (edge && ctx.effects.cautionEdgeIds.has(edge.id)) warnings.push(`${WARNING.unverifiedClosure}:${edge.id}`);
+    if (night > 0) warnings.push(`${WARNING.nightDriving}:${state.day}`);
     const isLastDay = state.day === input.days;
     children.push({
       ...state,
@@ -379,6 +530,7 @@ function expand(state: SearchState, ctx: Context): SearchState[] {
       edgeIds: edge ? [...state.edgeIds, edge.id] : state.edgeIds,
       distanceM,
       driveMinutes: state.driveMinutes + (edge?.durationMin ?? 0),
+      nightDriveMin: state.nightDriveMin + night,
       warnings,
       done: isLastDay,
     });
@@ -397,19 +549,19 @@ function canCloseDay(node: string, clock: number, day: number, ctx: Context): bo
 }
 
 /** Admissible bound: cost so far + cheapest possible fuel home must leave room for the reserve. */
-function withinBudgetBound(distanceM: number, feesKzt: number, node: string, ctx: Context): boolean {
+function withinBudgetBound(distanceM: number, spentKzt: number, node: string, ctx: Context): boolean {
   const remaining = ctx.distToEnd.get(node);
   if (remaining === undefined) return false;
-  const lowerBound = ctx.committedTotal + feesKzt + fuelCostKzt(distanceM + remaining, ctx.input);
+  const lowerBound = ctx.committedTotal + spentKzt + suffixFuelKzt(distanceM + remaining, ctx.input, ctx.seed.fuelCreditKzt ?? 0);
   return Math.round(lowerBound) + ctx.input.reserveKzt <= ctx.input.budgetKzt;
 }
 
 /** Earliest visit start within a known window, or arrival when hours are unknown; null if closed. */
-function fitOpeningWindow(poi: POI, weekday: number, arrival: number): number | null {
+function fitOpeningWindow(poi: POI, weekday: number, arrival: number, visitMinutes: number): number | null {
   if (poi.openingWindows === undefined) return arrival;
   for (const window of poi.openingWindows.filter((w) => w.weekday === weekday).sort((a, b) => a.start.localeCompare(b.start))) {
     const start = Math.max(arrival, toMinute(window.start));
-    if (start + poi.visitMinutes <= toMinute(window.end)) return start;
+    if (start + visitMinutes <= toMinute(window.end)) return start;
   }
   return null;
 }
@@ -431,6 +583,8 @@ function pruneDominated(states: SearchState[]): SearchState[] {
           other.clock <= state.clock &&
           other.distanceM <= state.distanceM &&
           other.feesKzt <= state.feesKzt &&
+          other.transferKzt <= state.transferKzt &&
+          other.nightDriveMin <= state.nightDriveMin &&
           (other.clock < state.clock ||
             other.distanceM < state.distanceM ||
             other.feesKzt < state.feesKzt ||
@@ -470,7 +624,8 @@ function scoreState(state: SearchState, ctx: Context): number {
     visited.length === 0
       ? 0
       : visited.reduce((s, p) => s + [p.infrastructure.parking, p.infrastructure.toilet, p.infrastructure.food].filter((v) => v === true).length / 3, 0) / n;
-  const cost = clamp01((ctx.committedTotal + state.feesKzt + fuelCostKzt(state.distanceM, input)) / input.budgetKzt);
+  const fuel = suffixFuelKzt(state.distanceM, input, ctx.seed.fuelCreditKzt ?? 0);
+  const cost = clamp01((ctx.committedTotal + state.feesKzt + state.transferKzt + fuel) / input.budgetKzt);
   const drive = clamp01(state.driveMinutes / (input.dailyMinutes * input.days));
   const crowd = visited.reduce((s, p) => s + (effects.crowdByPoi.get(p.id) ?? 0), 0) / n;
   const uncertainty =
@@ -483,12 +638,46 @@ function scoreState(state: SearchState, ctx: Context): number {
     w.cost * cost -
     w.drive * drive -
     w.crowd * crowd -
-    w.uncertainty * uncertainty
+    w.uncertainty * uncertainty -
+    IDLE_DAY_PENALTY * idleDays(state, ctx) -
+    (ctx.nightDriving === "avoid" ? (NIGHT_DRIVING_PENALTY_PER_HOUR * state.nightDriveMin) / 60 : 0)
   );
 }
 
+/** Minutes of a leg (arriving at `arrival`, lasting `duration`) that fall after sunset at its destination. */
+function nightMinutes(arrival: number, duration: number, destination: string, day: number, ctx: Context): number {
+  return Math.min(duration, Math.max(0, arrival - ctx.sunsetAt(destination, day)));
+}
+
+function memoSunset(input: TripInput, poiById: Map<string, POI>): (poiId: string, day: number) => number {
+  const cache = new Map<string, number>();
+  return (poiId, day) => {
+    const key = `${poiId}|${day}`;
+    const hit = cache.get(key);
+    if (hit !== undefined) return hit;
+    const poi = poiById.get(poiId);
+    const sunset = poi ? sunTimes(tripDate(input.startDate, day), poi.coordinates).sunsetMin : 24 * 60;
+    cache.set(key, sunset);
+    return sunset;
+  };
+}
+
+/** Days of this search (from the seed day) that are closed and contain no attraction. */
+function idleDays(state: SearchState, ctx: Context): number {
+  const lastClosed = state.done ? state.day : state.day - 1;
+  let idle = 0;
+  for (let day = ctx.seed.day; day <= lastClosed; day += 1) {
+    if (!state.stops.some((s) => s.day === day && state.visited.includes(s.poiId))) idle += 1;
+  }
+  return idle;
+}
+
 function toPlan(state: SearchState, ctx: Context): Plan {
-  const cost = composeBreakdown(ctx.seed.committed, { distanceM: state.distanceM, feesKzt: state.feesKzt }, ctx.input);
+  const cost = composeBreakdown(
+    ctx.seed.committed,
+    { distanceM: state.distanceM, feesKzt: state.feesKzt, transferKzt: state.transferKzt, fuelCreditKzt: ctx.seed.fuelCreditKzt },
+    ctx.input,
+  );
   const key = routeKey(state.stops);
   return {
     id: `plan-${ctx.input.profile}-${hash(key)}`,
@@ -527,6 +716,26 @@ function shortestDistancesTo(target: string, pois: POI[], edges: Map<string, Edg
   return dist;
 }
 
+function shortestDistancesFrom(source: string, pois: POI[], edges: Map<string, Edge>): Map<string, number> {
+  const dist = new Map<string, number>([[source, 0]]);
+  const done = new Set<string>();
+  const outgoing = new Map<string, Edge[]>();
+  for (const edge of edges.values()) outgoing.set(edge.from, [...(outgoing.get(edge.from) ?? []), edge]);
+  while (done.size < pois.length) {
+    let current: string | null = null;
+    for (const [node, d] of dist) {
+      if (!done.has(node) && (current === null || d < (dist.get(current) as number))) current = node;
+    }
+    if (current === null) break;
+    done.add(current);
+    for (const edge of outgoing.get(current) ?? []) {
+      const candidate = (dist.get(current) as number) + edge.distanceM;
+      if (candidate < (dist.get(edge.to) ?? Infinity)) dist.set(edge.to, candidate);
+    }
+  }
+  return dist;
+}
+
 function interestOf(poi: POI, interests: string[]): number {
   if (interests.length === 0) return 0;
   return poi.tags.filter((tag) => interests.includes(tag)).length / interests.length;
@@ -540,6 +749,10 @@ function weekdayOf(startDate: string, offsetDays: number): number {
 function toMinute(hhmm: string): number {
   const [h, m] = hhmm.split(":").map(Number);
   return h * 60 + m;
+}
+
+function ctxEdge(edges: Map<string, Edge>, from: string, to: string): Pick<Edge, "durationMin"> | undefined {
+  return from === to ? { durationMin: 0 } : edges.get(edgeKey(from, to));
 }
 
 function edgeKey(from: string, to: string): string {

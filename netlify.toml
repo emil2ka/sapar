@@ -1,0 +1,6 @@
+[build]
+  command = "npx --yes pnpm@10.33.2 build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "22"

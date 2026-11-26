@@ -5,11 +5,13 @@ import type {
   CostBreakdownSchema,
   EdgeSchema,
   EventTypeSchema,
+  NightDrivingSchema,
   ExpenseSchema,
   OpeningWindowSchema,
   PackAssetSchema,
   PlanSchema,
   PoiSchema,
+  PolaritySchema,
   ProfileSchema,
   ProvenanceSchema,
   RegionPackSchema,
@@ -29,6 +31,8 @@ export type OpeningWindow = z.infer<typeof OpeningWindowSchema>;
 export type POI = z.infer<typeof PoiSchema>;
 export type Edge = z.infer<typeof EdgeSchema>;
 export type Profile = z.infer<typeof ProfileSchema>;
+export type NightDriving = z.infer<typeof NightDrivingSchema>;
+export type Polarity = z.infer<typeof PolaritySchema>;
 export type TripInput = z.infer<typeof TripInputSchema>;
 export type Stop = z.infer<typeof StopSchema>;
 export type CostBreakdown = z.infer<typeof CostBreakdownSchema>;

@@ -1,36 +1,105 @@
-# SAPAR — Travel Beyond Connection
+# SAPAR
 
-Offline-first PWA for planning and adapting car trips in the Almaty region. Product spec: [AGENTS.md](AGENTS.md). Roles: [FRONTEND.md](FRONTEND.md) (A), [BACKEND.md](BACKEND.md) (B), [INTEGRATION.md](INTEGRATION.md). Progress: [docs/STATUS.md](docs/STATUS.md). Project brain and task lists: [brain/README.md](brain/README.md).
+**Планирует поездку на машине по Алматинской области и перестраивает её, когда что-то идёт не так, даже без интернета.**
 
-## Setup
+Кейс №2 «Путешествие по Казахстану». Команда: Эмиль (интерфейс, APK, карта), Нурлыжан (ядро, данные, API, ИИ).
 
-Requires Node 22+ and pnpm 10.
+## Задача и решение
 
-```bash
-pnpm install
-cp .env.example .env.local
-pnpm dev
-```
+На Чарыне и Кольсае связь слабая, а планы ломаются: дорога закрыта, парковка забита, деньги уходят быстрее. Приложения, которым нужен интернет, в этот момент бесполезны.
 
-## Checks
+SAPAR считает маршрут и бюджет на самом устройстве. Если условия изменились, он пересчитывает остаток пути и показывает «было / стало / почему». Решает человек. ИИ только понимает отзывы людей: дороги, цены и время считает алгоритм.
 
-```bash
-pnpm lint
-pnpm typecheck
-pnpm test
-pnpm build
-```
+## Запуск
 
-## Region pack
+Нужны Git и Node.js 22 или новее. Ключи не нужны.
 
 ```bash
-pnpm pack:build     # rebuild public/packs/almaty from OSM + OSRM (cached in scripts/.cache)
-pnpm pack:validate  # schema, hashes, geometry, connectivity
+git clone https://github.com/crubn/saparhack.git
+cd saparhack
+cp .env.example .env
+npx --yes pnpm@10.33.2 install
+npm run app
 ```
 
-## Layout
+На Windows вместо `cp` напишите `copy .env.example .env`.
 
-- `src/domain/` — canonical types, Zod schemas, pure optimizer (B). No React, browser, network or DB imports.
-- `src/data/fixtures/` — demo fixtures (B). Everything there is labeled `demo`.
-- `src/app/api/`, `src/server/` — route handlers and provider adapters (B).
-- `src/app/`, `src/components/` — UI and PWA (A).
+`npm run app` соберёт проект, запустит его и откроет браузер:
+
+- <http://localhost:3000/phone> — приложение в окне размером с телефон;
+- <http://localhost:3000> — то же приложение на весь экран. Переключаются кнопкой «Открыть на весь экран» и ссылкой «Вид телефона».
+
+Порт занят: `PORT=3100 npm run app`. Для разработки: `npm run dev`.
+
+## Переменные окружения
+
+Все необязательные. Скопированного `.env.example` достаточно.
+
+| Переменная | Зачем | Если пусто |
+|---|---|---|
+| `NEXT_PUBLIC_SUPABASE_URL` | адрес базы общих отзывов | отзывы в памяти сервера до перезапуска |
+| `SUPABASE_SERVICE_ROLE_KEY` | запись отзывов, только на сервере | то же |
+| `AI_PROVIDER` | `gemini` или `openai` | тип отзыва выбирает человек |
+| `AI_API_KEY` | ключ ИИ, только на сервере | то же |
+| `AI_MODEL` | имя модели | то же |
+| `NEXT_PUBLIC_DEMO_MODE` | `true` включает помеченные демо-события | демо выключено |
+| `CORS_ALLOWED_ORIGINS` | кому ещё можно вызывать API | приложение на Android разрешено всегда |
+| `NEXT_PUBLIC_APK_URL` | адрес APK для страницы `/download` | страница говорит, что файла ещё нет |
+
+### Общие отзывы и облачный ИИ (по желанию)
+
+1. Создайте проект Supabase и примените `supabase/migrations/*.sql` (SQL Editor или `supabase db push`).
+2. Впишите значения в `.env.local`: адрес проекта, ключ `service_role` (только сервер) и для ИИ `AI_PROVIDER`, `AI_API_KEY`, `AI_MODEL`. Новые ключи `sb_secret_…` не проверены.
+3. Проверьте: `npm run backend:check`. Команда вставит и удалит одну демо-запись, ключи не печатает.
+4. На хостинге впишите те же переменные в его настройках, не в git.
+
+## Приложение для Android
+
+На телефоне SAPAR ставится как приложение, на компьютере это сайт. Код один.
+
+APK собирает GitHub Actions: вкладка Actions → APK → `sapar-debug-apk`. Интерфейс и данные региона лежат внутри файла, для запуска сеть не нужна.
+
+Собрать самим (нужны Android SDK и Java 21):
+
+```bash
+npm run apk:sync
+cd android
+./gradlew assembleDebug
+```
+
+## Стек
+
+Next.js 16, React 19, TypeScript, Tailwind 4, Zod, Vitest, Capacitor 8 (Android), Supabase (по желанию). Данные: OpenStreetMap и OSRM.
+
+```text
+src/domain/      ядро: маршрут, бюджет, пересчёт; чистый TypeScript без сети
+src/app/         страницы и API
+src/components/  интерфейс
+src/server/      отзывы, облачный ИИ, лимиты
+public/packs/    данные региона
+android/         обёртка APK
+brain/           решения, план и задачи команды
+```
+
+## Проверки
+
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+npm run pack:validate
+npm run lab            # замеры движка: 0 нарушений, разрыв с оптимумом
+```
+
+## Что настоящее, а что демо
+
+- **Настоящее:** координаты и дороги (OSM, OSRM), расчёт маршрутов и бюджета, пересчёт. Время в пути — оценка OSRM без пробок и погоды.
+- **Допущения:** цены входа, время визитов, топливо, еда и ночлег. В данных они помечены `demo`. Источники: [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md).
+- **Не обещаем:** что дорога открыта или безопасна. Отзывы людей не подтверждены официально.
+
+## Состояние
+
+Готовность по задачам: [docs/STATUS.md](docs/STATUS.md). Спецификация: [AGENTS.md](AGENTS.md). План и решения: [brain/README.md](brain/README.md).
+
+Map data © OpenStreetMap contributors, ODbL. Routing by OSRM (BSD-2).

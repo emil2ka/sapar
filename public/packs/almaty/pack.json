@@ -1,6 +1,6 @@
 {
   "regionId": "almaty",
-  "version": "demo-1.0.0",
+  "version": "demo-1.1.0",
   "generatedAt": "2026-11-25T12:00:38Z",
   "pois": [
     {
@@ -340,7 +340,7 @@
       "visitMinutes": 120,
       "feePerPersonKzt": 1500,
       "fixedFeeKzt": 0,
-      "access": "unknown",
+      "access": "transfer",
       "infrastructure": {
         "parking": null,
         "toilet": null,
@@ -352,7 +352,16 @@
         "sourceUrl": "https://www.openstreetmap.org/way/60961015",
         "observedAt": "2026-11-25T12:00:38Z"
       },
-      "description": "Затопленный еловый лес. Ближайшая дорога по OSRM в 4371 м — доступ на автомобиле не подтверждён, точка только для показа. Цена и время визита — демо-оценки, не проверены."
+      "description": "Затопленный еловый лес. Последний участок дороги — на джипе из Саты. Трансфер туда и обратно: 5000 ₸ с человека, 120 мин — демо-оценка. Цена и время визита — демо-оценки, не проверены.",
+      "transfer": {
+        "fromPoiId": "saty",
+        "priceKzt": 5000,
+        "durationMin": 120,
+        "provenance": {
+          "source": "demo",
+          "observedAt": "2026-11-25T12:00:38Z"
+        }
+      }
     },
     {
       "id": "big-almaty-lake",
@@ -488,9 +497,9 @@
         43.123
       ],
       "visitMinutes": 180,
-      "feePerPersonKzt": null,
-      "fixedFeeKzt": null,
-      "access": "unknown",
+      "feePerPersonKzt": 0,
+      "fixedFeeKzt": 0,
+      "access": "transfer",
       "infrastructure": {
         "parking": null,
         "toilet": null,
@@ -502,7 +511,16 @@
         "sourceUrl": "https://www.openstreetmap.org/way/1254871130",
         "observedAt": "2026-11-25T12:00:38Z"
       },
-      "description": "Горнолыжный курорт. Цена подъёмников не задана — маршрутизатор не включает точку. Ближайшая дорога по OSRM в 3467 м — доступ на автомобиле не подтверждён, точка только для показа. Цена и время визита — демо-оценки, не проверены."
+      "description": "Горнолыжный курорт. Подъём канатной дорогой от Медеу. Трансфер туда и обратно: 10000 ₸ с человека, 60 мин — демо-оценка. Цена и время визита — демо-оценки, не проверены.",
+      "transfer": {
+        "fromPoiId": "medeu",
+        "priceKzt": 10000,
+        "durationMin": 60,
+        "provenance": {
+          "source": "demo",
+          "observedAt": "2026-11-25T12:00:38Z"
+        }
+      }
     },
     {
       "id": "kok-tobe",
@@ -5477,7 +5495,7 @@
   "events": [],
   "assets": [
     {
-      "url": "/packs/almaty/geometry-demo-1.0.0.geojson",
+      "url": "/packs/almaty/geometry-demo-1.1.0.geojson",
       "sha256": "9a7021dcf0063595858aab0667ca6ea58f00aa67ae6d97f1398ab812dd9c8266",
       "bytes": 303355
     }
@@ -5490,5 +5508,5 @@
     "basshi",
     "qonaev"
   ],
-  "geometryAssetUrl": "/packs/almaty/geometry-demo-1.0.0.geojson"
+  "geometryAssetUrl": "/packs/almaty/geometry-demo-1.1.0.geojson"
 }

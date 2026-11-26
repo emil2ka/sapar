@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">SAPAR</string>
+    <string name="title_activity_main">SAPAR</string>
+    <string name="package_name">kz.sapar.app</string>
+    <string name="custom_url_scheme">kz.sapar.app</string>
+</resources>

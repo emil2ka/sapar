@@ -20,6 +20,8 @@ export const DEMO_TRIP_INPUT: TripInput = {
   foodPerPersonDayKzt: 6_000,
   lodgingPerGroupNightKzt: 15_000,
   profile: "balanced",
+  // Unit tests pin routes that end after a December sunset; night-driving rules have their own tests.
+  nightDriving: "allow",
 };
 
 /** Fixed clock for deterministic tests and demo reset. */
