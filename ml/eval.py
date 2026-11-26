@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 
@@ -123,6 +124,7 @@ def main() -> None:
     m = score(rows, answers)
     print(f"n={m['n']}  parse_rate={m['parse_rate']:.3f}  type-F1={m['f1']:.3f}  numbers_ok={m['num_ok']:.3f}")
     print("F1 by language:", {k: round(v, 3) for k, v in m["f1_by_lang"].items()})
+    sys.stdout.reconfigure(errors="replace")  # Windows consoles cannot print the emoji in reviews
     for e in m["errors"][:10]:
         print(f"  {e['id']} [{e['lang']}] gold={e['gold']!r} pred={e['pred']!r}\n    {e['text'][:120]}")
     if args.report:

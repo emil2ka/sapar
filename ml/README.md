@@ -1,7 +1,18 @@
 # ml/: офлайн-модель для отзывов (Gemma 3 270M)
 
 Задача и пороги: [`brain/tasks/GEMMA_FINETUNE.md`](../brain/tasks/GEMMA_FINETUNE.md). Здесь только инструменты.
-Python 3.11+, для данных нужна одна стандартная библиотека. Для обучения (`train.py`, ещё не написан) нужен GPU, Colab.
+Python 3.11+, для данных нужна одна стандартная библиотека. Для обучения (`train.py`) нужен GPU.
+
+## Обучение и экспорт
+
+```
+python ml/train.py --help                                    # LoRA на 4 ГБ: --lora, lr 2e-4, --micro-batch 2
+python ml/merge_lora.py --adapter ml/out/lora1/best --out ml/out/lora1/merged
+python ml/eval.py --model ml/out/lora1/merged --data ml/data/dev.jsonl
+python ml/colab/build_bundle.py --adapter ml/out/lora1/best  # архив для Colab в ml/out/colab/
+```
+
+Экспорт в `.litertlm` и оценка сжатой модели: ноутбук [`colab/export_gemma.ipynb`](colab/export_gemma.ipynb) (на Windows экспорт не работает).
 
 ## Формат
 
