@@ -39,7 +39,7 @@ export const resilienceMessages = defineMessages(
     lastDrive: (from: string, to: string, arrival: string) => `Последний переезд: ${from} → ${to}, приезд в ${arrival}.`,
     lastDriveSunset: (from: string, to: string, arrival: string, sunset: string) =>
       `Последний переезд: ${from} → ${to}, приезд в ${arrival}, закат в ${sunset}.`,
-    daylightHint: "Пересчёт закат не учитывает. Приехать засветло помогут более ранний выезд или на одно место меньше.",
+    daylightHint: "Пересчёт не учитывает закат: выезжайте раньше или уберите одно место.",
     lateHint: "Пересчитайте остаток пути в блоке «Сейчас».",
     nextDayClock: (clock: string) => `${clock} следующего дня`,
     laterDarkTitle: "В следующие дни приезд после заката",
@@ -50,22 +50,20 @@ export const resilienceMessages = defineMessages(
     referenceTrip: (clock: string) => `Считаем от времени в блоке «Сейчас»: ${clock}.`,
     calendarMismatch: (calendarDay: number, day: number) =>
       `По календарю сегодня день ${calendarDay} поездки, а отмечен день ${day}. Проверьте блок «Сейчас».`,
-    departureLimits:
-      "Закат посчитан по дате и координатам; горы закрывают солнце раньше. Время в пути взято без пробок. Пробки, погода и безопасность дороги неизвестны.",
+    departureLimits: "Закат — по дате и координатам, горы закрывают солнце раньше. Пробки и погода неизвестны.",
     unknownRoad: (from: string, to: string) => `Дорога ${from} → ${to} в данных не найдена, поэтому время выезда посчитать нельзя.`,
     nothingToDrive: "Впереди нет переездов.",
     finished: "Поездка закончена.",
 
     // Plan B
     planBTitle: "План Б",
-    planBLead: "Что будет, если место закроется. Маршрут меняется, только когда вы его примете.",
+    planBLead: "Что будет, если место закроется.",
     planBCount: (count: number, total: number) => `План Б есть у ${count} из ${ofPlaces(total)}`,
     planBRelease: (count: number) => `Из них ${count} — только если снять обязательность с места.`,
     planBRoadOnly: (count: number) => `Ещё у ${count} остаётся только дорога до финиша, без остановок.`,
     nightCount: (count: number, total: number) => `Замена ночлегу есть у ${count} из ${total}.`,
     nightsUnchecked: (names: string) => `Ночлег не проверен: ${names}. Там же финиш, и закрыть одно без другого расчёт не умеет.`,
-    baselineChanges:
-      "Пересчёт меняет маршрут, даже если ничего не закрыто, поэтому часть отличий ниже не из-за закрытия. Это известное ограничение расчёта.",
+    baselineChanges: "Пересчёт меняет маршрут и без закрытий, так что часть отличий не из-за него.",
     baselineFailed: "Остаток пути не пересчитать даже без закрытий. Причина показана в пересчёте.",
     openRecompute: "Открыть пересчёт",
     calculating: "Считаем план Б…",
@@ -144,7 +142,7 @@ export const resilienceMessages = defineMessages(
     lastDrive: (from: string, to: string, arrival: string) => `Соңғы жол: ${from} → ${to}, келу ${arrival}.`,
     lastDriveSunset: (from: string, to: string, arrival: string, sunset: string) =>
       `Соңғы жол: ${from} → ${to}, келу ${arrival}, күн ${sunset} батады.`,
-    daylightHint: "Қайта есептеу күннің батуын ескермейді. Жарықта жету үшін ертерек шығыңыз немесе бір орынды алып тастаңыз.",
+    daylightHint: "Қайта есептеу күн батуын ескермейді: ертерек шығыңыз немесе бір орынды алып тастаңыз.",
     lateHint: "«Қазір» бөлімінде қалған жолды қайта есептеңіз.",
     nextDayClock: (clock: string) => `келесі күні ${clock}`,
     laterDarkTitle: "Келесі күндері күн батқаннан кейін келесіз",
@@ -155,21 +153,19 @@ export const resilienceMessages = defineMessages(
     referenceTrip: (clock: string) => `«Қазір» бөліміндегі уақыттан есептейміз: ${clock}.`,
     calendarMismatch: (calendarDay: number, day: number) =>
       `Күнтізбе бойынша бүгін сапардың ${calendarDay}-күні, ал ${day}-күн белгіленген. «Қазір» бөлімін тексеріңіз.`,
-    departureLimits:
-      "Күннің батуы күн мен координаттар бойынша есептелген; таулар күнді ертерек жабады. Жол уақыты кептеліссіз алынған. Кептеліс, ауа райы және жол қауіпсіздігі белгісіз.",
+    departureLimits: "Күн батуы күн мен координат бойынша, таулар күнді ертерек жабады. Кептеліс пен ауа райы белгісіз.",
     unknownRoad: (from: string, to: string) => `${from} → ${to} жолы деректерден табылмады, сондықтан шығу уақытын есептеу мүмкін емес.`,
     nothingToDrive: "Алда жүретін жол жоқ.",
     finished: "Сапар аяқталды.",
 
     planBTitle: "Б жоспары",
-    planBLead: "Орын жабылса не болады. Маршрут сіз қабылдағанда ғана өзгереді.",
+    planBLead: "Орын жабылса не болады.",
     planBCount: (count: number, total: number) => `${total} орынның ${count}-інде Б жоспары бар`,
     planBRelease: (count: number) => `Соның ${count}-інде тек орынды міндеттіліктен босатқанда ғана.`,
     planBRoadOnly: (count: number) => `Тағы ${count} орында тек соңғы нүктеге дейінгі жол қалады, аялдамасыз.`,
     nightCount: (count: number, total: number) => `${total} түнеу орнының ${count}-інде ауыстыру бар.`,
     nightsUnchecked: (names: string) => `Түнеу тексерілмеді: ${names}. Соңғы нүкте де сонда, есеп біреуін ғана жаба алмайды.`,
-    baselineChanges:
-      "Ештеңе жабылмаса да, қайта есептеу маршрутты өзгертеді, сондықтан төмендегі айырманың бір бөлігі жабылуға байланысты емес. Бұл есептің белгілі шектеуі.",
+    baselineChanges: "Қайта есептеу жабылусыз да маршрутты өзгертеді, сондықтан айырманың бір бөлігі жабылуға байланысты емес.",
     baselineFailed: "Ештеңе жабылмаса да, қалған жолды қайта есептеу мүмкін емес. Себебі қайта есептеу терезесінде көрсетілген.",
     openRecompute: "Қайта есептеуді ашу",
     calculating: "Б жоспары есептелуде…",

@@ -7,12 +7,12 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 |---|---|---|---|---|
 | FE01 (E1) | REVIEW | feat/ui-shell | typecheck, lint, vitest 79/79, build, pack:validate OK (2026-11-25 18:08) | Emil to review on screen; `/plan` and `/explore` arrive with E2/E3 |
 | E1a (APK shell) | IN_PROGRESS | feat/ui-shell | `pnpm apk:sync`, typecheck, lint, vitest 79/79, server build OK (2026-11-25 18:13); debug APK built by Actions (run 45622140523, zip 4.2 MB) | not tried on a phone yet |
-| FE04+FE05 (E4, E5) | REVIEW (not merged) | own branch | — | persistence waits for N4 |
+| FE04+FE05 (E4, E5) | REVIEW | feat/ui-integration (local) | trips on the device through N4 (`device-trip-repository.ts`), survive a reload (checked in a browser 2026-11-26) | — |
 | E1b (site for the jury) | IN_PROGRESS | feat/ui-shell | fresh clone of 6204f82 without keys: install, build, pages 200, report 201 in memory store, extract 503 as designed; after `/download`: typecheck, lint, vitest 79/79, both builds OK | deploy target not chosen; private repo |
 | E1/E1a + main | REVIEW | merge of main into feat/ui-shell | after merge (2026-11-25 21:50): typecheck, lint, vitest 229/229, pack:validate, `pnpm lab` 0 violations, build, `build:static`, cap sync OK | APK not tried on a phone |
 | FE02 (E2) | REVIEW (not merged) | own branch | — | real trip store waits for N4 |
 | FE03 (E3) | REVIEW (not merged) | own branch | — | — |
-| Design (glass) | REVIEW | feat/ui-integration (local) | typecheck, lint, build, build:static OK; vitest 1522/1554, the 32 failures are the old ones from the updated core (2026-11-26); all sections on glass, map slots wired (E3/E9) | trips live in memory until N4 is wired |
+| Design (glass) | REVIEW | feat/ui-integration (local) | typecheck, lint, build, build:static OK; vitest 1522/1554, the 32 failures are the old ones from the updated core (2026-11-26); all sections on glass, map slots wired (E3/E9) | report outbox and relay events still in memory (E6/E7 → N5/N7 not wired) |
 
 ## Backend (B)
 | ID | State | Commit | Tests | Blocker |

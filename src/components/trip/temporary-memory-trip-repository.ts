@@ -1,6 +1,6 @@
 /**
- * TEMPORARY: keeps trips in memory until the IndexedDB adapter (N4) lands. Everything is lost when the
- * app restarts or the page reloads; `persistent: false` makes the page say so.
+ * Trips in memory, for tests: the same rules as the device repository without IndexedDB. Everything is
+ * lost on reload; `persistent: false` says so.
  */
 import { ExpenseSchema, TripSchema } from "@/domain/schemas";
 import type { Expense, Trip } from "@/domain/types";
