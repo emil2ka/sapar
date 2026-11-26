@@ -12,7 +12,7 @@ States: TODO / IN_PROGRESS / BLOCKED / REVIEW / DONE. DONE requires implementati
 | E1/E1a + main | REVIEW | merge of main into feat/ui-shell | after merge (2026-11-25 21:50): typecheck, lint, vitest 229/229, pack:validate, `pnpm lab` 0 violations, build, `build:static`, cap sync OK | APK not tried on a phone |
 | FE02 (E2) | REVIEW (not merged) | own branch | — | real trip store waits for N4 |
 | FE03 (E3) | REVIEW (not merged) | own branch | — | — |
-| Design (glass) | REVIEW | feat/ui-integration (local) | typecheck, lint, build, build:static OK; vitest 1522/1554, the 32 failures are the old ones from the updated core (2026-11-26); all sections on glass, map slots wired (E3/E9) | report outbox and relay events still in memory (E6/E7 → N5/N7 not wired) |
+| Design (glass) | REVIEW | main cd8d3bb | typecheck, lint, build, build:static OK; vitest 1522/1554, the 32 failures are the old ones from the updated core (2026-11-26); all sections on glass, map slots wired (E3/E9) | report outbox and relay events still in memory (E6/E7 → N5/N7 not wired) |
 
 ## Backend (B)
 | ID | State | Commit | Tests | Blocker |
