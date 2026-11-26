@@ -11,6 +11,7 @@ import { shellMessages } from "@/i18n/shell";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { ConnectionBadge } from "./connection-badge";
 import { LocaleSwitch } from "./locale-switch";
+import { Logo } from "./logo";
 import { SkyButton } from "./sky-switch";
 import { NativeBridge } from "./native-bridge";
 import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
@@ -74,8 +75,8 @@ function Header() {
     >
       <div className="mx-auto flex h-16 items-center justify-between gap-4 px-6 lg:h-20 lg:px-12">
         <div className="flex items-center gap-8 xl:gap-10">
-          <Link href="/" aria-label={t.home} className="text-base font-medium tracking-[0.3em]">
-            SAPAR
+          <Link href="/" aria-label={t.home} className="inline-flex min-h-11 items-center">
+            <Logo />
           </Link>
           <nav aria-label={t.navLabel} className="hidden items-center gap-6 lg:flex xl:gap-8">
             {HEADER_NAV.map((item) => {
