@@ -45,3 +45,11 @@ next-env.d.ts
 
 # build-pack HTTP cache
 /scripts/.cache/
+
+# ml: intermediates and model files (weights are never committed)
+__pycache__/
+/ml/data/labels/
+/ml/data/generated/
+/ml/data/rejected/
+/ml/data/todo/
+/ml/out/
