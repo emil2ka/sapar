@@ -9,7 +9,7 @@
 |---|---|---|
 | Обёртка движка (чистый Kotlin) | `android/app/src/main/java/kz/sapar/app/offlineai/OfflineAiEngine.kt` | собирается против `litertlm-android:0.20.0` |
 | Capacitor-плагин `OfflineAi` | `android/app/src/main/java/kz/sapar/app/OfflineAiPlugin.kt`, регистрация в `MainActivity.java`, Kotlin 2.4.0 в Gradle | `assembleDebug` проходит (debug APK 59 МБ) |
-| TS-порт `OfflineAi` | `src/lib/offline-ai.ts` | `tests/unit/offline-ai.test.ts` 6/6, `pnpm typecheck` и `eslint` чисто |
+| Адаптер порта `OfflineAi` (порт Эмиля, `components/offline-ai/port.ts`) | `src/components/offline-ai/native-offline-ai.ts`, подключён в `offline-ai.ts`; временная заглушка удалена | `tests/unit/offline-ai-native.test.ts`, `pnpm typecheck` и `pnpm lint` чисто |
 | Проверочное приложение | `ml/android-probe/` (использует тот же `OfflineAiEngine.kt`) | `assembleDebug` проходит (APK 25,7 МБ) |
 | Скрипт запуска на телефоне | `ml/android-probe/run-probe.ps1` | не запускался: телефона нет |
 

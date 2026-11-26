@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { createOfflineAiController } from "@/components/offline-ai/controller";
+import { createDeviceOfflineAi } from "@/components/offline-ai/native-offline-ai";
 import { isAppleMobile } from "@/components/offline-ai/platform";
 import { OfflineAiUnavailableError, type OfflineAi, type OfflineAiState } from "@/components/offline-ai/port";
-import { createTemporaryUnsupportedOfflineAi } from "@/components/offline-ai/temporary-unsupported-offline-ai";
 
 function fakeAi(initial: OfflineAiState) {
   let state = initial;
@@ -70,7 +70,7 @@ describe("offline AI controller", () => {
 
   it("does nothing while the phone is not supported", async () => {
     let calls = 0;
-    const base = createTemporaryUnsupportedOfflineAi(async () => "web");
+    const base = createDeviceOfflineAi(async () => "web");
     const controller = createOfflineAiController({ ...base, download: async () => void (calls += 1), remove: async () => void (calls += 1) });
     await controller.refresh();
     await controller.download();
@@ -97,14 +97,18 @@ describe("offline AI controller", () => {
   });
 });
 
-describe("temporary offline AI", () => {
+describe("offline AI without a usable plugin", () => {
   it.each([
     ["web", "website"],
     ["iphone-web", "iphone"],
     ["ios-app", "iphone"],
     ["android-app", "plugin_missing"],
   ] as const)("%s is unsupported: %s", async (platform, reason) => {
-    const ai = createTemporaryUnsupportedOfflineAi(async () => platform);
+    // In the Android app: an APK built without the plugin.
+    const ai = createDeviceOfflineAi(
+      async () => platform,
+      async () => null,
+    );
     expect(await ai.status()).toEqual({ state: "unsupported", ramMb: null, freeMb: null, reason });
     await expect(ai.extract("текст")).rejects.toBeInstanceOf(OfflineAiUnavailableError);
     await expect(ai.download(() => {})).rejects.toBeInstanceOf(OfflineAiUnavailableError);

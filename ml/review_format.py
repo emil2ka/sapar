@@ -1,7 +1,7 @@
 """Format rules for the on-device review extractor (Gemma 3 270M).
 
 Single source of truth for the Python side: data tooling, training, evaluation.
-The app-side twin (`src/domain/offline-ai.ts`, task N3/N6) must implement the same rules.
+The app-side twin (`src/components/offline-ai/report-output.ts` and `numbers-in-text.ts`) must implement the same rules.
 
 Model output, one line per event, at most 5 lines, no JSON:
 

@@ -1,15 +1,14 @@
 /**
- * The on-device model the app uses. N3 (B): on Android replace the right-hand side with the plugin
- * adapter, e.g. `registerPlugin<OfflineAi>(...)` behind `Capacitor.isPluginAvailable(...)`, keep the
- * `unsupported` one for the website and the iPhone, then delete the temporary file.
+ * The on-device model the app uses: the Kotlin plugin inside the Android app, `unsupported` (with the
+ * reason) on the website and the iPhone.
  */
 import { createOfflineAiController } from "./controller";
+import { createDeviceOfflineAi } from "./native-offline-ai";
 import type { OfflineAi } from "./port";
-import { createTemporaryUnsupportedOfflineAi } from "./temporary-unsupported-offline-ai";
 
 export * from "./port";
 
-export const offlineAi: OfflineAi = createTemporaryUnsupportedOfflineAi();
+export const offlineAi: OfflineAi = createDeviceOfflineAi();
 
 /** What the model screen shows. One instance, so a download survives moving between pages. */
 export const offlineAiController = createOfflineAiController(offlineAi);

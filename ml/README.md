@@ -6,7 +6,8 @@ Python 3.11+, для данных нужна одна стандартная б�
 ## Формат
 
 Вход: `REPORT: <текст>`. Ответ: до 5 строк `type|severity|polarity|wait|price` или `none`.
-Правила разбора и проверка чисел: [`review_format.py`](review_format.py). TS-двойник будет в `src/domain/offline-ai.ts`.
+Правила разбора и проверка чисел: [`review_format.py`](review_format.py). TS-двойник, который работает в приложении: `src/components/offline-ai/report-output.ts` и `numbers-in-text.ts`
+(26.11: он принимает все метки train и dev и не отбрасывает ни одного числа).
 
 Соглашения разметки, которые проверяет валидатор:
 - один тип события не повторяется в ответе;
