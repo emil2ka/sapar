@@ -2,6 +2,7 @@
 
 import { useId } from "react";
 import { Button } from "@/components/ui/button";
+import { glassRef } from "@/components/glass/glass-registry";
 import { cx } from "@/components/ui/cx";
 import type { RegionPack } from "@/domain/types";
 import { exploreMessages, tagMessages } from "@/i18n/map";
@@ -24,7 +25,7 @@ export function Filters({ pack, filter, shown, onChange }: FiltersProps) {
   const active = filter.tags.length > 0 || filter.access.length > 0;
 
   return (
-    <section aria-label={t.filters} className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+    <section ref={glassRef} data-glass="pane" aria-label={t.filters} className="glass flex min-w-0 flex-col gap-4 rounded-[1.75rem] p-5 lg:col-start-1 lg:row-start-1">
       <div role="group" aria-labelledby={interestsId}>
         <p id={interestsId} className="text-sm text-mute">
           {t.interests}

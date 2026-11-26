@@ -19,7 +19,7 @@ export function ExploreView() {
   const { state, retry } = useRegionPack();
 
   return (
-    <Page title={t.title} className="max-w-7xl!">
+    <Page title={t.title} className="max-w-7xl!" panel={false}>
       {state.status === "loading" ? (
         <p role="status" className="text-mute">
           {t.loading}
@@ -67,7 +67,7 @@ function Catalogue({ pack }: { pack: RegionPack }) {
 
   return (
     <>
-      {pack.version.startsWith("demo") ? <p className="mb-6 max-w-prose text-sm text-mute">{t.demoNote}</p> : null}
+      {pack.version.startsWith("demo") ? <p className="mb-6 max-w-prose px-2 text-sm">{t.demoNote}</p> : null}
       {/* The document order is the phone order; on a wide screen the map moves to the right column. */}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:grid-rows-[auto_1fr] lg:items-start">
         <Filters pack={pack} filter={filter} shown={places.length} onChange={setFilter} />

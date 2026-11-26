@@ -7,6 +7,7 @@ import { useRegionPack } from "@/components/pack/use-region-pack";
 import { departureView } from "@/components/resilience/departure";
 import { SceneBackdrop } from "@/components/scene/scene-backdrop";
 import { useScenePhase } from "@/components/scene/use-scene-phase";
+import { useChrome } from "@/components/shell/use-chrome";
 import { useNow, useTrips } from "@/components/trip/use-trip";
 import { placeNames } from "@/components/trip/place-names";
 import { formatClock } from "@/i18n/format";
@@ -18,10 +19,13 @@ import { useMessages } from "@/i18n/use-locale";
 export function Landing() {
   const t = useMessages(landingMessages);
   const phase = useScenePhase();
+  useChrome("float");
 
   return (
-    <section className="relative -mb-[calc(6rem+env(safe-area-inset-bottom))] flex min-h-dvh flex-col overflow-hidden lg:mb-0">
-      <SceneBackdrop scene="region" phase={phase} />
+    <section className="relative -mb-[calc(6rem+env(safe-area-inset-bottom))] flex min-h-dvh flex-col lg:mb-0">
+      <div className="fixed inset-0 overflow-hidden">
+        <SceneBackdrop scene="region" phase={phase} />
+      </div>
       <h1 className="relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-12 lg:pt-36 lg:text-7xl">
         {t.title}
       </h1>

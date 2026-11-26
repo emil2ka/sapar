@@ -66,7 +66,6 @@ export const tripMessages = defineMessages(
 
     // Map slot
     mapTitle: "Карта",
-    mapPending: "Карта появится здесь, когда её подключат.",
 
     // Days
     daysTitle: "По дням",
@@ -298,7 +297,6 @@ export const tripMessages = defineMessages(
     unmarkedNotice: (names: string) => `Белгіленбей қалды: ${names}. Оларды белгілеңіз: қайта есептеу мұндай орындарды барылған деп санамайды.`,
 
     mapTitle: "Карта",
-    mapPending: "Карта қосылғанда осында пайда болады.",
 
     daysTitle: "Күндер бойынша",
     day: (n: number, date: string) => `${n}-күн, ${date}`,

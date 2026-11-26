@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { AboutSections } from "@/components/landing/landing";
 import { Card } from "@/components/ui/card";
-import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
 import { Page } from "@/components/ui/page";
 import { sectionMessages } from "@/i18n/sections";
@@ -11,44 +10,6 @@ import { shellMessages } from "@/i18n/shell";
 import { useMessages } from "@/i18n/use-locale";
 import { LocaleSwitch } from "./locale-switch";
 import { SECONDARY_NAV } from "./nav-items";
-
-// Placeholders until E4, E6 and E7 replace them. They say plainly what is not connected yet.
-
-export function TripPlaceholder() {
-  const t = useMessages(sectionMessages);
-  return (
-    <Page title={t.tripTitle}>
-      <EmptyState icon="car" text={t.tripEmpty} action={{ href: "/plan", label: t.startPlan }} />
-    </Page>
-  );
-}
-
-export function OfflinePlaceholder() {
-  const t = useMessages(sectionMessages);
-  return (
-    <Page title={t.offlineTitle}>
-      <EmptyState icon="download" text={t.offlineEmpty} />
-    </Page>
-  );
-}
-
-export function ReportPlaceholder() {
-  const t = useMessages(sectionMessages);
-  return (
-    <Page title={t.reportTitle}>
-      <EmptyState icon="report" text={t.reportEmpty} />
-    </Page>
-  );
-}
-
-export function RelayPlaceholder() {
-  const t = useMessages(sectionMessages);
-  return (
-    <Page title={t.relayTitle}>
-      <EmptyState icon="relay" text={t.relayEmpty} />
-    </Page>
-  );
-}
 
 export function MoreMenu() {
   const t = useMessages(sectionMessages);

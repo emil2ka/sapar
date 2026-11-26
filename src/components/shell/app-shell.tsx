@@ -51,8 +51,10 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Over a scene (SceneBackdrop sets data-sky) the header is transparent and takes the colour of the sky;
- * a screen that draws its own top line sets data-bare and the header steps aside on a phone.
+ * Over a scene (SceneBackdrop sets data-sky) the header is transparent and takes the colour of the sky,
+ * with a soft shade for what scrolls under it. Full-screen scenes set data-float: the header lies over
+ * them and scrolls away. A screen that draws its own top line sets data-bare: the header steps aside on
+ * a phone.
  */
 function Header() {
   const t = useMessages(shellMessages);
@@ -62,7 +64,8 @@ function Header() {
     <header
       className={cx(
         "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink",
-        "[[data-sky]_&]:absolute [[data-sky]_&]:inset-x-0 [[data-sky]_&]:bg-transparent",
+        "[[data-sky]_&]:bg-transparent [[data-sky]_&]:bg-linear-to-b [[data-sky]_&]:from-ground/90 [[data-sky]_&]:via-ground/55 [[data-sky]_&]:to-transparent",
+        "[[data-float]_&]:absolute [[data-float]_&]:inset-x-0 [[data-float]_&]:bg-none",
         "max-lg:[[data-bare]_&]:hidden",
       )}
     >

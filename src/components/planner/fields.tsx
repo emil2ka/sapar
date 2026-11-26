@@ -21,7 +21,7 @@ function describedBy({ id, hint, error }: FieldProps): string | undefined {
 function controlClass(error: string | undefined): string {
   return cx(
     // The scroll margin keeps a focused control clear of the sticky top bar and the bottom navigation.
-    "min-h-11 w-full min-w-0 scroll-my-28 rounded-control border bg-surface px-3 text-base text-ink",
+    "min-h-11 w-full min-w-0 scroll-my-28 rounded-control border bg-ink/[0.07] px-3 text-base text-ink",
     error ? "border-danger" : "border-line",
   );
 }

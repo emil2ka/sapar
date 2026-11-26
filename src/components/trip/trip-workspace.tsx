@@ -7,6 +7,7 @@ import { departureView, plannedDarkLegs, upcoming, type PlannedDarkLeg } from "@
 import { PLAN_B_HEADING_ID, PlanBPanel } from "@/components/resilience/plan-b-panel";
 import { phaseAt, REGION_CENTRE } from "@/components/scene/phase";
 import { SceneBackdrop } from "@/components/scene/scene-backdrop";
+import { useChrome } from "@/components/shell/use-chrome";
 import { Card } from "@/components/ui/card";
 import { cx } from "@/components/ui/cx";
 import { sunTimes, tripDate } from "@/domain/daylight";
@@ -71,13 +72,7 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   const phase = phaseAt(date, clock, at);
 
   // This screen draws its own top line; the header of the app steps aside on a phone.
-  useEffect(() => {
-    const root = document.documentElement;
-    root.dataset.bare = "";
-    return () => {
-      delete root.dataset.bare;
-    };
-  }, []);
+  useChrome("bare");
 
   const openedFromPlanB = useRef(false);
   const accepted = useRef(false);
@@ -288,7 +283,7 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
           onOpen={(draft) => openSheet(draft, true)}
           onRecompute={() => openSheet(EMPTY_DRAFT)}
         />
-        <TripMapSlot pack={pack} plan={trip.activePlan} selectedPoiId={selectedPoiId} onSelectPoi={setSelectedPoiId} day={trip.currentDay} />
+        <TripMapSlot pack={pack} plan={trip.activePlan} selectedPoiId={selectedPoiId} onSelectPoi={setSelectedPoiId} day={trip.currentDay} startDate={input.startDate} />
         <DayTimeline
           trip={trip}
           pack={pack}

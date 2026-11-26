@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { glassRef } from "@/components/glass/glass-registry";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { Button } from "@/components/ui/button";
 import { cx } from "@/components/ui/cx";
@@ -100,8 +101,8 @@ export function PlannerForm({ interests }: { interests: readonly Interest[] }) {
   };
 
   return (
-    <Page title={t.title}>
-      <form noValidate onSubmit={handleSubmit} className="max-w-2xl">
+    <Page title={t.title} panel={false}>
+      <form ref={glassRef} data-glass="pane" noValidate onSubmit={handleSubmit} className="glass max-w-2xl rounded-[2rem] p-5 sm:p-7">
         <nav aria-label={t.stepsLabel}>
           <ol className="grid grid-cols-3 gap-2">
             {steps.map((name, index) => (

@@ -119,7 +119,6 @@ export const plannerMessages = defineMessages(
     computing: "Считаем маршруты…",
     ready: (n: number) => `Готово: ${ruCount(n, "маршрут", "маршрута", "маршрутов")}`,
     computeFailed: "Не удалось посчитать маршруты.",
-    mapSlot: "Карта маршрутов ещё не подключена.",
 
     // Plan card
     profile_economy: "Экономный",
@@ -265,7 +264,6 @@ export const plannerMessages = defineMessages(
     computing: "Маршруттар есептелуде…",
     ready: (n: number) => `Дайын: ${n} маршрут`,
     computeFailed: "Маршруттарды есептеу мүмкін болмады.",
-    mapSlot: "Маршруттар картасы әлі қосылмаған.",
 
     profile_economy: "Үнемді",
     profile_balanced: "Теңгерімді",

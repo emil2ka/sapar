@@ -29,7 +29,7 @@ export function PlanResults() {
   const { state: packState, retry } = useRegionPack();
 
   return (
-    <Page title={t.resultsTitle}>
+    <Page title={t.resultsTitle} panel={false}>
       {restored && request === null ? (
         <EmptyState icon="route" text={t.noRequest} action={{ href: "/plan", label: t.toForm }} />
       ) : packState.status === "error" ? (
@@ -137,7 +137,7 @@ function Comparison({ t, request, pack, entries, nameOf }: ComparisonProps) {
 
   return (
     <>
-      {plans.length > 0 ? <RouteMapSlot t={t} pack={pack} plans={plans} /> : null}
+      {plans.length > 0 ? <RouteMapSlot pack={pack} plans={plans} startDate={request.input.startDate} /> : null}
       <div className="@container">
         <div className="grid gap-4 @2xl:grid-cols-2 @4xl:grid-cols-3">
           {entries.map(({ profile, result }) => {

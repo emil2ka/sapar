@@ -22,6 +22,7 @@ let engine: LiquidEngine | null = null;
 const engines = new WeakMap<HTMLCanvasElement, LiquidEngine>();
 let imageReady = false;
 let lastKey = "";
+let sceneKey = "";
 let activeUntil = 0;
 let frame = 0;
 let touch: [number, number, number] = [0, 0, 0];
@@ -46,6 +47,7 @@ export function attachStage(canvas: HTMLCanvasElement, image: HTMLImageElement, 
   stage = { canvas, image, phase, region };
   imageReady = false;
   lastKey = "";
+  sceneKey = "";
   if (prefersSolid()) return detach(canvas);
   try {
     engine = engines.get(canvas) ?? null;
@@ -69,6 +71,7 @@ export function attachStage(canvas: HTMLCanvasElement, image: HTMLImageElement, 
         engine.setImage(image);
         imageReady = true;
         lastKey = "";
+        sceneKey = "";
         kick();
       })
       .catch(() => undefined);
@@ -158,20 +161,35 @@ function draw(): void {
   const panes: GlassShape[] = [];
   const controls: GlassShape[] = [];
   const keys: string[] = [];
-  for (const element of items) {
+  // Panes first: a control lies on its pane and is drawn only when the pane is.
+  const ordered = [...items].sort((x, y) => Number(CONTROL_KINDS.has(x.dataset.glass as GlassKind)) - Number(CONTROL_KINDS.has(y.dataset.glass as GlassKind)));
+  const floating = document.documentElement.dataset.float !== undefined;
+  for (const element of ordered) {
     const kind = element.dataset.glass ?? "";
     const rect = element.getBoundingClientRect();
-    const inside =
+    const control = CONTROL_KINDS.has(kind as GlassKind);
+    const holder = element.parentElement?.closest<HTMLElement>("[data-glass]") ?? null;
+    // A pane inside another piece of glass is a flat section of it (globals.css): no glass on glass.
+    const nested = !control && holder !== null;
+    const holderDrawn = !control || holder === null || holder.hasAttribute("data-glass-live");
+    // Fixed bars see the scene only on full-screen scenes; elsewhere page content scrolls under them and
+    // only CSS frost can show it.
+    const barOk = kind !== "bar" || floating;
+    // The canvas covers the viewport, so glass half out of view is simply cut by its edge.
+    const shown =
       KINDS.has(kind) &&
+      !nested &&
+      holderDrawn &&
+      barOk &&
       rect.width >= 1 &&
       rect.height >= 1 &&
-      rect.left >= area.left - 0.5 &&
-      rect.top >= area.top - 0.5 &&
-      rect.right <= area.right + 0.5 &&
-      rect.bottom <= area.bottom + 0.5 &&
+      rect.right > area.left &&
+      rect.bottom > area.top &&
+      rect.left < area.right &&
+      rect.top < area.bottom &&
       (element.checkVisibility?.({ opacityProperty: true, visibilityProperty: true }) ?? true);
-    const list = CONTROL_KINDS.has(kind as GlassKind) ? controls : panes;
-    if (!inside || list.length >= MAX_GLASS) {
+    const list = control ? controls : panes;
+    if (!shown || list.length >= MAX_GLASS) {
       element.removeAttribute("data-glass-live");
       continue;
     }
@@ -190,11 +208,16 @@ function draw(): void {
 
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   engine.resize(area.width, area.height, dpr);
-  // object-fit: cover; object-position: top, as the <img> under the canvas.
-  const scale = Math.max(area.width / image.naturalWidth, area.height / image.naturalHeight);
-  const width = image.naturalWidth * scale;
-  const ground = rgb(getComputedStyle(document.documentElement).getPropertyValue("--color-ground") || "#07111f");
-  engine.placeScene({ x: (area.width - width) / 2, y: 0, width, height: image.naturalHeight * scale }, [ground[0], ground[1], ground[2]]);
+  // The scene and its frost change only with the size or the picture, not when the page scrolls.
+  const scene = `${area.width}x${area.height}@${dpr}|${image.currentSrc}`;
+  if (scene !== sceneKey) {
+    sceneKey = scene;
+    // object-fit: cover; object-position: top, as the <img> under the canvas.
+    const scale = Math.max(area.width / image.naturalWidth, area.height / image.naturalHeight);
+    const width = image.naturalWidth * scale;
+    const ground = rgb(getComputedStyle(document.documentElement).getPropertyValue("--color-ground") || "#07111f");
+    engine.placeScene({ x: (area.width - width) / 2, y: 0, width, height: image.naturalHeight * scale }, [ground[0], ground[1], ground[2]]);
+  }
   engine.draw(panes, controls, LIGHT, touch);
   canvas.style.visibility = "visible";
 }
