@@ -1,6 +1,6 @@
-/** Received events of this phone. N4 (B): replace the store with the IndexedDB one. */
+/** Received events of this phone, kept in IndexedDB. */
+import { createDeviceEventStore } from "./device-event-store";
 import { relay } from "./relay";
 import { createRelayState } from "./relay-state";
-import { createTemporaryMemoryEventStore } from "./temporary-memory-event-store";
 
-export const relayState = createRelayState(relay, createTemporaryMemoryEventStore());
+export const relayState = createRelayState(relay, createDeviceEventStore());

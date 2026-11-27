@@ -1,24 +1,15 @@
 /**
- * Port of the relay (PLAN.md, sections 3 and 5). N7 (B) delivers the signed format in `src/domain/relay.ts`.
+ * Port of the relay (PLAN.md, sections 3 and 5). The signed format itself is B's, in `src/domain/relay.ts`.
  *
  * Additions to the planned port, all optional for a caller: `signed`, what happened to a frame, which
  * frames are missing, and a typed error.
  */
-import type { TravelEvent } from "@/domain/types";
+import { MAX_RELAY_HOPS, type SignedEvent } from "@/domain/relay";
 
-export type Polarity = "present" | "resolved";
+export type { SignedEvent };
+export type Polarity = SignedEvent["polarity"];
 
-export type SignedEvent = {
-  event: TravelEvent;
-  polarity: Polarity;
-  /** Empty while the format has no signatures. */
-  publicKey: string;
-  signature: string;
-  /** How many phones passed the event on before this one. 0: made on this phone. */
-  hops: number;
-};
-
-export const MAX_HOPS = 8;
+export const MAX_HOPS = MAX_RELAY_HOPS;
 /** Events in one transfer. More than this is too long to film. */
 export const MAX_EVENTS = 20;
 

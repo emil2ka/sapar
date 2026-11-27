@@ -1,16 +1,12 @@
 /**
- * TEMPORARY client of the two report endpoints, until B's `src/lib/api.ts` (N5). Answers are validated
- * with the shared schemas; a page of a hotel Wi-Fi login that answers 200 is not a success.
+ * The two report endpoints as the queue sees them, over B's API client (`src/lib/api.ts`, N5). The client
+ * validates every answer (a hotel Wi-Fi login page that answers 200 is not a success) and carries the
+ * session in the `X-Sapar-Session` header, which also reaches a server on another origin, as from the APK.
+ * This file only sorts the failures into "try again" and "needs the person".
  */
-import type { z } from "zod";
-import {
-  ApiErrorSchema,
-  ExtractResponseSchema,
-  ReportResponseSchema,
-  type EventCandidate,
-  type ReportPayload,
-} from "@/domain/contracts";
-import { sessionRequestInit } from "./session";
+import type { EventCandidate, ReportPayload } from "@/domain/contracts";
+import { ApiError, createApiClient, sessionFromDb, type SessionStore } from "@/lib/api";
+import { getDb } from "@/lib/idb";
 import type { ServerTarget } from "./server-target";
 
 export type SubmitOutcome =
@@ -34,55 +30,12 @@ const SUBMIT_TIMEOUT_MS = 20_000;
 /** The server itself may try its model twice. The screen has a button to stop waiting. */
 const EXTRACT_TIMEOUT_MS = 30_000;
 
-type Answer<T> =
-  | { kind: "data"; data: T }
-  | { kind: "http"; status: number; code: string | null; message: string; retryAfterMs: number | null }
-  | { kind: "unreadable" }
-  | { kind: "network" };
-
-export function createReportApi(target: () => Promise<ServerTarget>, fetchImpl: typeof fetch = (...args) => fetch(...args)): ReportApi {
-  const post = async <T>(
-    base: string,
-    path: string,
-    body: unknown,
-    schema: z.ZodType<T>,
-    timeoutMs: number,
-    signal?: AbortSignal,
-  ): Promise<Answer<T>> => {
-    const session = sessionRequestInit(base);
-    const abort = new AbortController();
-    const stop = () => abort.abort();
-    const timer = setTimeout(stop, timeoutMs);
-    signal?.addEventListener("abort", stop, { once: true });
-    if (signal?.aborted) stop();
-    try {
-      const response = await fetchImpl(`${base}${path}`, {
-        method: "POST",
-        ...session,
-        headers: { "Content-Type": "application/json", Accept: "application/json", ...session.headers },
-        body: JSON.stringify(body),
-        signal: abort.signal,
-      });
-      const raw: unknown = await response.json().catch(() => undefined);
-      if (response.ok) {
-        const parsed = schema.safeParse(raw);
-        return parsed.success ? { kind: "data", data: parsed.data } : { kind: "unreadable" };
-      }
-      const error = ApiErrorSchema.safeParse(raw);
-      return {
-        kind: "http",
-        status: response.status,
-        code: error.success ? error.data.error.code : null,
-        message: error.success ? error.data.error.message : "",
-        retryAfterMs: error.success ? retryAfter(error.data.error.details) : null,
-      };
-    } catch {
-      return { kind: "network" };
-    } finally {
-      clearTimeout(timer);
-      signal?.removeEventListener("abort", stop);
-    }
-  };
+export function createReportApi(
+  target: () => Promise<ServerTarget>,
+  fetchImpl: typeof fetch = (...args) => fetch(...args),
+  session: SessionStore = deviceSession(),
+): ReportApi {
+  const client = (base: string, timeoutMs: number) => createApiClient({ baseUrl: base, fetch: fetchImpl, timeoutMs, session });
 
   return {
     isConfigured: async () => (await target()).configured,
@@ -90,40 +43,60 @@ export function createReportApi(target: () => Promise<ServerTarget>, fetchImpl: 
     async submit(payload) {
       const server = await target();
       if (!server.configured) return { kind: "retry", reason: "server", retryAfterMs: null };
-      const answer = await post(server.base, "/api/reports", payload, ReportResponseSchema, SUBMIT_TIMEOUT_MS);
-      switch (answer.kind) {
-        case "data":
-          // An answer about another report proves nothing about this one.
-          return answer.data.reportId === payload.id
-            ? { kind: "accepted", publishedCount: answer.data.events.length }
-            : { kind: "retry", reason: "server", retryAfterMs: null };
-        case "network":
-          return { kind: "retry", reason: "network", retryAfterMs: null };
-        case "unreadable":
-          return { kind: "retry", reason: "server", retryAfterMs: null };
-        case "http":
-          return classifySubmitError(answer);
+      try {
+        const answer = await client(server.base, SUBMIT_TIMEOUT_MS).submitReport(payload);
+        // An answer about another report proves nothing about this one.
+        return answer.reportId === payload.id
+          ? { kind: "accepted", publishedCount: answer.events.length }
+          : { kind: "retry", reason: "server", retryAfterMs: null };
+      } catch (error) {
+        return submitFailure(error);
       }
     },
 
     async extract(request, signal) {
       const server = await target();
       if (!server.configured) return { kind: "failed", reason: "not_configured" };
-      const answer = await post(server.base, "/api/reports/extract", request, ExtractResponseSchema, EXTRACT_TIMEOUT_MS, signal);
-      if (signal?.aborted) return { kind: "failed", reason: "cancelled" };
-      switch (answer.kind) {
-        case "data":
-          return { kind: "ok", candidates: answer.data.events };
-        case "network":
-          return { kind: "failed", reason: "network" };
-        case "unreadable":
-          return { kind: "failed", reason: "unavailable" };
-        case "http":
-          if (answer.status === 429) return { kind: "failed", reason: "rate_limited" };
-          return { kind: "failed", reason: answer.code !== null && answer.status < 500 ? "refused" : "unavailable" };
+      try {
+        const answer = await client(server.base, EXTRACT_TIMEOUT_MS).extractReport(request, { signal });
+        return { kind: "ok", candidates: answer.events };
+      } catch (error) {
+        if (signal?.aborted) return { kind: "failed", reason: "cancelled" };
+        if (!(error instanceof ApiError)) return { kind: "failed", reason: "unavailable" };
+        if (error.kind === "network" || error.kind === "timeout") return { kind: "failed", reason: "network" };
+        if (error.kind === "http" && error.status === 429) return { kind: "failed", reason: "rate_limited" };
+        return { kind: "failed", reason: error.kind === "http" && error.status < 500 && envelopeCode(error) !== null ? "refused" : "unavailable" };
       }
     },
   };
+}
+
+/** The session id lives in the device database, so a resend after a restart is the same session. */
+function deviceSession(): SessionStore {
+  let store: Promise<SessionStore> | null = null;
+  const open = () => (store ??= getDb().then((db) => sessionFromDb(db)));
+  return {
+    get: async () => (await open()).get(),
+    set: async (id) => (await open()).set(id),
+  };
+}
+
+function submitFailure(error: unknown): SubmitOutcome {
+  if (!(error instanceof ApiError) || error.kind === "invalid_response") return { kind: "retry", reason: "server", retryAfterMs: null };
+  if (error.kind !== "http") return { kind: "retry", reason: "network", retryAfterMs: null };
+  const seconds = error.retryAfterS;
+  const code = envelopeCode(error);
+  return classifySubmitError({
+    status: error.status,
+    code,
+    message: code === null ? "" : error.message,
+    retryAfterMs: typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null,
+  });
+}
+
+/** The client names an answer without our error envelope `http_<status>`: then there is no code. */
+function envelopeCode(error: ApiError): string | null {
+  return error.code === `http_${error.status}` ? null : error.code;
 }
 
 /** 400 and 409 need the person; network errors, 429 and 5xx are tried again. */
@@ -140,10 +113,4 @@ export function classifySubmitError(answer: {
   // A 404 without our error envelope is some other server, not an unknown place.
   if (status === 404 && code !== null) return { kind: "refused", reason: "unknown_place", message };
   return { kind: "retry", reason: "server", retryAfterMs };
-}
-
-function retryAfter(details: unknown): number | null {
-  if (typeof details !== "object" || details === null || !("retryAfterS" in details)) return null;
-  const seconds = details.retryAfterS;
-  return typeof seconds === "number" && Number.isFinite(seconds) && seconds >= 0 ? seconds * 1000 : null;
 }

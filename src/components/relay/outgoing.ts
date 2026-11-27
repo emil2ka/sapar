@@ -1,19 +1,20 @@
 /** Which events this phone can pass on, and their QR frames. */
 import { communityEvent } from "@/domain/events";
+import type { TravelEvent } from "@/domain/types";
 import type { QueuedReport } from "@/components/report/report-state";
 import { MAX_EVENTS, MAX_HOPS, RelayError, type RelayCodec, type SignedEvent } from "./relay-port";
 
 /**
- * Events of the reports this person confirmed. The id comes from the report, so it is the same on every
- * call. Server events have ids of their own: the same observation received both ways is two events until
- * B makes the ids equal.
+ * Events of the reports this person confirmed, still to be signed (`signOwn`). The id comes from the
+ * report, so it is the same on every call. Server events have ids of their own: the same observation
+ * received both ways is two events until B makes the ids equal.
  */
-export function ownEvents(reports: readonly QueuedReport[]): SignedEvent[] {
+export function ownEvents(reports: readonly QueuedReport[]): TravelEvent[] {
   return reports.filter(canPassOn).flatMap((report) =>
     report.candidates.map((candidate, index) => {
       const at = report.createdAt ?? "";
       const event = communityEvent({ id: `${report.id}:${index}`, poiId: report.poiId, candidate, reportedAt: at, now: at });
-      return unsigned(report.demo ? { ...event, source: "demo" } : event);
+      return report.demo ? { ...event, source: "demo" as const } : event;
     }),
   );
 }
@@ -21,10 +22,6 @@ export function ownEvents(reports: readonly QueuedReport[]): SignedEvent[] {
 /** Not a draft, not a report the server refused and the person has not looked at. */
 function canPassOn(report: QueuedReport): boolean {
   return report.createdAt !== null && report.state !== "draft" && report.state !== "needs_confirmation";
-}
-
-export function unsigned(event: SignedEvent["event"]): SignedEvent {
-  return { event, polarity: "present", publicKey: "", signature: "", hops: 0 };
 }
 
 export type Transfer = { frames: string[]; sent: SignedEvent[]; omitted: number };

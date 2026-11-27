@@ -2,30 +2,28 @@ import jsQR from "jsqr";
 import { create } from "qrcode";
 import { describe, expect, it } from "vitest";
 import { renderFrames, toImage, type QrImage } from "@/components/relay/qr-image";
-import type { SignedEvent } from "@/components/relay/relay-port";
-import { temporaryUnsignedRelay as codec } from "@/components/relay/temporary-unsigned-relay";
+import { signOwn } from "@/components/relay/device-key";
+import { signedRelay as codec } from "@/components/relay/signed-relay";
+import { createDeviceKeyPair } from "@/domain/relay";
+import type { TravelEvent } from "@/domain/types";
 
-const events = Array.from(
+const drafts = Array.from(
   { length: 9 },
-  (_, i): SignedEvent => ({
-    event: {
-      id: `0b8a5f7e-6f0d-4f7e-9c55-0f6f3c1a2b3${i}:0`,
-      poiId: ["charyn", "kolsai-1", "medeu"][i % 3],
-      type: i % 2 === 0 ? "parking" : "toilet",
-      severity: "warning",
-      status: "unverified",
-      confidence: 0.4,
-      observedAt: `2026-11-26T06:0${i}:00Z`,
-      expiresAt: "2026-11-26T08:00:00Z",
-      source: "community",
-      description: `Парковка забита, ждали ${30 + i * 7} минут. Орын жоқ, дәретхана жабық №${i}`,
-    },
-    polarity: "present",
-    publicKey: "",
-    signature: "",
-    hops: i % 3,
+  (_, i): TravelEvent => ({
+    id: `0b8a5f7e-6f0d-4f7e-9c55-0f6f3c1a2b3${i}:0`,
+    poiId: ["charyn", "kolsai-1", "medeu"][i % 3],
+    type: i % 2 === 0 ? "parking" : "toilet",
+    severity: "warning",
+    status: "unverified",
+    confidence: 0.4,
+    observedAt: `2026-11-26T06:0${i}:00Z`,
+    expiresAt: "2026-11-26T08:00:00Z",
+    source: "community",
+    description: `Парковка забита, ждали ${30 + i * 7} минут. Орын жоқ, дәретхана жабық №${i}`,
   }),
 );
+// Hops are not signed: a relay counts them on the way.
+const events = (await signOwn(drafts, await createDeviceKeyPair())).map((one, i) => ({ ...one, hops: i % 3 }));
 
 /** Draws the SVG path the way a browser would, `scale` pixels per module, black on white. */
 function draw({ size, path }: QrImage, scale: number): { data: Uint8ClampedArray; side: number } {
@@ -62,10 +60,10 @@ describe("QR pictures", () => {
     expect(new Set(images.map((image) => image.size)).size).toBe(1);
   });
 
-  it("a full frame is at most 73 modules, plus the quiet zone", async () => {
+  it("a full frame is at most 65 modules, plus the quiet zone", async () => {
     const [longest] = [...(await codec.encodeRelay(events))].sort((a, b) => b.length - a.length);
-    expect(longest.length).toBeLessThanOrEqual(349);
-    expect((await renderFrames(["A".repeat(349)]))[0].size).toBeLessThanOrEqual(73 + 8);
+    expect(longest.length).toBeLessThanOrEqual(271);
+    expect((await renderFrames(["A".repeat(271)]))[0].size).toBeLessThanOrEqual(65 + 8);
   });
 
   it("the path has exactly the dark modules", () => {

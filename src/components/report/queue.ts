@@ -1,17 +1,17 @@
 /**
- * The report queue the app uses. N5 (B): replace the outbox with the IndexedDB one and the API with
- * `src/lib/api.ts`; then the shell should call `startReportQueue()` so stored reports go out from any page.
+ * The report queue the app uses: reports kept on the device, sent through B's API client. The shell starts
+ * it, so stored reports go out from any page once the phone is back online.
  */
+import { createDeviceOutbox } from "./device-outbox";
 import { newUuid } from "./new-uuid";
 import { createReportApi } from "./report-api";
 import { createReportQueue } from "./report-queue";
 import { serverTarget } from "./server-target";
-import { createTemporaryMemoryOutbox } from "./temporary-memory-outbox";
 
 export const reportApi = createReportApi(serverTarget);
 
 export const reportQueue = createReportQueue({
-  outbox: createTemporaryMemoryOutbox(),
+  outbox: createDeviceOutbox(),
   api: reportApi,
   now: () => new Date(),
   newId: () => newUuid(),

@@ -33,7 +33,7 @@ export function ReceivePanel({ t, reports, pack }: ReceivePanelProps) {
       const events = await complete.result();
       const summary = await relayState.receive(events, {
         now: new Date().toISOString(),
-        ownIds: new Set(ownEvents(reports).map((item) => item.event.id)),
+        ownIds: new Set(ownEvents(reports).map((event) => event.id)),
         known: knownPlaces(pack),
         demoAllowed: DEMO_MODE,
       });

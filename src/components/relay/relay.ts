@@ -1,7 +1,7 @@
-/** The relay format the app uses. N7 (B): replace the right-hand side with the signed codec and delete the temporary file. */
+/** The relay format the app uses: signed events of N7. */
 import type { RelayCodec } from "./relay-port";
-import { temporaryUnsignedRelay } from "./temporary-unsigned-relay";
+import { signedRelay } from "./signed-relay";
 
 export * from "./relay-port";
 
-export const relay: RelayCodec = temporaryUnsignedRelay;
+export const relay: RelayCodec = signedRelay;

@@ -1,4 +1,4 @@
-/** TEMPORARY: keeps reports until the app or the page is restarted. Replaced by IndexedDB in N4/N5. */
+/** Reports in memory, for tests: the same port as the device outbox, lost on restart (`persistent: false`). */
 import type { ReportOutbox } from "./outbox-port";
 import type { QueuedReport } from "./report-state";
 

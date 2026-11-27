@@ -79,5 +79,11 @@ function RemoveButton({ t, item, pack, onRemove }: { t: RelayText; item: SignedE
 }
 
 function newestFirst(items: readonly SignedEvent[]): SignedEvent[] {
-  return items.toSorted((a, b) => Date.parse(b.event.observedAt) - Date.parse(a.event.observedAt));
+  // Several phones may have signed one event: it is listed once, as it came by the shortest way.
+  const byId = new Map<string, SignedEvent>();
+  for (const item of items) {
+    const other = byId.get(item.event.id);
+    if (other === undefined || item.hops < other.hops) byId.set(item.event.id, item);
+  }
+  return [...byId.values()].toSorted((a, b) => Date.parse(b.event.observedAt) - Date.parse(a.event.observedAt));
 }
