@@ -1,8 +1,8 @@
 /**
  * Which elements are glass and where the scene is. Glass elements register themselves with a ref
- * (`glassRef`); a scene registers its <img> and canvas (`attachStage`). While a scene is on screen, every
- * glass element inside its canvas is drawn by WebGL and marked `data-glass-live`; everything else keeps
- * the CSS glass. Browser-only; nothing here runs on the server.
+ * (`glassRef`); a scene registers its <img> and canvas (`attachStage`). On a full-screen scene (data-float)
+ * every glass element inside its canvas is drawn by WebGL and marked `data-glass-live`; on pages that scroll,
+ * and everywhere else, the CSS glass stays. Browser-only; nothing here runs on the server.
  */
 import type { ScenePhase } from "@/components/scene/phase";
 import { CONTROL_KINDS, rgb, shapeOf, themeFor, type GlassKind } from "./glass-theme";
@@ -206,13 +206,22 @@ function draw(): void {
   const area = canvas.getBoundingClientRect();
   if (area.width < 1 || area.height < 1) return;
 
+  // Pages that scroll keep the CSS glass, which moves with its text. WebGL glass is drawn after the page has
+  // moved, and some browsers (Firefox) leave it where it was until the next event, so a button's text ended
+  // up outside its glass. Only full-screen scenes (data-float: the landing, the trip) get the liquid glass.
+  if (document.documentElement.dataset.float === undefined) {
+    for (const element of items) element.removeAttribute("data-glass-live");
+    canvas.style.opacity = "0";
+    lastKey = "";
+    return;
+  }
+
   const theme = themeFor(stage.phase, stage.region);
   const panes: GlassShape[] = [];
   const controls: GlassShape[] = [];
   const keys: string[] = [];
   // Panes first: a control lies on its pane and is drawn only when the pane is.
   const ordered = [...items].sort((x, y) => Number(CONTROL_KINDS.has(x.dataset.glass as GlassKind)) - Number(CONTROL_KINDS.has(y.dataset.glass as GlassKind)));
-  const floating = document.documentElement.dataset.float !== undefined;
   for (const element of ordered) {
     const kind = element.dataset.glass ?? "";
     const rect = element.getBoundingClientRect();
@@ -222,9 +231,6 @@ function draw(): void {
     const nested = !control && holder !== null;
     // A control is drawn by WebGL only over glass that is drawn, or straight over the scene.
     const holderDrawn = !control || holder === null || holder.hasAttribute("data-glass-live");
-    // Fixed bars see the scene only on full-screen scenes; elsewhere page content scrolls under them and
-    // only CSS frost can show it.
-    const barOk = kind !== "bar" || floating;
     // A dialog lies in the top layer, above the canvas: glass drawn there would be hidden under it.
     const inDialog = element.closest("dialog") !== null;
     // The canvas covers the viewport, so glass half out of view is simply cut by its edge.
@@ -232,7 +238,6 @@ function draw(): void {
       KINDS.has(kind) &&
       !nested &&
       holderDrawn &&
-      barOk &&
       !inDialog &&
       rect.width >= 1 &&
       rect.height >= 1 &&
