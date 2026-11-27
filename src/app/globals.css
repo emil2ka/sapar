@@ -109,6 +109,16 @@
     outline-offset: 2px;
   }
 
+  /* iOS gives a date input its own width and centres its text: make it a plain box (planner/fields.tsx). */
+  input[type="date"].date-input {
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+  }
+  input[type="date"].date-input::-webkit-date-and-time-value {
+    text-align: left;
+  }
+
   input[type="range"],
   input[type="checkbox"],
   input[type="radio"] {

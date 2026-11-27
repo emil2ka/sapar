@@ -257,17 +257,19 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
         >
           {screen.planB}
         </button>
+        {/* In the same row: one more line would raise the sheet into the plate under the big time. */}
+        <button
+          ref={glassRef}
+          data-glass="ghost"
+          type="button"
+          aria-label={assistant.open}
+          title={assistant.open}
+          onClick={() => setAssistantOpen(true)}
+          className="glass press grid size-[3.125rem] shrink-0 place-items-center rounded-full"
+        >
+          <Icon name="spark" className="size-6 text-accent" />
+        </button>
       </div>
-      <button
-        ref={glassRef}
-        data-glass="ghost"
-        type="button"
-        onClick={() => setAssistantOpen(true)}
-        className="glass press mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-medium"
-      >
-        <Icon name="spark" className="size-4 text-accent" />
-        {assistant.open}
-      </button>
     </>
   );
 

@@ -3,9 +3,10 @@ import type { NightDriving } from "@/domain/types";
 import { formatClock, formatDuration } from "@/i18n/format";
 import type { PlannerText } from "@/i18n/planner";
 import { useLocale } from "@/i18n/use-locale";
-import { Choice, FieldErrorText, SelectField, TextField } from "./fields";
+import { Choice, DateField, FieldErrorText, SelectField, TextField } from "./fields";
 import { DAILY_MINUTE_OPTIONS, DAY_OPTIONS, NIGHT_DRIVING_OPTIONS } from "./form-model";
 import { PackNotice, type PackView } from "./pack-notice";
+import { formatPickedDate } from "./plan-view";
 import { fieldId, type StepProps } from "./step-props";
 
 export function StepTrip({ t, draft, errorFor, change, reveal, pack }: StepProps & { pack: PackView }) {
@@ -31,11 +32,11 @@ export function StepTrip({ t, draft, errorFor, change, reveal, pack }: StepProps
         <PackNotice t={t} pack={pack} className="sm:col-span-2" />
       </div>
 
-      <TextField
+      <DateField
         id={fieldId("startDate")}
-        type="date"
         label={t.startDate}
         value={draft.startDate}
+        display={formatPickedDate(draft.startDate, locale)}
         onChange={(value) => change("startDate", value)}
         onBlur={() => reveal("startDate")}
         error={errorFor("startDate")}

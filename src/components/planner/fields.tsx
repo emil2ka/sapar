@@ -83,6 +83,37 @@ export function TextField({ value, onChange, onBlur, type = "text", inputMode, .
   );
 }
 
+/**
+ * A date picked with the phone's own picker but shown in the app's language. iOS draws a date input at
+ * its own width (it stuck out of the panel) and in the phone's language («5 Dec 2026»): here the input
+ * fills its box and its text is hidden behind `display`, except while it is being edited.
+ */
+export function DateField({ value, onChange, onBlur, display, ...field }: Omit<TextFieldProps, "type" | "inputMode"> & { display: string }) {
+  return (
+    <FieldFrame {...field}>
+      <div className="relative">
+        <input
+          id={field.id}
+          type="date"
+          autoComplete="off"
+          value={value}
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={onBlur}
+          aria-describedby={describedBy(field)}
+          aria-invalid={field.error ? true : undefined}
+          className={cx(controlClass(field.error), "date-input peer text-transparent focus:text-ink")}
+        />
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-10 left-3 flex items-center truncate text-base text-ink peer-focus:opacity-0"
+        >
+          {display}
+        </span>
+      </div>
+    </FieldFrame>
+  );
+}
+
 type SelectFieldProps = FieldProps & {
   value: string;
   onChange: (value: string) => void;

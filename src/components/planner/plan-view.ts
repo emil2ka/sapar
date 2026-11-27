@@ -155,6 +155,20 @@ function isPlaceCode(code: string): code is PlaceCode {
 
 const LOCALE_TAG: Record<Locale, string> = { ru: "ru-RU", kk: "kk-KZ" };
 
+/** "сб, 5 декабря 2026 г.": a picked date in the app's language, whatever the phone's language is. */
+export function formatPickedDate(isoDate: string, locale: Locale): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate);
+  if (match === null) return "";
+  const [, year, month, day] = match.map(Number);
+  return new Intl.DateTimeFormat(LOCALE_TAG[locale], {
+    weekday: "short",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(Date.UTC(year, month - 1, day)));
+}
+
 /** Calendar date of the given trip day. Dates are local to the trip, so no time zone shift is applied. */
 export function formatTripDate(startDate: string, day: number, locale: Locale): string {
   const [year, month, date] = startDate.split("-").map(Number);
