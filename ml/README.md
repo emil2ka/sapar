@@ -14,6 +14,8 @@ python ml/colab/build_bundle.py --adapter ml/out/lora1/best  # архив для
 
 Экспорт в `.litertlm` и оценка сжатой модели: ноутбук [`colab/export_gemma.ipynb`](colab/export_gemma.ipynb) (на Windows экспорт не работает).
 
+Обученная модель: адаптер в [`models/gemma270-sapar-lora`](models/gemma270-sapar-lora/README.md), слитые веса в GitHub Releases `model-gemma270-lora1`.
+
 ## Формат
 
 Вход: `REPORT: <текст>`. Ответ: до 5 строк `type|severity|polarity|wait|price` или `none`.

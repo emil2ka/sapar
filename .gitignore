@@ -46,7 +46,7 @@ next-env.d.ts
 # build-pack HTTP cache
 /scripts/.cache/
 
-# ml: intermediates and model files (weights are never committed)
+# ml: intermediates and large model files stay out of git (only the small LoRA adapter in ml/models/ is committed)
 __pycache__/
 /ml/data/labels/
 /ml/data/generated/

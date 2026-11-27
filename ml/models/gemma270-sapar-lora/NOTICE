@@ -1,0 +1,10 @@
+Gemma is provided under and subject to the Gemma Terms of Use found at ai.google.dev/gemma/terms
+
+Modification notice: these files are a Model Derivative of Gemma 3 270M (instruction-tuned),
+modified by the SAPAR team on 2026-11-26. The weights were fine-tuned with LoRA to turn
+traveller reports into structured events. They are not the original Google model.
+
+Use restrictions: use of these files, and of anything made from them, is subject to the use
+restrictions in section 3.2 of the Gemma Terms of Use and to the Gemma Prohibited Use Policy
+(ai.google.dev/gemma/prohibited_use_policy). Anyone who receives these files must follow these
+restrictions and pass them on, together with this notice and the Terms of Use, to later recipients.
