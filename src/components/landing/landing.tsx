@@ -42,7 +42,7 @@ export function Landing() {
   }, []);
 
   const features = [
-    { icon: "spark", title: t.featureAiTitle, text: t.featureAiText, href: "/offline" },
+    { icon: "spark", title: t.featureAiTitle, text: t.featureAiText, href: "/trip" },
     { icon: "route", title: t.featureReplanTitle, text: t.featureReplanText, href: "/plan" },
     { icon: "relay", title: t.featureRelayTitle, text: t.featureRelayText, href: "/relay" },
   ] as const;
@@ -84,7 +84,7 @@ export function Landing() {
                 </Link>
               </div>
               {/* On a phone the feature tiles do not fit: the AI gets its own line. */}
-              <Link href="/offline" className="press mt-4 flex items-center gap-2 text-sm text-mute lg:hidden">
+              <Link href="/trip" className="press mt-4 flex items-center gap-2 text-sm text-mute lg:hidden">
                 <Icon name="spark" className="size-4 shrink-0 text-accent" />
                 {t.aiLine}
               </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { AssistantSheet } from "@/components/assistant/assistant-sheet";
 import { glassRef } from "@/components/glass/glass-registry";
 import { DepartureCard } from "@/components/resilience/departure-card";
 import { departureView, plannedDarkLegs, upcoming, type PlannedDarkLeg } from "@/components/resilience/departure";
@@ -13,9 +14,11 @@ import type { SceneRoute } from "@/components/scene/scene-route";
 import { useChrome } from "@/components/shell/use-chrome";
 import { Card } from "@/components/ui/card";
 import { cx } from "@/components/ui/cx";
+import { Icon } from "@/components/ui/icon";
 import { sunTimes, tripDate } from "@/domain/daylight";
 import type { Expense, RegionPack, Trip } from "@/domain/types";
 import { formatClock, formatDistance, formatKzt } from "@/i18n/format";
+import { assistantMessages } from "@/i18n/assistant";
 import { placeForms } from "@/i18n/place-forms";
 import { formatTripDate, tripMessages } from "@/i18n/trip";
 import { tripScreenMessages } from "@/i18n/trip-screen";
@@ -57,6 +60,8 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
   const locale = useLocale();
   const now = useNow();
   const [expanded, setExpanded] = useState(false);
+  const [assistantOpen, setAssistantOpen] = useState(false);
+  const assistant = useMessages(assistantMessages);
   const [notice, setNotice] = useState<NoticeState | null>(null);
   const [selectedPoiId, setSelectedPoiId] = useState<string | null>(null);
   const [sheetDraft, setSheetDraft] = useState<ReplanDraft>(EMPTY_DRAFT);
@@ -253,6 +258,16 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
           {screen.planB}
         </button>
       </div>
+      <button
+        ref={glassRef}
+        data-glass="ghost"
+        type="button"
+        onClick={() => setAssistantOpen(true)}
+        className="glass press mt-2.5 flex min-h-11 w-full items-center justify-center gap-2 rounded-full px-4 text-sm font-medium"
+      >
+        <Icon name="spark" className="size-4 text-accent" />
+        {assistant.open}
+      </button>
     </>
   );
 
@@ -327,6 +342,22 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
       </TripSheet>
 
       <Notice notice={notice} onClose={() => setNotice(null)} />
+      {assistantOpen && samePack ? (
+        <AssistantSheet
+          trip={trip}
+          pack={pack}
+          nameOf={nameOf}
+          onClose={() => setAssistantOpen(false)}
+          onReplan={(draft) => {
+            setAssistantOpen(false);
+            openSheet(draft);
+          }}
+          onDeadline={() => {
+            setAssistantOpen(false);
+            showPlanB();
+          }}
+        />
+      ) : null}
       {sheetOpen && samePack ? (
         <ReplanSheet
           trip={trip}
