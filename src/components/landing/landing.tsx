@@ -8,7 +8,9 @@ import { useRegionPack } from "@/components/pack/use-region-pack";
 import { departureView } from "@/components/resilience/departure";
 import { useScene } from "@/components/scene/scene-layer";
 import type { SceneRoute } from "@/components/scene/scene-route";
+import { APK_URL, IPA_URL } from "@/components/download/downloads";
 import { useChrome } from "@/components/shell/use-chrome";
+import { useInApp } from "@/components/shell/use-in-app";
 import { Icon } from "@/components/ui/icon";
 import { useNow, useTrips } from "@/components/trip/use-trip";
 import { placeNames } from "@/components/trip/place-names";
@@ -31,6 +33,7 @@ export function Landing() {
   const t = useMessages(landingMessages);
   const trip = useActiveTrip();
   useChrome("float");
+  const inApp = useInApp();
   useScene({ scene: "region", route: trip?.route ?? null });
   // The entrance plays once per visit to the site, not every time the tab bar comes back here.
   useEffect(() => {
@@ -83,6 +86,25 @@ export function Landing() {
                   {t.places}
                 </Link>
               </div>
+              {inApp === false && (APK_URL || IPA_URL) ? (
+                <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+                  {APK_URL ? (
+                    <a href={APK_URL} download className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium">
+                      <Icon name="download" className="size-4" />
+                      {t.getApk}
+                    </a>
+                  ) : null}
+                  {IPA_URL ? (
+                    <a href={IPA_URL} download className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-4 text-sm font-medium">
+                      <Icon name="download" className="size-4" />
+                      {t.getIpa}
+                    </a>
+                  ) : null}
+                  <Link href="/download" className="press inline-flex min-h-11 items-center px-2 text-sm text-mute underline-offset-4 hover:underline">
+                    {t.howToInstall}
+                  </Link>
+                </div>
+              ) : null}
               {/* On a phone the feature tiles do not fit: the AI gets its own line. */}
               <Link href="/trip" className="press mt-4 flex items-center gap-2 text-sm text-mute lg:hidden">
                 <Icon name="spark" className="size-4 shrink-0 text-accent" />

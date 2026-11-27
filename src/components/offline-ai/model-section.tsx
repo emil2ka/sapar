@@ -11,6 +11,9 @@ import {
   type OfflineAiText,
 } from "@/i18n/offline-ai";
 import type { DownloadProgress, OfflineAiView } from "./controller";
+import { useOnline } from "@/components/report/use-online";
+import { cx } from "@/components/ui/cx";
+import { Icon } from "@/components/ui/icon";
 import { Facts } from "./facts";
 import { TryAi } from "./try-ai";
 import { offlineAiController } from "./offline-ai";
@@ -53,11 +56,39 @@ function ModelState({ t, view }: { t: OfflineAiText; view: OfflineAiView }) {
   }
   return (
     <div className="space-y-4">
+      <Headline t={t} status={status} />
       <Facts rows={factRows(status, t)} />
       <p role="status" className={status.state === "failed" || error !== null ? "text-danger" : undefined}>
         {statusLine(view, status, t)}
       </p>
       <Actions t={t} view={view} status={status} />
+    </div>
+  );
+}
+
+/** The answer to "does the AI work here?", large, before any detail. */
+function Headline({ t, status }: { t: OfflineAiText; status: OfflineAiStatus }) {
+  const online = useOnline();
+  const ready = status.state === "ready";
+  const [title, text] =
+    status.state === "ready"
+      ? [t.headReady, online ? t.headReadyOnline : t.headReadyOffline]
+      : status.state === "absent"
+        ? [t.headAbsent, status.delivery === "bundled" ? t.notBundled : t.headAbsentText(formatMegabytes(EXPECTED_MODEL_MB))]
+        : status.state === "downloading"
+          ? [t.headDownloading, t.downloadHint]
+          : status.state === "failed"
+            ? [t.headFailed, t.errorLoad]
+            : [t.headUnsupported, reasonText(status.reason, t)];
+  return (
+    <div className={cx("flex items-start gap-3 rounded-card border p-4", ready ? "border-accent bg-accent/10" : "border-line")}>
+      <span className={cx("grid size-10 shrink-0 place-items-center rounded-full", ready ? "bg-accent text-on-accent" : "bg-ink/10 text-mute")}>
+        <Icon name={ready ? "check" : "spark"} className="size-5" />
+      </span>
+      <span className="min-w-0">
+        <span className="block text-lg font-semibold">{title}</span>
+        <span className="mt-0.5 block text-mute">{text}</span>
+      </span>
     </div>
   );
 }
@@ -104,16 +135,14 @@ function statusLine(view: OfflineAiView, status: OfflineAiStatus, t: OfflineAiTe
   if (view.error === "download") return t.errorDownload;
   if (view.error === "remove") return t.errorRemove;
   switch (status.state) {
+    // The headline already says these.
     case "unsupported":
-      return reasonText(status.reason, t);
     case "ready":
-      return status.delivery === "bundled" ? t.readyBundled : t.readyHint;
-    case "failed":
-      return status.delivery === "bundled" ? t.errorLoad : t.errorDownload;
     case "absent":
-      return status.delivery === "bundled" ? t.notBundled : null;
     case "downloading":
       return null;
+    case "failed":
+      return status.delivery === "bundled" ? null : t.errorDownload;
   }
 }
 

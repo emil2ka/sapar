@@ -1,6 +1,7 @@
 /**
- * The on-device model the app uses: B's Kotlin plugin inside the Android app, the app's own web engine
- * (WebGPU) inside the iPhone app, `unsupported` (with the reason) on the website.
+ * The on-device model the app uses: the downloadable web engine (web-offline-ai.ts) on the website, in the
+ * iPhone app and in the Android app. B's Kotlin plugin answers instead on Android when it already holds a
+ * model (put there with adb); it cannot download one yet.
  */
 import { createOfflineAiController } from "./controller";
 import { createDeviceOfflineAi } from "./native-offline-ai";
@@ -10,14 +11,17 @@ import { createWebOfflineAi } from "./web-offline-ai";
 
 export * from "./port";
 
-/** Picks the engine by platform on every call; the platform is detected once. */
 export function createPlatformOfflineAi(
   platform: () => Promise<Platform> = detectPlatform,
   native: OfflineAi = createDeviceOfflineAi(platform),
   web: OfflineAi = createWebOfflineAi(),
 ): OfflineAi {
   let detected: Promise<Platform> | null = null;
-  const engine = async () => ((await (detected ??= platform())) === "ios-app" ? web : native);
+  const engine = async (): Promise<OfflineAi> => {
+    if ((await (detected ??= platform())) !== "android-app") return web;
+    const status = await native.status().catch(() => null);
+    return status?.state === "ready" ? native : web;
+  };
   return {
     status: async () => (await engine()).status(),
     download: async (onProgress) => (await engine()).download(onProgress),

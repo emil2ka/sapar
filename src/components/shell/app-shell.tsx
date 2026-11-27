@@ -16,6 +16,7 @@ import { LocaleSwitch } from "./locale-switch";
 import { Logo } from "./logo";
 import { SkyButton } from "./sky-switch";
 import { NativeBridge } from "./native-bridge";
+import { useInApp } from "./use-in-app";
 import { useScrolled } from "./use-scrolled";
 import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
 
@@ -74,6 +75,7 @@ function Header() {
   const phone = useMessages(phoneMessages);
   const pathname = usePathname();
   const scrolled = useScrolled();
+  const inApp = useInApp();
   return (
     <header
       className={cx(
@@ -115,6 +117,15 @@ function Header() {
           <Link href="/phone" className="hidden text-sm opacity-75 hover:opacity-100 xl:inline">
             {phone.enter}
           </Link>
+          {inApp === false ? (
+            <Link
+              href="/download"
+              className="press hidden min-h-10 items-center gap-1.5 rounded-full border border-current/30 px-3.5 text-sm font-medium lg:inline-flex"
+            >
+              <Icon name="download" className="size-4" />
+              {t.download}
+            </Link>
+          ) : null}
           <SkyButton />
           <LocaleSwitch />
         </div>

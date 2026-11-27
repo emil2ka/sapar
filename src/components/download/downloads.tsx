@@ -8,8 +8,8 @@ import { downloadMessages } from "@/i18n/download";
 import { useMessages } from "@/i18n/use-locale";
 
 // NEXT_PUBLIC_* is inlined at build time, so the names are written out in full. Empty = not published.
-const APK_URL = process.env.NEXT_PUBLIC_APK_URL ?? "";
-const IPA_URL = process.env.NEXT_PUBLIC_IPA_URL ?? "";
+export const APK_URL = process.env.NEXT_PUBLIC_APK_URL ?? "";
+export const IPA_URL = process.env.NEXT_PUBLIC_IPA_URL ?? "";
 
 export function Downloads() {
   const t = useMessages(downloadMessages);

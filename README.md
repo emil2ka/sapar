@@ -55,13 +55,7 @@ npx cap open ios
 
 В Xcode: слева проект App → вкладка Signing & Capabilities → Team: ваш Apple ID (Add Account…). Если Xcode пишет, что идентификатор занят, поменяйте Bundle Identifier, например на `kz.sapar.app.ivan`. Сверху выберите подключённый iPhone и нажмите ▶. Дальше пункты 3 и 4 из способа с IPA.
 
-**Офлайн-ИИ на iPhone.** Модель (дообученная Gemma 3 270M Нурлыжана) работает внутри приложения на WebGPU, нужна iOS 26 или новее. В git её нет, перед `npm run ios:sync` её собирают из адаптера `ml/models/gemma270-sapar-lora` (Python 3.11+ с пакетами из `ml/requirements.txt`, `optimum-onnx`, `onnx-ir`):
-
-```bash
-python ml/export_web.py
-```
-
-Получится папка `ml/web-model` (около 300 МБ), `ios:sync` положит её в приложение. Без неё приложение собирается без модели и честно пишет об этом на экране «Офлайн и ИИ».
+**Офлайн-ИИ.** Модель (дообученная Gemma 3 270M Нурлыжана) скачивается один раз кнопкой «Скачать модель» на экране «Офлайн и ИИ», на сайте, в приложении для Android и на iPhone (около 300 МБ). Дальше она работает без интернета: на видеокарте (WebGPU), а где её нет, на процессоре.
 
 ### Компьютер
 
@@ -139,6 +133,7 @@ zip -qry SAPAR-unsigned.ipa Payload
 ### Выложить сайт (Vercel)
 
 1. Скачайте APK и IPA из Actions и положите в `public/files/` как `SAPAR.apk` и `SAPAR-unsigned.ipa`. Папка в `.gitignore`, в приложения она не попадает.
+   Модель для «Скачать модель»: `python ml/export_web.py` (Python 3.11+, пакеты из `ml/requirements.txt`), затем `npm run model:site` положит её и файлы движка в `public/files/ai/`.
 2. В настройках проекта на Vercel: `NEXT_PUBLIC_DEMO_MODE=true`, `NEXT_PUBLIC_APK_URL=/files/SAPAR.apk`, `NEXT_PUBLIC_IPA_URL=/files/SAPAR-unsigned.ipa`.
 3. Соберите и выложите:
 

@@ -17,6 +17,8 @@ const eslintConfig = defineConfig([
     "ios/**",
     // Vercel build output (README, «Выложить сайт»).
     ".vercel/**",
+    // APK, IPA and the on-device model copied in for a deploy (scripts/model-site.mjs).
+    "public/files/**",
     ".claude/**",
   ]),
 ]);

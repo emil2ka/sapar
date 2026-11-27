@@ -11,10 +11,12 @@ import { useMessages } from "@/i18n/use-locale";
 import { LocaleSwitch } from "./locale-switch";
 import { SkyChoices } from "./sky-switch";
 import { SECONDARY_NAV } from "./nav-items";
+import { useInApp } from "./use-in-app";
 
 export function MoreMenu() {
   const t = useMessages(sectionMessages);
   const shell = useMessages(shellMessages);
+  const inApp = useInApp();
   return (
     <Page title={t.moreTitle}>
       <Card className="p-0">
@@ -28,6 +30,15 @@ export function MoreMenu() {
               </Link>
             </li>
           ))}
+          {inApp === false ? (
+            <li>
+              <Link href="/download" className="flex min-h-14 items-center gap-3 px-4 hover:bg-raised">
+                <Icon name="download" className="size-5 text-mute" />
+                <span className="flex-1">{shell.downloadApp}</span>
+                <Icon name="chevron" className="size-5 text-mute" />
+              </Link>
+            </li>
+          ) : null}
         </ul>
       </Card>
       <div className="mt-6 flex items-center justify-between gap-4">

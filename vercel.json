@@ -1,0 +1,8 @@
+{
+  "headers": [
+    {
+      "source": "/files/ai/(.*)",
+      "headers": [{ "key": "Access-Control-Allow-Origin", "value": "*" }]
+    }
+  ]
+}
