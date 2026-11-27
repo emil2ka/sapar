@@ -12,8 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
-    // Native project and other sessions' worktrees.
+    // Native projects and other sessions' worktrees.
     "android/**",
+    "ios/**",
     ".claude/**",
   ]),
 ]);

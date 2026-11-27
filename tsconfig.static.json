@@ -1,4 +1,4 @@
 {
   "extends": "./tsconfig.json",
-  "exclude": ["node_modules", "android", "out", ".claude", "src/app/api", "tests"]
+  "exclude": ["node_modules", "android", "ios", "out", ".claude", "src/app/api", "tests"]
 }

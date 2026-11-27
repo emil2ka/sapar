@@ -10,6 +10,55 @@
 
 SAPAR считает маршрут и бюджет на самом устройстве. Если условия изменились, он пересчитывает остаток пути и показывает «было / стало / почему». Решает человек. ИИ только понимает отзывы людей: дороги, цены и время считает алгоритм.
 
+## Установить
+
+Сайт: <https://saparhack.vercel.app>. Файлы для телефонов: <https://saparhack.vercel.app/download>.
+
+### Android
+
+1. Откройте на телефоне <https://saparhack.vercel.app/download> и нажмите «Скачать APK».
+2. Откройте скачанный `SAPAR.apk`. Телефон спросит, можно ли ставить приложения из браузера: «Настройки» → разрешить → назад → «Установить».
+3. Иконка SAPAR появится среди приложений. Карта и данные региона уже внутри, интернет для запуска не нужен.
+
+Новый APK ставится поверх старого, поездки сохраняются.
+
+### iPhone: проще всего, через Safari
+
+1. Откройте <https://saparhack.vercel.app> именно в Safari.
+2. «Поделиться» (квадрат со стрелкой; в iOS 26 он в меню «•••») → «На экран „Домой“» → «Добавить».
+3. SAPAR откроется с экрана «Домой» как приложение, на весь экран.
+
+Так приложению нужен интернет при каждом открытии: офлайн-кэша сайта пока нет. Чтобы на iPhone всё работало в авиарежиме, ставьте приложение одним из двух способов ниже.
+
+### iPhone: приложение без интернета, файл IPA
+
+Нужны компьютер (Mac или Windows), кабель и свой Apple ID. Платный аккаунт разработчика не нужен.
+
+1. Скачайте `SAPAR-unsigned.ipa` на <https://saparhack.vercel.app/download> и программу [Sideloadly](https://sideloadly.io) (или AltStore).
+2. Подключите iPhone кабелем, перетащите IPA в Sideloadly, введите свой Apple ID, нажмите Start.
+3. На iPhone: «Настройки» → «Конфиденциальность и безопасность» → «Режим разработчика» → включить, телефон перезагрузится.
+4. «Настройки» → «Основные» → «VPN и управление устройством» → ваш Apple ID → «Доверять».
+
+С бесплатным Apple ID приложение работает 7 дней, потом его ставят заново тем же способом.
+
+### iPhone: приложение без интернета, через Xcode
+
+Нужны Mac с Xcode 15 или новее, Node.js 22 и свой Apple ID.
+
+```bash
+git clone https://github.com/crubn/saparhack.git
+cd saparhack
+npx --yes pnpm@10.33.2 install
+npm run ios:sync
+npx cap open ios
+```
+
+В Xcode: слева проект App → вкладка Signing & Capabilities → Team: ваш Apple ID (Add Account…). Если Xcode пишет, что идентификатор занят, поменяйте Bundle Identifier, например на `kz.sapar.app.ivan`. Сверху выберите подключённый iPhone и нажмите ▶. Дальше пункты 3 и 4 из способа с IPA.
+
+### Компьютер
+
+Откройте сайт. Вид телефона: <https://saparhack.vercel.app/phone>.
+
 ## Запуск
 
 Нужны Git и Node.js 22 или новее. Ключи не нужны.
@@ -43,8 +92,10 @@ npm run app
 | `AI_API_KEY` | ключ ИИ, только на сервере | то же |
 | `AI_MODEL` | имя модели | то же |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` включает помеченные демо-события | демо выключено |
-| `CORS_ALLOWED_ORIGINS` | кому ещё можно вызывать API | приложение на Android разрешено всегда |
+| `CORS_ALLOWED_ORIGINS` | кому ещё можно вызывать API | приложения на Android и iPhone разрешены всегда |
 | `NEXT_PUBLIC_APK_URL` | адрес APK для страницы `/download` | страница говорит, что файла ещё нет |
+| `NEXT_PUBLIC_IPA_URL` | адрес IPA для страницы `/download` | кнопки IPA нет |
+| `NEXT_PUBLIC_API_URL` | сервер для APK и iOS-приложения (отзывы) | приложение копит отзывы на телефоне |
 
 ### Общие отзывы и облачный ИИ (по желанию)
 
@@ -53,23 +104,48 @@ npm run app
 3. Проверьте: `npm run backend:check`. Команда вставит и удалит одну демо-запись, ключи не печатает.
 4. На хостинге впишите те же переменные в его настройках, не в git.
 
-## Приложение для Android
+## Сборка: сайт, Android, iPhone
 
-На телефоне SAPAR ставится как приложение, на компьютере это сайт. Код один.
+Код один. Сайт собирает `npm run build` с сервером API. Приложения для Android и iPhone упаковывают статичную копию сайта (`npm run build:static` → `out/`), поэтому открываются без сети. Отзывы они отправляют на сайт <https://saparhack.vercel.app>. Другой адрес задаётся переменной `SAPAR_SITE_URL` в настройках репозитория (Settings → Secrets and variables → Actions → Variables).
 
-APK собирает GitHub Actions: вкладка Actions → APK → `sapar-debug-apk`. Интерфейс и данные региона лежат внутри файла, для запуска сеть не нужна.
+| Что | Где взять готовое | Собрать самим |
+|---|---|---|
+| APK | Actions → APK → артефакт `sapar-debug-apk`, собирается на каждый пуш в `main` | Android SDK и Java 21: `npm run apk:sync`, затем `cd android && ./gradlew assembleDebug` |
+| IPA без подписи | Actions → iOS → Run workflow → артефакт `sapar-unsigned-ipa` | Mac с Xcode: `npm run ios:sync`, затем команда ниже |
+| Оба файла сразу | `git tag v1.0.0 && git push origin v1.0.0` → Releases | — |
 
-Собрать самим (нужны Android SDK и Java 21):
+IPA на Mac без подписи:
 
 ```bash
-npm run apk:sync
-cd android
-./gradlew assembleDebug
+npm run ios:sync
+cd ios/App
+xcodebuild -project App.xcodeproj -scheme App -configuration Release -sdk iphoneos \
+  -destination 'generic/platform=iOS' -derivedDataPath build \
+  CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+zip -qry SAPAR-unsigned.ipa Payload
 ```
+
+Сборка iOS в Actions не запускается на каждый пуш: в приватном репозитории минута на macOS стоит как десять на Linux.
+
+### Выложить сайт (Vercel)
+
+1. Скачайте APK и IPA из Actions и положите в `public/files/` как `SAPAR.apk` и `SAPAR-unsigned.ipa`. Папка в `.gitignore`, в приложения она не попадает.
+2. В настройках проекта на Vercel: `NEXT_PUBLIC_DEMO_MODE=true`, `NEXT_PUBLIC_APK_URL=/files/SAPAR.apk`, `NEXT_PUBLIC_IPA_URL=/files/SAPAR-unsigned.ipa`.
+3. Соберите и выложите:
+
+```bash
+npx vercel link
+npx vercel pull --yes --environment=production
+npx vercel build --prod
+npx vercel deploy --prebuilt --prod
+```
+
+Без Supabase отзывы на Vercel живут в памяти одного экземпляра сервера и могут пропасть между запросами. Для демо этого хватает. Чтобы отзывы были общими, нужен Supabase (см. выше).
 
 ## Стек
 
-Next.js 16, React 19, TypeScript, Tailwind 4, Zod, Vitest, Capacitor 8 (Android), Supabase (по желанию). Данные: OpenStreetMap и OSRM.
+Next.js 16, React 19, TypeScript, Tailwind 4, Zod, Vitest, Capacitor 8 (Android, iOS), Supabase (по желанию). Данные: OpenStreetMap и OSRM.
 
 ```text
 src/domain/      ядро: маршрут, бюджет, пересчёт; чистый TypeScript без сети
@@ -78,6 +154,7 @@ src/components/  интерфейс
 src/server/      отзывы, облачный ИИ, лимиты
 public/packs/    данные региона
 android/         обёртка APK
+ios/             обёртка для iPhone
 brain/           решения, план и задачи команды
 ```
 

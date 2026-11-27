@@ -1,0 +1,50 @@
+name: iOS
+
+# Unsigned IPA from the Capacitor iOS wrapper (ios/). Not on every push: in a private repository a macOS
+# minute costs ten Linux minutes. Run it from Actions → iOS → Run workflow, or with a release tag.
+# The IPA installs only after it is signed: Sideloadly or AltStore sign it with the person's Apple ID.
+on:
+  workflow_dispatch:
+  workflow_call:
+
+concurrency:
+  group: ios-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:static
+        env:
+          # Same as the APK: reports go to the website's API, /download links to its files.
+          NEXT_PUBLIC_API_URL: ${{ vars.SAPAR_SITE_URL || 'https://saparhack.vercel.app' }}
+          NEXT_PUBLIC_APK_URL: ${{ vars.SAPAR_SITE_URL || 'https://saparhack.vercel.app' }}/files/SAPAR.apk
+          NEXT_PUBLIC_IPA_URL: ${{ vars.SAPAR_SITE_URL || 'https://saparhack.vercel.app' }}/files/SAPAR-unsigned.ipa
+          NEXT_PUBLIC_DEMO_MODE: "true"
+      - run: pnpm exec cap sync ios
+      - name: Build without signing
+        working-directory: ios/App
+        run: >
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release
+          -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$RUNNER_TEMP/dd"
+          CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+      - name: Pack the IPA
+        run: |
+          mkdir -p "$RUNNER_TEMP/ipa/Payload"
+          cp -R "$RUNNER_TEMP/dd/Build/Products/Release-iphoneos/App.app" "$RUNNER_TEMP/ipa/Payload/"
+          cd "$RUNNER_TEMP/ipa" && zip -qry SAPAR-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sapar-unsigned-ipa
+          path: ${{ runner.temp }}/ipa/SAPAR-unsigned.ipa
+          if-no-files-found: error
+          retention-days: 7

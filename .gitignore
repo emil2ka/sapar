@@ -53,3 +53,6 @@ __pycache__/
 /ml/data/rejected/
 /ml/data/todo/
 /ml/out/
+
+# APK and IPA copied in only for a website deploy (README, «Выложить сайт»)
+/public/files/

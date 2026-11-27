@@ -1,4 +1,4 @@
-/** `pnpm build:static`: static export into out/ for the APK. A script, not an inline env var, so it also works on Windows. */
+/** `pnpm build:static`: static export into out/ for the APK and the iOS app. A script, not an inline env var, so it also works on Windows. */
 import { spawnSync } from "node:child_process";
 import { readdirSync, rmSync, statSync } from "node:fs";
 import path from "node:path";
@@ -9,6 +9,8 @@ const result = spawnSync(process.execPath, ["node_modules/next/dist/bin/next", "
   env: { ...process.env, SAPAR_TARGET: "apk" },
 });
 if (result.status !== 0) process.exit(result.status ?? 1);
+// public/files/ holds the APK and IPA for the website's /download page; an app must not carry them inside.
+rmSync(path.join("out", "files"), { recursive: true, force: true });
 dropUnusedMapLibre(path.join("out", "_next", "static", "media"));
 
 /**

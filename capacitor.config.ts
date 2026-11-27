@@ -1,6 +1,6 @@
 import type { CapacitorConfig } from "@capacitor/cli";
 
-/** The APK packs the static export (`pnpm build:apk` → `out/`), so it opens without a network. */
+/** The APK and the iOS app pack the static export (`pnpm build:static` → `out/`), so they open without a network. */
 const config: CapacitorConfig = {
   appId: "kz.sapar.app",
   appName: "SAPAR",

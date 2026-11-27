@@ -53,6 +53,12 @@ jobs:
         run: pnpm install --frozen-lockfile
       - if: steps.wrapper.outputs.present == 'true'
         run: pnpm build:static
+        env:
+          # The app sends reports to the website's API and links to its /download page.
+          NEXT_PUBLIC_API_URL: ${{ vars.SAPAR_SITE_URL || 'https://saparhack.vercel.app' }}
+          NEXT_PUBLIC_APK_URL: ${{ vars.SAPAR_SITE_URL || 'https://saparhack.vercel.app' }}/files/SAPAR.apk
+          NEXT_PUBLIC_IPA_URL: ${{ vars.SAPAR_SITE_URL || 'https://saparhack.vercel.app' }}/files/SAPAR-unsigned.ipa
+          NEXT_PUBLIC_DEMO_MODE: "true"
       - if: steps.wrapper.outputs.present == 'true'
         run: pnpm exec cap sync android
       - if: steps.wrapper.outputs.present == 'true'

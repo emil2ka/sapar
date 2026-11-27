@@ -1,6 +1,6 @@
 name: Release
 
-# git tag v0.1.0 && git push origin v0.1.0 → a GitHub Release with the APK.
+# git tag v0.1.0 && git push origin v0.1.0 → a GitHub Release with the APK and the unsigned IPA.
 on:
   push:
     tags: ["v*"]
@@ -11,8 +11,10 @@ permissions:
 jobs:
   android:
     uses: ./.github/workflows/apk.yml
+  ios:
+    uses: ./.github/workflows/ios.yml
   publish:
-    needs: android
+    needs: [android, ios]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -20,8 +22,11 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: sapar-debug-apk
-      - run: mv app-debug.apk SAPAR.apk && sha256sum SAPAR.apk > SHA256SUMS.txt
-      - run: gh release create "$TAG" SAPAR.apk SHA256SUMS.txt --repo "$REPO" --title "SAPAR $TAG" --generate-notes
+      - uses: actions/download-artifact@v8
+        with:
+          name: sapar-unsigned-ipa
+      - run: mv app-debug.apk SAPAR.apk && sha256sum SAPAR.apk SAPAR-unsigned.ipa > SHA256SUMS.txt
+      - run: gh release create "$TAG" SAPAR.apk SAPAR-unsigned.ipa SHA256SUMS.txt --repo "$REPO" --title "SAPAR $TAG" --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.ref_name }}
