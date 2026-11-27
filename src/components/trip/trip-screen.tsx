@@ -6,6 +6,7 @@ import { useRegionPack } from "@/components/pack/use-region-pack";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Loading } from "@/components/ui/loading";
 import { Page } from "@/components/ui/page";
 import { tripMessages } from "@/i18n/trip";
 import { useMessages } from "@/i18n/use-locale";
@@ -68,10 +69,8 @@ export function TripScreen({ id, sheetOpen }: { id: string; sheetOpen: boolean }
   }
   if (trip.status === "loading" || trip.value === null || pack.status === "loading") {
     return (
-      <Page title={t.title}>
-        <p role="status" className="text-mute">
-          {trip.status === "loading" ? t.loading : t.packLoading}
-        </p>
+      <Page title={t.title} panel={false}>
+        <Loading label={trip.status === "loading" ? t.loading : t.packLoading} rows={4} />
       </Page>
     );
   }

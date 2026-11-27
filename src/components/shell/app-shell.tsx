@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, ViewTransition, type ReactNode } from "react";
 import { glassRef } from "@/components/glass/glass-registry";
+import { SceneLayer } from "@/components/scene/scene-layer";
 import { startReportQueue } from "@/components/report/queue";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/icon";
@@ -54,6 +55,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {t.skip}
       </a>
+      <SceneLayer />
       <div className="relative flex min-h-dvh flex-col">
         <Header />
         <main

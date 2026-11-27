@@ -7,7 +7,7 @@ import { departureView, plannedDarkLegs, upcoming, type PlannedDarkLeg } from "@
 import { PLAN_B_HEADING_ID, PlanBPanel } from "@/components/resilience/plan-b-panel";
 import { phaseAt, REGION_CENTRE } from "@/components/scene/phase";
 import { usePackGeometry } from "@/components/map/use-pack-geometry";
-import { SceneBackdrop } from "@/components/scene/scene-backdrop";
+import { useScene } from "@/components/scene/scene-layer";
 import { useSky } from "@/components/scene/sky-choice";
 import type { SceneRoute } from "@/components/scene/scene-route";
 import { useChrome } from "@/components/shell/use-chrome";
@@ -94,6 +94,8 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
     });
     return lines.length > 0 ? { lines, stops } : null;
   }, [days, day, geometry, pack, trip.currentPoiId, locale]);
+
+  useScene({ scene: "road", phase, route: sceneRoute, candidates: SCENES });
 
   // This screen draws its own top line; the header of the app steps aside on a phone.
   useChrome("bare");
@@ -256,9 +258,6 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
 
   return (
     <>
-      <div className="fixed inset-0 overflow-hidden" style={{ viewTransitionName: "scene" }}>
-        <SceneBackdrop scene="road" phase={phase} route={sceneRoute} candidates={SCENES} />
-      </div>
       <TripTop
         dayLine={screen.dayOf(day, input.days)}
         dateLine={formatTripDate(input.startDate, day, locale)}

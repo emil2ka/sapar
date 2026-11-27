@@ -19,6 +19,8 @@ export type PackGeometry = {
 };
 
 const cache = new Map<string, Promise<PackGeometry>>();
+/** Lines that are already here, so that a page opened later draws them at once. */
+const loaded = new Map<string, PackGeometry>();
 
 async function fetchJson(url: string): Promise<unknown> {
   const response = await fetch(url);
@@ -40,16 +42,24 @@ function loadGeometry(url: string, version: string): Promise<PackGeometry> {
   const key = `${url}@${version}`;
   const cached = cache.get(key);
   if (cached) return cached;
-  const promise = fetchGeometry(url, version).catch((error: unknown) => {
-    cache.delete(key); // let retry() start over
-    throw error;
-  });
+  const promise = fetchGeometry(url, version)
+    .then((geometry) => {
+      loaded.set(key, geometry);
+      return geometry;
+    })
+    .catch((error: unknown) => {
+      cache.delete(key); // let retry() start over
+      throw error;
+    });
   cache.set(key, promise);
   return promise;
 }
 
 export function usePackGeometry(url: string | null, version: string): { status: GeometryStatus; geometry: PackGeometry | null; retry: () => void } {
-  const [result, setResult] = useState<{ url: string; geometry: PackGeometry | null } | null>(null);
+  const [result, setResult] = useState<{ url: string; geometry: PackGeometry | null } | null>(() => {
+    const ready = url === null ? undefined : loaded.get(`${url}@${version}`);
+    return ready && url !== null ? { url, geometry: ready } : null;
+  });
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {

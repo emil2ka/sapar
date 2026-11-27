@@ -6,9 +6,8 @@ import { glassRef, holdCss } from "@/components/glass/glass-registry";
 import { usePackGeometry } from "@/components/map/use-pack-geometry";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { departureView } from "@/components/resilience/departure";
-import { SceneBackdrop } from "@/components/scene/scene-backdrop";
+import { useScene } from "@/components/scene/scene-layer";
 import type { SceneRoute } from "@/components/scene/scene-route";
-import { useScenePhase } from "@/components/scene/use-scene-phase";
 import { useChrome } from "@/components/shell/use-chrome";
 import { Icon } from "@/components/ui/icon";
 import { useNow, useTrips } from "@/components/trip/use-trip";
@@ -30,9 +29,9 @@ const ENTRANCE_MS = 1700;
  */
 export function Landing() {
   const t = useMessages(landingMessages);
-  const phase = useScenePhase();
   const trip = useActiveTrip();
   useChrome("float");
+  useScene({ scene: "region", route: trip?.route ?? null });
   // The entrance plays once per visit to the site, not every time the tab bar comes back here.
   useEffect(() => {
     const root = document.documentElement;
@@ -50,9 +49,6 @@ export function Landing() {
 
   return (
     <section className="intro relative -mb-[calc(6rem+env(safe-area-inset-bottom))] flex min-h-dvh flex-col lg:mb-0">
-      <div className="scene-in fixed inset-0 overflow-hidden" style={{ viewTransitionName: "scene" }}>
-        <SceneBackdrop scene="region" phase={phase} route={trip?.route ?? null} />
-      </div>
       <div className="relative flex flex-1 flex-col lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-x-12 lg:px-12 lg:pt-32 lg:pb-14 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="flex flex-1 flex-col lg:self-center">
           <h1 className="on-scene relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-0 lg:pt-0 lg:text-7xl">

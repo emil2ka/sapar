@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Icon } from "@/components/ui/icon";
+import { Loading } from "@/components/ui/loading";
 import { Page } from "@/components/ui/page";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { formatKzt } from "@/i18n/format";
@@ -23,8 +24,8 @@ export function TripList() {
 
   if (trips.status === "loading") {
     return (
-      <Page title={t.title}>
-        <p className="text-mute">{t.loading}</p>
+      <Page title={t.title} panel={false}>
+        <Loading label={t.loading} />
       </Page>
     );
   }

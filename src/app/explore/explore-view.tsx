@@ -5,6 +5,7 @@ import { RouteMap } from "@/components/map/route-map";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Reveal } from "@/components/ui/loading";
 import { Page } from "@/components/ui/page";
 import type { RegionPack } from "@/domain/types";
 import { exploreMessages } from "@/i18n/map";
@@ -20,11 +21,6 @@ export function ExploreView() {
 
   return (
     <Page title={t.title} panel={false}>
-      {state.status === "loading" ? (
-        <p role="status" className="text-mute">
-          {t.loading}
-        </p>
-      ) : null}
       {state.status === "error" ? (
         <Card className="flex flex-col items-start gap-4">
           <p role="alert">{t.loadFailed}</p>
@@ -33,7 +29,11 @@ export function ExploreView() {
           </Button>
         </Card>
       ) : null}
-      {state.status === "ready" ? <Catalogue pack={state.pack} /> : null}
+      {state.status === "error" ? null : (
+        <Reveal ready={state.status === "ready"} label={t.loading} rows={4}>
+          {state.status === "ready" ? <Catalogue pack={state.pack} /> : null}
+        </Reveal>
+      )}
     </Page>
   );
 }

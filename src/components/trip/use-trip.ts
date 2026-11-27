@@ -7,9 +7,18 @@ import { tripRepository } from "./trip-repository";
 type Loaded<T> = { status: "loading" } | { status: "error" } | { status: "ready"; value: T };
 export type Loadable<T> = Loaded<T> & { retry: () => void };
 
-/** Loads once and again after every repository change. `load` must be stable. */
-function useRepository<T>(load: () => Promise<T>): Loadable<T> {
-  const [state, setState] = useState<{ load: () => Promise<T>; value: Loaded<T> }>({ load, value: { status: "loading" } });
+/**
+ * What was read last, per query. A page opened later starts from it instead of a "loading" frame, then
+ * reads again: the repository is on the device, so the two rarely differ.
+ */
+const lastRead = new Map<string, unknown>();
+
+/** Loads once and again after every repository change. `load` must be stable; `key` names the query. */
+function useRepository<T>(key: string, load: () => Promise<T>): Loadable<T> {
+  const [state, setState] = useState<{ load: () => Promise<T>; value: Loaded<T> }>(() => ({
+    load,
+    value: lastRead.has(key) ? { status: "ready", value: lastRead.get(key) as T } : { status: "loading" },
+  }));
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let active = true;
@@ -20,7 +29,10 @@ function useRepository<T>(load: () => Promise<T>): Loadable<T> {
         if (active && ticket === latest) setState({ load, value });
       };
       load().then(
-        (value) => settle({ status: "ready", value }),
+        (value) => {
+          lastRead.set(key, value);
+          settle({ status: "ready", value });
+        },
         () => settle({ status: "error" }),
       );
     };
@@ -30,19 +42,20 @@ function useRepository<T>(load: () => Promise<T>): Loadable<T> {
       active = false;
       unsubscribe();
     };
-  }, [load, attempt]);
+  }, [key, load, attempt]);
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
-  return state.load === load ? { ...state.value, retry } : { status: "loading", retry };
+  if (state.load === load) return { ...state.value, retry };
+  return lastRead.has(key) ? { status: "ready", value: lastRead.get(key) as T, retry } : { status: "loading", retry };
 }
 
 export function useTrip(id: string): Loadable<Trip | null> {
-  return useRepository(useCallback(() => tripRepository.getTrip(id), [id]));
+  return useRepository(`trip:${id}`, useCallback(() => tripRepository.getTrip(id), [id]));
 }
 
 const listTrips = () => tripRepository.listTrips();
 
 export function useTrips(): Loadable<Trip[]> {
-  return useRepository(listTrips);
+  return useRepository("trips", listTrips);
 }
 
 const MINUTE_MS = 60_000;

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { Button } from "@/components/ui/button";
+import { Loading } from "@/components/ui/loading";
 import { useOnline } from "@/components/report/use-online";
 import { formatPackDate, type OfflineAiText } from "@/i18n/offline-ai";
 import { useLocale } from "@/i18n/use-locale";
@@ -32,7 +33,7 @@ export function RegionSection({ t }: { t: OfflineAiText }) {
         {t.regionTitle}
       </h2>
       <div role="status">
-        {state.status === "loading" ? <p className="text-mute">{t.regionLoading}</p> : null}
+        {state.status === "loading" ? <Loading label={t.regionLoading} rows={2} className="min-h-40" /> : null}
         {state.status === "error" ? (
           <div className="space-y-3">
             <p className="text-danger">{t.regionError}</p>

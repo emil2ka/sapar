@@ -16,6 +16,8 @@ export type PackState =
   | { status: "error"; message: string };
 
 let cached: Promise<RegionPack> | null = null;
+/** The pack once it is here: a page opened later starts with it, without a "loading" frame. */
+let loaded: RegionPack | null = null;
 
 async function fetchPack(): Promise<RegionPack> {
   const response = await fetch(PACK_URL);
@@ -26,18 +28,21 @@ async function fetchPack(): Promise<RegionPack> {
 }
 
 function loadPack(): Promise<RegionPack> {
-  cached ??= fetchPack().catch((error: unknown) => {
-    cached = null; // let retry() start over
-    throw error;
-  });
+  cached ??= fetchPack()
+    .then((pack) => (loaded = pack))
+    .catch((error: unknown) => {
+      cached = null; // let retry() start over
+      throw error;
+    });
   return cached;
 }
 
 export function useRegionPack(): { state: PackState; retry: () => void } {
-  const [state, setState] = useState<PackState>({ status: "loading" });
+  const [state, setState] = useState<PackState>(() => (loaded ? { status: "ready", pack: loaded } : { status: "loading" }));
   const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    if (loaded && attempt === 0) return undefined;
     let active = true;
     loadPack().then(
       (pack) => active && setState({ status: "ready", pack }),

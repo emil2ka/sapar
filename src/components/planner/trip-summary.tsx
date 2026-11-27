@@ -30,7 +30,7 @@ export function TripSummary({ draft, pack }: { draft: PlannerDraft; pack: Region
       ref={glassRef}
       data-glass="pane"
       aria-label={t.glanceTitle}
-      className="glass rise hidden h-fit rounded-[2rem] p-6 [--d:160ms] lg:sticky lg:top-28 lg:block"
+      className="glass hidden h-fit rounded-[2rem] p-6 lg:sticky lg:top-28 lg:block"
     >
       <h2 className="text-sm text-mute">{t.glanceTitle}</h2>
       <p className="mt-2 text-2xl leading-snug font-light text-balance">

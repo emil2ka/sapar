@@ -7,6 +7,7 @@ import { useRegionPack } from "@/components/pack/use-region-pack";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Loading } from "@/components/ui/loading";
 import { Page } from "@/components/ui/page";
 import { createTrip } from "@/domain/planner";
 import type { Profile, RegionPack } from "@/domain/types";
@@ -35,7 +36,7 @@ export function PlanResults() {
       ) : packState.status === "error" ? (
         <RetryPanel t={t} text={t.packError} onRetry={retry} />
       ) : request === null || packState.status === "loading" ? (
-        <Progress text={t.packLoading} />
+        <Loading label={t.packLoading} />
       ) : (
         // A new request starts with a clean choose/save state.
         <RequestResults key={request.now} t={t} request={request} pack={packState.pack} />
@@ -54,10 +55,11 @@ function RequestResults({ t, request, pack }: RequestResultsProps) {
     <div className="space-y-6">
       <RequestSummary t={t} request={request} nameOf={nameOf} />
       {/* One live region for the whole run, so the change from "computing" to "ready" is announced. */}
-      <p role="status" className={state.status === "computing" ? "text-mute" : "sr-only"}>
+      <p role="status" className="sr-only">
         {state.status === "computing" ? t.computing : null}
         {state.status === "ready" ? t.ready(mappedPlans(state.entries).length) : null}
       </p>
+      {state.status === "computing" ? <Loading label={t.computing} rows={4} /> : null}
       {state.status === "failed" ? <RetryPanel t={t} text={t.computeFailed} onRetry={retry} /> : null}
       {state.status === "ready" ? (
         <Comparison t={t} request={request} pack={pack} entries={state.entries} nameOf={nameOf} />
@@ -185,14 +187,6 @@ function Comparison({ t, request, pack, entries, nameOf }: ComparisonProps) {
       </div>
       {plans.length > 0 && !tripStorePersists ? <p className="text-sm text-mute">{t.notPersisted}</p> : null}
     </>
-  );
-}
-
-function Progress({ text }: { text: string }) {
-  return (
-    <p role="status" className="text-mute">
-      {text}
-    </p>
   );
 }
 

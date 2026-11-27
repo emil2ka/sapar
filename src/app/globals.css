@@ -350,8 +350,51 @@
   }
 }
 
+/*
+ * Loading (ui/loading.tsx): a light runs over the glass sheet, the pin's road draws itself, fades and draws
+ * again. Content that had to wait surfaces softly; `backwards` leaves no transform behind once it is done,
+ * so nothing inside (sticky or fixed parts) is affected afterwards.
+ */
+@keyframes sheen {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes road-loop {
+  0% {
+    stroke-dashoffset: 1;
+    opacity: 1;
+  }
+  55% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  85%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+.loading-sheen {
+  background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.09) 50%, transparent 75%);
+  animation: sheen 1.8s var(--ease-soft) infinite;
+}
+.loading-road {
+  stroke-dasharray: 1;
+  animation: road-loop 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+.fade-in {
+  animation: vt-fade 0.35s ease-out backwards;
+}
+.reveal {
+  animation: rise 0.5s var(--ease-soft) backwards;
+}
+
 /* The landing's entrance plays once per visit (landing.tsx sets data-intro-done). */
-[data-intro-done] .intro :is(.rise, .rise-blur, .scene-in) {
+[data-intro-done] :is(.intro .rise, .intro .rise-blur, .scene-in) {
   animation: none;
 }
 
@@ -380,55 +423,38 @@
 }
 
 /*
- * Moving between sections (React <ViewTransition>, app-shell.tsx): the page slides a little towards the tab
- * that was chosen, other links cross-fade. The header, the tab bar and the scene stay where they are.
+ * Moving between sections (React <ViewTransition>, app-shell.tsx): the old page fades out fast, the new one
+ * surfaces with a small lift, out of a light blur, nudged a little towards the tab that was chosen. The
+ * header, the tab bar and the scene stay where they are.
  */
 @keyframes vt-fade {
   from {
     opacity: 0;
   }
 }
-@keyframes vt-slide {
+@keyframes vt-arrive {
   from {
-    translate: var(--slide-offset) 0;
+    translate: var(--slide-offset, 0) 10px;
+    filter: blur(6px);
   }
 }
-@keyframes vt-rise {
-  from {
-    translate: 0 12px;
-  }
-}
-::view-transition-old(.nav-forward) {
-  --slide-offset: -48px;
-  animation:
-    0.16s ease-in both reverse vt-fade,
-    0.38s var(--ease-soft) both reverse vt-slide;
-}
-::view-transition-new(.nav-forward) {
-  --slide-offset: 48px;
-  animation:
-    0.24s ease-out 0.12s both vt-fade,
-    0.42s var(--ease-soft) both vt-slide;
-}
-::view-transition-old(.nav-back) {
-  --slide-offset: 48px;
-  animation:
-    0.16s ease-in both reverse vt-fade,
-    0.38s var(--ease-soft) both reverse vt-slide;
-}
-::view-transition-new(.nav-back) {
-  --slide-offset: -48px;
-  animation:
-    0.24s ease-out 0.12s both vt-fade,
-    0.42s var(--ease-soft) both vt-slide;
-}
+::view-transition-old(.nav-forward),
+::view-transition-old(.nav-back),
 ::view-transition-old(.page-fade) {
-  animation: 0.16s ease-in both reverse vt-fade;
+  animation: 0.14s ease-in both reverse vt-fade;
 }
+::view-transition-new(.nav-forward),
+::view-transition-new(.nav-back),
 ::view-transition-new(.page-fade) {
   animation:
-    0.28s ease-out 0.1s both vt-fade,
-    0.4s var(--ease-soft) both vt-rise;
+    0.3s ease-out 0.06s both vt-fade,
+    0.42s var(--ease-soft) 0.06s both vt-arrive;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 16px;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -16px;
 }
 ::view-transition-group(site-header),
 ::view-transition-group(tab-bar) {
