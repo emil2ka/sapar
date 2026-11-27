@@ -15,6 +15,7 @@ import { LocaleSwitch } from "./locale-switch";
 import { Logo } from "./logo";
 import { SkyButton } from "./sky-switch";
 import { NativeBridge } from "./native-bridge";
+import { useScrolled } from "./use-scrolled";
 import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
 
 /**
@@ -71,23 +72,25 @@ export function AppShell({ children }: { children: ReactNode }) {
 }
 
 /**
- * Over a scene (SceneBackdrop sets data-sky) the header is transparent and takes the colour of the sky,
- * with a soft shade for what scrolls under it. Full-screen scenes set data-float: the header lies over
- * them and scrolls away. A screen that draws its own top line sets data-bare: the header steps aside on
- * a phone.
+ * Over a scene (SceneBackdrop sets data-sky) the header is transparent and takes the colour of the sky. Once
+ * the page scrolls it turns into frosted glass, so the text passing under it never mixes with the logo and
+ * the buttons. Full-screen scenes set data-float: the header lies over them and scrolls away. A screen that
+ * draws its own top line sets data-bare: the header steps aside on a phone.
  */
 function Header() {
   const t = useMessages(shellMessages);
   const phone = useMessages(phoneMessages);
   const pathname = usePathname();
+  const scrolled = useScrolled();
   return (
     <header
       style={{ viewTransitionName: "site-header" }}
       className={cx(
-        "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink",
-        "[[data-sky]_&]:on-scene [[data-sky]_&]:bg-transparent [[data-sky]_&]:bg-linear-to-b [[data-sky]_&]:from-ground/90 [[data-sky]_&]:via-ground/55 [[data-sky]_&]:to-transparent",
-        // Scroll edge, as in iOS: what passes under the header is frosted, fading out downwards.
-        "before:pointer-events-none before:absolute before:inset-0 before:-z-10 before:backdrop-blur-lg before:[mask-image:linear-gradient(to_bottom,black_45%,transparent)]",
+        "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink transition-[background-color,box-shadow] duration-300",
+        "before:pointer-events-none before:absolute before:inset-0 before:-z-10",
+        scrolled
+          ? "before:backdrop-blur-xl [[data-sky]_&]:bg-ground/75 [[data-sky]_&]:shadow-[0_1px_0_rgb(255_255_255/0.08)]"
+          : "before:backdrop-blur-lg before:[mask-image:linear-gradient(to_bottom,black_45%,transparent)] [[data-sky]_&]:on-scene [[data-sky]_&]:bg-transparent [[data-sky]_&]:bg-linear-to-b [[data-sky]_&]:from-ground/90 [[data-sky]_&]:via-ground/55 [[data-sky]_&]:to-transparent",
         "[[data-float]_&]:absolute [[data-float]_&]:inset-x-0 [[data-float]_&]:bg-none",
         "max-lg:[[data-bare]_&]:hidden",
       )}
@@ -139,45 +142,52 @@ function BottomNav() {
   const pathname = usePathname();
   const index = BOTTOM_NAV.findIndex((item) => isCurrent(pathname, item));
   return (
-    <nav
-      ref={glassRef}
-      data-glass="bar"
-      aria-label={t.navLabel}
-      style={{ viewTransitionName: "tab-bar" }}
-      className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
-    >
-      <div className="absolute inset-[0.4375rem]">
-        {index === -1 ? null : (
-          <span
-            ref={glassRef}
-            data-glass="lens"
-            aria-hidden="true"
-            style={{ transform: `translateX(${index * 100}%)` }}
-            className="glass absolute inset-y-0 left-0 w-1/5 rounded-full transition-transform duration-500 ease-[cubic-bezier(.3,1.35,.45,1)]"
-          />
-        )}
-        <ul className="relative grid h-full grid-cols-5">
-          {BOTTOM_NAV.map((item, i) => {
-            const current = i === index;
-            return (
-              <li key={item.key} className="min-w-0">
-                <Link
-                  href={item.href}
-                  transitionTypes={direction(index, i)}
-                  aria-current={current ? "page" : undefined}
-                  className={cx(
-                    "press flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-tight min-[380px]:text-xs",
-                    current ? "font-semibold text-on-primary" : "text-ink",
-                  )}
-                >
-                  <Icon name={item.icon} className={cx("size-[1.375rem]", current && "tab-pop")} />
-                  {t[item.key]}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      </div>
-    </nav>
+    <>
+      {/* What scrolls below the tab bar fades into the ground instead of showing between the bar and the edge. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-20 h-[calc(5.5rem+env(safe-area-inset-bottom))] bg-linear-to-t from-ground/85 via-ground/40 to-transparent lg:hidden"
+      />
+      <nav
+        ref={glassRef}
+        data-glass="bar"
+        aria-label={t.navLabel}
+        style={{ viewTransitionName: "tab-bar" }}
+        className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
+      >
+        <div className="absolute inset-[0.4375rem]">
+          {index === -1 ? null : (
+            <span
+              ref={glassRef}
+              data-glass="lens"
+              aria-hidden="true"
+              style={{ transform: `translateX(${index * 100}%)` }}
+              className="glass absolute inset-y-0 left-0 w-1/5 rounded-full transition-transform duration-500 ease-[cubic-bezier(.3,1.35,.45,1)]"
+            />
+          )}
+          <ul className="relative grid h-full grid-cols-5">
+            {BOTTOM_NAV.map((item, i) => {
+              const current = i === index;
+              return (
+                <li key={item.key} className="min-w-0">
+                  <Link
+                    href={item.href}
+                    transitionTypes={direction(index, i)}
+                    aria-current={current ? "page" : undefined}
+                    className={cx(
+                      "press flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-tight min-[380px]:text-xs",
+                      current ? "font-semibold text-on-primary" : "text-ink",
+                    )}
+                  >
+                    <Icon name={item.icon} className={cx("size-[1.375rem]", current && "tab-pop")} />
+                    {t[item.key]}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </nav>
+    </>
   );
 }

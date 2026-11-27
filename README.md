@@ -141,6 +141,8 @@ npx vercel build --prod
 npx vercel deploy --prebuilt --prod
 ```
 
+Если Vercel отвечает «The commit author doesn't have access to this team», выкладывайте без данных git: `GIT_DIR=/nonexistent npx vercel deploy --prebuilt --prod`.
+
 Без Supabase отзывы на Vercel живут в памяти одного экземпляра сервера и могут пропасть между запросами. Для демо этого хватает. Чтобы отзывы были общими, нужен Supabase (см. выше).
 
 ## Стек
