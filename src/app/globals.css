@@ -125,11 +125,6 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
-    ::view-transition-group(*),
-    ::view-transition-old(*),
-    ::view-transition-new(*) {
-      animation: none !important;
-    }
   }
 }
 
@@ -438,57 +433,15 @@ html[data-map-full] :has([data-map-box="full"]) {
 }
 
 /*
- * Moving between sections (React <ViewTransition>, app-shell.tsx). The old page is gone at once, so two
- * pages never show through each other; the new one fades in with a small lift, nudged towards the chosen
- * tab. Only opacity and translate move: both stay on the GPU, so a phone does not stutter. The page box
- * does not stretch from the old size to the new one either. The header, the tab bar and the scene stay.
+ * Moving between sections (app-shell.tsx): the old page is removed at once, the new one fades in over the
+ * scene. Only opacity moves: two pages are never on screen together, nothing slides over anything, and a
+ * fading box keeps its fixed and sticky children where they are.
  */
 @keyframes vt-fade {
   from {
     opacity: 0;
   }
 }
-@keyframes vt-arrive {
-  from {
-    translate: var(--slide-offset, 0) 8px;
-  }
-}
-::view-transition-group(.nav-forward),
-::view-transition-group(.nav-back),
-::view-transition-group(.page-fade) {
-  animation: none;
-}
-::view-transition-old(.nav-forward),
-::view-transition-old(.nav-back),
-::view-transition-old(.page-fade) {
-  animation: none;
-  opacity: 0;
-}
-::view-transition-new(.nav-forward),
-::view-transition-new(.nav-back),
-::view-transition-new(.page-fade) {
-  animation:
-    0.24s ease-out both vt-fade,
-    0.32s var(--ease-soft) both vt-arrive;
-}
-::view-transition-new(.nav-forward) {
-  --slide-offset: 12px;
-}
-::view-transition-new(.nav-back) {
-  --slide-offset: -12px;
-}
-::view-transition-group(site-header),
-::view-transition-group(tab-bar) {
-  animation: none;
-}
-::view-transition-old(site-header),
-::view-transition-old(tab-bar) {
-  display: none;
-}
-::view-transition-new(site-header),
-::view-transition-new(tab-bar) {
-  animation: none;
-}
-::view-transition-group(scene) {
-  animation-duration: 0.35s;
+.page-enter {
+  animation: vt-fade 0.22s ease-out backwards;
 }

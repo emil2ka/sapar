@@ -18,10 +18,8 @@ const SETTLE_MS = 700;
 /**
  * While the page scrolls, WebGL glass would be drawn a frame or two after the text moved, and the text would
  * slide out of its button. So the CSS glass, which scrolls with the text, stands in until scrolling stops.
- * The same while one page slides into another (view transitions, app-shell.tsx).
  */
 const SCROLL_IDLE_MS = 160;
-const NAVIGATION_MS = 650;
 
 const items = new Set<HTMLElement>();
 let stage: Stage | null = null;
@@ -142,14 +140,6 @@ function listen(): void {
   // Capture also hears scrolling inside elements (a sheet, a dialog), which does not bubble.
   window.addEventListener("scroll", () => holdCss(SCROLL_IDLE_MS), { capture: true, passive: true });
   window.addEventListener(
-    "click",
-    (event) => {
-      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-      if (link instanceof HTMLAnchorElement && link.origin === window.location.origin) holdCss(NAVIGATION_MS);
-    },
-    { capture: true, passive: true },
-  );
-  window.addEventListener(
     "pointerdown",
     (event) => {
       const target = event.target instanceof Element ? event.target.closest("[data-glass-live]") : null;
@@ -177,6 +167,21 @@ export function holdCss(ms: number): void {
   moving = true;
   for (const element of items) element.removeAttribute("data-glass-live");
   if (stage) stage.canvas.style.opacity = "0";
+}
+
+/**
+ * A new full-screen page (use-chrome.ts): the glass drawn for the previous page goes at once, and the new
+ * page's glass fades in with the page instead of showing before its text.
+ */
+export function restartGlass(): void {
+  if (typeof window === "undefined") return;
+  if (stage) {
+    stage.canvas.style.transition = "none";
+    stage.canvas.style.opacity = "0";
+  }
+  for (const element of items) element.removeAttribute("data-glass-live");
+  lastKey = "";
+  kick();
 }
 
 function release(): void {
@@ -211,6 +216,8 @@ function draw(): void {
   // up outside its glass. Only full-screen scenes (data-float: the landing, the trip) get the liquid glass.
   if (document.documentElement.dataset.float === undefined) {
     for (const element of items) element.removeAttribute("data-glass-live");
+    // At once, not faded: the glass of the page just left must not linger over the new one.
+    canvas.style.transition = "none";
     canvas.style.opacity = "0";
     lastKey = "";
     return;
@@ -278,5 +285,6 @@ function draw(): void {
   }
   engine.draw(panes, controls, LIGHT, touch);
   canvas.style.visibility = "visible";
+  canvas.style.transition = "";
   canvas.style.opacity = "1";
 }

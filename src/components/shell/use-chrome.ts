@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { kick } from "@/components/glass/glass-registry";
+import { useLayoutEffect } from "react";
+import { kick, restartGlass } from "@/components/glass/glass-registry";
 
 /**
  * How a full-screen scene wants the app header: `float` lays it over the scene, `bare` also hides it on a
@@ -9,12 +9,13 @@ import { kick } from "@/components/glass/glass-registry";
  * the glass, which is liquid (WebGL) only on these screens.
  */
 export function useChrome(mode: "float" | "bare"): void {
-  useEffect(() => {
+  // Before the first paint: otherwise the header stands in the page for a frame, pushes it down, and jumps.
+  useLayoutEffect(() => {
     const root = document.documentElement;
     root.dataset.float = "";
     if (mode === "bare") root.dataset.bare = "";
-    // Liquid glass is drawn only on full-screen scenes (glass-registry.ts): tell it the page changed.
-    kick();
+    // Liquid glass is drawn only on full-screen scenes (glass-registry.ts): it starts over with the page.
+    restartGlass();
     return () => {
       delete root.dataset.float;
       delete root.dataset.bare;

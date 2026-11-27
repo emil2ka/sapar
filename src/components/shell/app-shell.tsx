@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, ViewTransition, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { glassRef } from "@/components/glass/glass-registry";
 import { SceneLayer } from "@/components/scene/scene-layer";
 import { startReportQueue } from "@/components/report/queue";
@@ -18,18 +18,6 @@ import { SkyButton } from "./sky-switch";
 import { NativeBridge } from "./native-bridge";
 import { useScrolled } from "./use-scrolled";
 import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
-
-/**
- * How a page arrives (globals.css, "Moving between sections"): towards the tab that was chosen, a soft
- * cross-fade from any other link. Browser back and forward use the cross-fade too.
- */
-const PAGE_MOTION = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "page-fade" };
-
-/** Tabs to the right of the current one slide in from the right, and the other way round. */
-function direction(from: number, to: number): string[] | undefined {
-  if (from === -1 || from === to) return undefined;
-  return [to > from ? "nav-forward" : "nav-back"];
-}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
@@ -63,9 +51,11 @@ export function AppShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
         >
-          <ViewTransition key={pathname} enter={PAGE_MOTION} exit={PAGE_MOTION} default="none">
-            <div>{children}</div>
-          </ViewTransition>
+          {/* A new page replaces the old one at once and fades in over the scene: two pages are never on
+              screen together. Keyed by path, so the fade plays on every page change. */}
+          <div key={pathname} className="page-enter">
+            {children}
+          </div>
         </main>
       </div>
       <BottomNav />
@@ -86,7 +76,6 @@ function Header() {
   const scrolled = useScrolled();
   return (
     <header
-      style={{ viewTransitionName: "site-header" }}
       className={cx(
         "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink transition-[background-color,box-shadow] duration-300",
         "before:pointer-events-none before:absolute before:inset-0 before:-z-10",
@@ -103,13 +92,12 @@ function Header() {
             <Logo />
           </Link>
           <nav aria-label={t.navLabel} className="hidden items-center gap-6 lg:flex xl:gap-8">
-            {HEADER_NAV.map((item, i) => {
+            {HEADER_NAV.map((item) => {
               const current = isCurrent(pathname, item);
               return (
                 <Link
                   key={item.key}
                   href={item.href}
-                  transitionTypes={direction(HEADER_NAV.findIndex((one) => isCurrent(pathname, one)), i)}
                   aria-current={current ? "page" : undefined}
                   className={cx(
                     "inline-flex min-h-11 items-center underline-offset-8 decoration-2 hover:underline",
@@ -154,8 +142,7 @@ function BottomNav() {
         ref={glassRef}
         data-glass="bar"
         aria-label={t.navLabel}
-        style={{ viewTransitionName: "tab-bar" }}
-        className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
+          className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
       >
         <div className="absolute inset-[0.4375rem]">
           {index === -1 ? null : (
@@ -174,8 +161,7 @@ function BottomNav() {
                 <li key={item.key} className="min-w-0">
                   <Link
                     href={item.href}
-                    transitionTypes={direction(index, i)}
-                    aria-current={current ? "page" : undefined}
+                      aria-current={current ? "page" : undefined}
                     className={cx(
                       "press flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-tight min-[380px]:text-xs",
                       current ? "font-semibold text-on-primary" : "text-ink",

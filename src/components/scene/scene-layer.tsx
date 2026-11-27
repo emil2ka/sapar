@@ -3,7 +3,7 @@
 /**
  * One scene behind every page. Pages say which picture, light and road they want (`useScene`); the
  * picture and its glass canvas stay mounted in the shell, so moving between pages does not load the
- * picture again or flash. Named for view transitions: the scene stays still while the page changes.
+ * picture again or flash: the scene stays still while the page changes.
  */
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useSyncExternalStore } from "react";
@@ -49,7 +49,6 @@ export function SceneLayer() {
     <div
       aria-hidden="true"
       className={intro ? "scene-in fixed inset-0 -z-10 overflow-hidden" : "fixed inset-0 -z-10 overflow-hidden"}
-      style={{ viewTransitionName: "scene" }}
     >
       <SceneBackdrop scene={request.scene} phase={request.phase ?? now} route={request.route ?? null} candidates={request.candidates} />
     </div>
