@@ -1,7 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import { cx } from "@/components/ui/cx";
+import { Icon } from "@/components/ui/icon";
 import type { POI } from "@/domain/types";
 import type { ReportText } from "@/i18n/report";
 import { useLocale } from "@/i18n/use-locale";
@@ -156,6 +159,16 @@ export function ReportForm({ t, queue, places, placesError, onRetryPlaces }: Rep
       ) : null}
 
       <div>
+        <Link
+          href="/offline"
+          className={cx(
+            "press mb-3 inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-sm",
+            method === "device" ? "border-accent text-ink" : "border-line text-mute",
+          )}
+        >
+          <Icon name="spark" className={cx("size-4", method === "device" && "text-accent")} />
+          {method === "device" ? t.aiOnPhone : t.aiAbout}
+        </Link>
         <div className="flex flex-wrap gap-2">
           {review === null ? (
             <Button type="submit" disabled={working}>

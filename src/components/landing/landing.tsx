@@ -42,9 +42,9 @@ export function Landing() {
   }, []);
 
   const features = [
-    { icon: "offline", title: t.featureOfflineTitle, text: t.featureOfflineText },
-    { icon: "route", title: t.featureReplanTitle, text: t.featureReplanText },
-    { icon: "relay", title: t.featureRelayTitle, text: t.featureRelayText },
+    { icon: "spark", title: t.featureAiTitle, text: t.featureAiText, href: "/offline" },
+    { icon: "route", title: t.featureReplanTitle, text: t.featureReplanText, href: "/plan" },
+    { icon: "relay", title: t.featureRelayTitle, text: t.featureRelayText, href: "/relay" },
   ] as const;
 
   return (
@@ -83,25 +83,31 @@ export function Landing() {
                   {t.places}
                 </Link>
               </div>
+              {/* On a phone the feature tiles do not fit: the AI gets its own line. */}
+              <Link href="/offline" className="press mt-4 flex items-center gap-2 text-sm text-mute lg:hidden">
+                <Icon name="spark" className="size-4 shrink-0 text-accent" />
+                {t.aiLine}
+              </Link>
             </div>
           </div>
         </div>
         <ul aria-label={t.featuresLabel} className="hidden flex-col gap-3 lg:flex">
           {features.map((feature, i) => (
-            <li
-              key={feature.title}
-              ref={glassRef}
-              data-glass="pane"
-              className="glass rise flex items-start gap-4 rounded-[1.75rem] p-5 [--d:1000ms]"
-              style={{ "--i": i * 2 } as CSSProperties}
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
-                <Icon name={feature.icon} className="size-6" />
-              </span>
-              <span className="min-w-0">
-                <span className="block font-medium">{feature.title}</span>
-                <span className="mt-1 block text-sm leading-relaxed text-mute">{feature.text}</span>
-              </span>
+            <li key={feature.title} className="rise [--d:1000ms]" style={{ "--i": i * 2 } as CSSProperties}>
+              <Link
+                ref={glassRef}
+                data-glass="pane"
+                href={feature.href}
+                className="glass press flex items-start gap-4 rounded-[1.75rem] p-5"
+              >
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
+                  <Icon name={feature.icon} className="size-6" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block font-medium">{feature.title}</span>
+                  <span className="mt-1 block text-sm leading-relaxed text-mute">{feature.text}</span>
+                </span>
+              </Link>
             </li>
           ))}
         </ul>

@@ -11,7 +11,7 @@ const MORE: NavItem = { key: "more", href: "/more", icon: "more" };
 
 /** Sections that live behind "More" on a phone and in the header on a wide screen. */
 export const SECONDARY_NAV: readonly NavItem[] = [
-  { key: "offline", href: "/offline", icon: "download" },
+  { key: "offline", href: "/offline", icon: "spark" },
   { key: "relay", href: "/relay", icon: "relay" },
 ];
 

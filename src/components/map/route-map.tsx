@@ -126,6 +126,25 @@ export function RouteMap({
   const [mode, setMode] = useMode(initialMode);
   const viewRef = useRef<CameraView | null>(null);
   const [tour, setTour] = useState<TourInfo | null>(null);
+  // Full screen without the Fullscreen API, which an iPhone does not give to a page: the map box covers
+  // the app until closed (button, Esc). The maps follow the size of their box on their own.
+  const [expanded, setExpanded] = useState(false);
+  useEffect(() => {
+    if (!expanded) return undefined;
+    const root = document.documentElement;
+    const before = root.style.overflow;
+    root.style.overflow = "hidden";
+    root.dataset.mapFull = "";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      root.style.overflow = before;
+      delete root.dataset.mapFull;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [expanded]);
   const [clock] = useState(() => createClock({ day: 1, minute: OPENING_MINUTE }));
   const {
     containerRef: sceneRef,
@@ -258,11 +277,15 @@ export function RouteMap({
   return (
     <section aria-label={label} className={cx("flex min-w-0 flex-col gap-3", className)}>
       {/* Kept in the DOM while failed, so a retry has a container to start in. */}
+      {expanded ? <div aria-hidden="true" className="fixed inset-x-0 top-0 z-[60] h-[env(safe-area-inset-top)] bg-ground" /> : null}
       <div
         hidden={failed}
+        data-map-box={expanded ? "full" : undefined}
         className={cx(
-          "relative flex-1 overflow-hidden rounded-card border border-line bg-ground lg:min-h-[32rem]",
-          mode === "relief" ? "min-h-[26rem]" : "min-h-[22rem]",
+          "overflow-hidden bg-ground",
+          expanded
+            ? "fixed inset-x-0 top-[env(safe-area-inset-top)] bottom-0 z-[60]"
+            : cx("relative flex-1 rounded-card border border-line lg:min-h-[32rem]", mode === "relief" ? "min-h-[26rem]" : "min-h-[22rem]"),
         )}
       >
         {/* MapLibre's CSS sets `position: relative` on its container, so this wrapper gives the size;
@@ -289,6 +312,8 @@ export function RouteMap({
         </div>
         <MapControls
           disabled={status !== "ready"}
+          expanded={expanded}
+          onExpand={() => setExpanded((open) => !open)}
           fitLabel={plan === null ? t.fitRegion : t.fitPlan}
           onZoom={(step) => handle?.zoom(step)}
           onFit={() => {

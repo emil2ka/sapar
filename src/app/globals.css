@@ -393,6 +393,21 @@
   animation: rise 0.5s var(--ease-soft) backwards;
 }
 
+/*
+ * The map on full screen (route-map.tsx). Glass panes around it have a backdrop filter, which would keep a
+ * fixed box inside the pane, and the trip sheet sits under the header: while the map is open, every box
+ * that holds it lets go of those and comes above the bars.
+ */
+html[data-map-full] :has([data-map-box="full"]) {
+  z-index: 60;
+  transform: none;
+  filter: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+  contain: none;
+}
+
 /* The landing's entrance plays once per visit (landing.tsx sets data-intro-done). */
 [data-intro-done] :is(.intro .rise, .intro .rise-blur, .scene-in) {
   animation: none;
@@ -423,9 +438,10 @@
 }
 
 /*
- * Moving between sections (React <ViewTransition>, app-shell.tsx): the old page fades out fast, the new one
- * surfaces with a small lift, out of a light blur, nudged a little towards the tab that was chosen. The
- * header, the tab bar and the scene stay where they are.
+ * Moving between sections (React <ViewTransition>, app-shell.tsx). The old page is gone at once, so two
+ * pages never show through each other; the new one fades in with a small lift, nudged towards the chosen
+ * tab. Only opacity and translate move: both stay on the GPU, so a phone does not stutter. The page box
+ * does not stretch from the old size to the new one either. The header, the tab bar and the scene stay.
  */
 @keyframes vt-fade {
   from {
@@ -434,27 +450,32 @@
 }
 @keyframes vt-arrive {
   from {
-    translate: var(--slide-offset, 0) 10px;
-    filter: blur(6px);
+    translate: var(--slide-offset, 0) 8px;
   }
+}
+::view-transition-group(.nav-forward),
+::view-transition-group(.nav-back),
+::view-transition-group(.page-fade) {
+  animation: none;
 }
 ::view-transition-old(.nav-forward),
 ::view-transition-old(.nav-back),
 ::view-transition-old(.page-fade) {
-  animation: 0.14s ease-in both reverse vt-fade;
+  animation: none;
+  opacity: 0;
 }
 ::view-transition-new(.nav-forward),
 ::view-transition-new(.nav-back),
 ::view-transition-new(.page-fade) {
   animation:
-    0.3s ease-out 0.06s both vt-fade,
-    0.42s var(--ease-soft) 0.06s both vt-arrive;
+    0.24s ease-out both vt-fade,
+    0.32s var(--ease-soft) both vt-arrive;
 }
 ::view-transition-new(.nav-forward) {
-  --slide-offset: 16px;
+  --slide-offset: 12px;
 }
 ::view-transition-new(.nav-back) {
-  --slide-offset: -16px;
+  --slide-offset: -12px;
 }
 ::view-transition-group(site-header),
 ::view-transition-group(tab-bar) {

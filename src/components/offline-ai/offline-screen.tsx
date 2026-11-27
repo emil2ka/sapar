@@ -11,8 +11,8 @@ export function OfflineScreen() {
   return (
     <Page title={t.title}>
       <div className="grid max-w-2xl gap-12">
-        <RegionSection t={t} />
         <ModelSection t={t} />
+        <RegionSection t={t} />
       </div>
     </Page>
   );

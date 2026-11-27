@@ -9,7 +9,10 @@ import { DarkSample, PlaceGlyph, RoadSample } from "./place-glyph";
 const CONTROL_ICONS = {
   zoomIn: "M12 6v12M6 12h12",
   zoomOut: "M6 12h12",
-  fit: "M5 9V5h4m6 0h4v4m0 6v4h-4m-6 0H5v-4",
+  // A road between two points in a frame: "show the whole route", not to be confused with full screen.
+  fit: "M4 8V5a1 1 0 0 1 1-1h3m8 0h3a1 1 0 0 1 1 1v3m0 8v3a1 1 0 0 1-1 1h-3m-8 0H5a1 1 0 0 1-1-1v-3M8.5 15.5c2-1 1-5 3.5-6s2.5 1 3.5 0",
+  expand: "M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5",
+  collapse: "M9 4v5H4M15 4v5h5M15 20v-5h5M9 20v-5H4",
   north: "M12 4l4 15-4-3-4 3 4-15Z",
   tiltMore: "M4 17l4-8h8l4 8H4ZM12 4v2",
   tiltLess: "M6 6h12v12H6V6Z",
@@ -33,7 +36,7 @@ function ControlButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid size-11 place-items-center bg-surface text-ink -outline-offset-2 hover:bg-raised disabled:text-mute"
+      className="press grid size-11 place-items-center bg-surface text-ink -outline-offset-2 active:bg-raised disabled:text-mute [@media(hover:hover)]:hover:bg-raised"
     >
       <svg
         viewBox="0 0 24 24"
@@ -53,6 +56,8 @@ function ControlButton({
 type MapControlsProps = {
   disabled: boolean;
   fitLabel: string;
+  expanded: boolean;
+  onExpand: () => void;
   onZoom: (step: number) => void;
   onFit: () => void;
   /** Only in 3D. */
@@ -60,10 +65,11 @@ type MapControlsProps = {
   onTilt?: (degrees: number) => void;
 };
 
-export function MapControls({ disabled, fitLabel, onZoom, onFit, onNorth, onTilt }: MapControlsProps) {
+export function MapControls({ disabled, fitLabel, expanded, onExpand, onZoom, onFit, onNorth, onTilt }: MapControlsProps) {
   const t = useMessages(mapMessages);
   return (
     <div className="absolute top-2 right-2 flex flex-col divide-y divide-line overflow-hidden rounded-control border border-line">
+      <ControlButton icon={expanded ? "collapse" : "expand"} label={expanded ? t.collapse : t.expand} disabled={false} onClick={onExpand} />
       <ControlButton icon="zoomIn" label={t.zoomIn} disabled={disabled} onClick={() => onZoom(1)} />
       <ControlButton icon="zoomOut" label={t.zoomOut} disabled={disabled} onClick={() => onZoom(-1)} />
       <ControlButton icon="fit" label={fitLabel} disabled={disabled} onClick={onFit} />

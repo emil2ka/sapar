@@ -12,6 +12,7 @@ import {
 } from "@/i18n/offline-ai";
 import type { DownloadProgress, OfflineAiView } from "./controller";
 import { Facts } from "./facts";
+import { TryAi } from "./try-ai";
 import { offlineAiController } from "./offline-ai";
 import type { OfflineAiState, OfflineAiStatus, UnsupportedReason } from "./port";
 import { useOfflineAi } from "./use-offline-ai";
@@ -27,6 +28,7 @@ export function ModelSection({ t }: { t: OfflineAiText }) {
       </h2>
       <p className="max-w-prose leading-relaxed">{t.aiIntro}</p>
       <ModelState t={t} view={view} />
+      <TryAi t={t} />
       <p className="max-w-prose text-mute">{t.aiWithout}</p>
       <License t={t} />
     </section>
