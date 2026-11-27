@@ -140,12 +140,12 @@ function Comparison({ t, request, pack, entries, nameOf }: ComparisonProps) {
       {plans.length > 0 ? <RouteMapSlot pack={pack} plans={plans} startDate={request.input.startDate} /> : null}
       <div className="@container">
         <div className="grid gap-4 @2xl:grid-cols-2 @4xl:grid-cols-3">
-          {entries.map(({ profile, result }) => {
+          {entries.map(({ profile, result }, index) => {
             const title = t[`profile_${profile}`];
             const about = t[`about_${profile}`];
             if (!result.ok) {
               return (
-                <ProfileCard key={profile} title={title} about={about}>
+                <ProfileCard key={profile} title={title} about={about} index={index}>
                   <div className="space-y-2">
                     <h3 className="font-medium">{failureTitle(t, result.code)}</h3>
                     <FailureView t={t} failure={result} nameOf={nameOf} />
@@ -156,7 +156,7 @@ function Comparison({ t, request, pack, entries, nameOf }: ComparisonProps) {
             const plan = result.plans[0];
             if (plan === undefined) {
               return (
-                <ProfileCard key={profile} title={title} about={about}>
+                <ProfileCard key={profile} title={title} about={about} index={index}>
                   <div className="space-y-2">
                     <h3 className="font-medium">{t.noDistinctTitle}</h3>
                     <p className="text-mute">{t.noDistinctText}</p>
@@ -177,6 +177,7 @@ function Comparison({ t, request, pack, entries, nameOf }: ComparisonProps) {
                 saving={saving === profile}
                 disabled={saving !== null}
                 saveFailed={failed === profile}
+                index={index}
               />
             );
           })}

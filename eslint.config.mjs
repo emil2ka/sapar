@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     // Native projects and other sessions' worktrees.
     "android/**",
     "ios/**",
+    // Vercel build output (README, «Выложить сайт»).
+    ".vercel/**",
     ".claude/**",
   ]),
 ]);

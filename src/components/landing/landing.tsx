@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo } from "react";
-import { glassRef } from "@/components/glass/glass-registry";
+import { Fragment, useEffect, useMemo, type CSSProperties } from "react";
+import { glassRef, holdCss } from "@/components/glass/glass-registry";
 import { usePackGeometry } from "@/components/map/use-pack-geometry";
 import { useRegionPack } from "@/components/pack/use-region-pack";
 import { departureView } from "@/components/resilience/departure";
@@ -10,6 +10,7 @@ import { SceneBackdrop } from "@/components/scene/scene-backdrop";
 import type { SceneRoute } from "@/components/scene/scene-route";
 import { useScenePhase } from "@/components/scene/use-scene-phase";
 import { useChrome } from "@/components/shell/use-chrome";
+import { Icon } from "@/components/ui/icon";
 import { useNow, useTrips } from "@/components/trip/use-trip";
 import { placeNames } from "@/components/trip/place-names";
 import { buildTimeline } from "@/components/trip/trip-progress";
@@ -19,34 +20,95 @@ import { tripScreenMessages } from "@/i18n/trip-screen";
 import { useLocale, useMessages } from "@/i18n/use-locale";
 import { placeForms } from "@/i18n/place-forms";
 
-/** One screen over the region at the light of this hour, as in the approved mockup. */
+/** How long the entrance moves glass: CSS glass stands in until it settles (glass-registry.ts). */
+const ENTRANCE_MS = 1700;
+
+/**
+ * One screen over the region at the light of this hour, as in the approved mockup. The relief comes out of
+ * the dark, the title lines surface one by one, then the card. On a wide screen the title and the card sit
+ * together on the left and what SAPAR does stands on the right.
+ */
 export function Landing() {
   const t = useMessages(landingMessages);
   const phase = useScenePhase();
   const trip = useActiveTrip();
   useChrome("float");
+  // The entrance plays once per visit to the site, not every time the tab bar comes back here.
+  useEffect(() => {
+    const root = document.documentElement;
+    if (root.dataset.introDone !== undefined) return undefined;
+    holdCss(ENTRANCE_MS);
+    const done = window.setTimeout(() => (root.dataset.introDone = ""), ENTRANCE_MS);
+    return () => window.clearTimeout(done);
+  }, []);
+
+  const features = [
+    { icon: "offline", title: t.featureOfflineTitle, text: t.featureOfflineText },
+    { icon: "route", title: t.featureReplanTitle, text: t.featureReplanText },
+    { icon: "relay", title: t.featureRelayTitle, text: t.featureRelayText },
+  ] as const;
 
   return (
-    <section className="relative -mb-[calc(6rem+env(safe-area-inset-bottom))] flex min-h-dvh flex-col lg:mb-0">
-      <div className="fixed inset-0 overflow-hidden">
+    <section className="intro relative -mb-[calc(6rem+env(safe-area-inset-bottom))] flex min-h-dvh flex-col lg:mb-0">
+      <div className="scene-in fixed inset-0 overflow-hidden" style={{ viewTransitionName: "scene" }}>
         <SceneBackdrop scene="region" phase={phase} route={trip?.route ?? null} />
       </div>
-      <h1 className="on-scene relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-12 lg:pt-36 lg:text-7xl">
-        {t.title}
-      </h1>
-      <div className="relative mt-auto flex flex-col gap-3 px-3 pt-16 pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:max-w-xl lg:px-12 lg:pb-12">
-        {trip ? <ActiveTrip trip={trip} /> : null}
-        <div ref={glassRef} data-glass="pane" className="glass rounded-[2.5rem] px-6 pt-6 pb-5">
-          <p className="text-[1.0625rem] leading-relaxed">{t.lead}</p>
-          <div className="mt-5 flex gap-2.5">
-            <Link ref={glassRef} data-glass="solid" href="/plan" className="glass flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-center rounded-full px-3 text-[1.0625rem] font-semibold whitespace-nowrap">
-              {t.start}
-            </Link>
-            <Link ref={glassRef} data-glass="ghost" href="/explore" className="glass flex min-h-[3.25rem] w-24 shrink-0 items-center justify-center rounded-full font-medium">
-              {t.places}
-            </Link>
+      <div className="relative flex flex-1 flex-col lg:mx-auto lg:grid lg:w-full lg:max-w-6xl lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end lg:gap-x-12 lg:px-12 lg:pt-32 lg:pb-14 xl:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex flex-1 flex-col lg:self-center">
+          <h1 className="on-scene relative px-6 pt-[calc(5rem+env(safe-area-inset-top))] text-[2.5rem] leading-[1.12] font-light tracking-[-0.035em] text-balance text-ink lg:max-w-3xl lg:px-0 lg:pt-0 lg:text-7xl">
+            {t.title.split(" ").map((word, i) => (
+              <Fragment key={i}>
+                {i > 0 ? " " : null}
+                <span className="rise-blur inline-block [--d:250ms]" style={{ "--i": i } as CSSProperties}>
+                  {word}
+                </span>
+              </Fragment>
+            ))}
+          </h1>
+          <div className="relative mt-auto flex flex-col gap-3 px-3 pt-16 pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:mt-10 lg:max-w-xl lg:px-0 lg:pt-0 lg:pb-0">
+            {trip ? <ActiveTrip trip={trip} /> : null}
+            <div ref={glassRef} data-glass="pane" className="glass rise rounded-[2.5rem] px-6 pt-6 pb-5 [--d:750ms]">
+              <p className="text-[1.0625rem] leading-relaxed">{t.lead}</p>
+              <div className="mt-5 flex gap-2.5">
+                <Link
+                  ref={glassRef}
+                  data-glass="solid"
+                  href="/plan"
+                  className="glass press flex min-h-[3.25rem] min-w-0 flex-1 items-center justify-center rounded-full px-3 text-[1.0625rem] font-semibold whitespace-nowrap"
+                >
+                  {t.start}
+                </Link>
+                <Link
+                  ref={glassRef}
+                  data-glass="ghost"
+                  href="/explore"
+                  className="glass press flex min-h-[3.25rem] w-24 shrink-0 items-center justify-center rounded-full font-medium"
+                >
+                  {t.places}
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
+        <ul aria-label={t.featuresLabel} className="hidden flex-col gap-3 lg:flex">
+          {features.map((feature, i) => (
+            <li
+              key={feature.title}
+              ref={glassRef}
+              data-glass="pane"
+              className="glass rise flex items-start gap-4 rounded-[1.75rem] p-5 [--d:1000ms]"
+              style={{ "--i": i * 2 } as CSSProperties}
+            >
+              <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent/15 text-accent">
+                <Icon name={feature.icon} className="size-6" />
+              </span>
+              <span className="min-w-0">
+                <span className="block font-medium">{feature.title}</span>
+                <span className="mt-1 block text-sm leading-relaxed text-mute">{feature.text}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
@@ -89,7 +151,7 @@ function ActiveTrip({ trip }: { trip: ActiveTripView }) {
       ref={glassRef}
       data-glass="pane"
       href={`/trip?id=${encodeURIComponent(trip.id)}`}
-      className="glass grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[2.125rem] px-6"
+      className="glass rise press grid min-h-24 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 rounded-[2.125rem] px-6 [--d:650ms]"
     >
       <span className="flex min-w-0 flex-col gap-0.5">
         <span className="text-sm text-mute">{t.onTheWay(trip.day, trip.days)}</span>

@@ -41,6 +41,10 @@
   --radius-sheet: 30px;
 
   --font-sans: var(--font-geologica), system-ui, sans-serif;
+
+  /* Motion: a soft landing for things that arrive, a spring for things that are pressed or chosen. */
+  --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.3, 1.35, 0.45, 1);
 }
 
 /*
@@ -116,9 +120,15 @@
     *::before,
     *::after {
       animation-duration: 0.01ms !important;
+      animation-delay: 0s !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 }
@@ -130,6 +140,10 @@
    * Chromium a refracting edge (--lens, set by svg-lens.ts).
    */
   .glass {
+    /* Short, so that WebGL glass handing over to CSS glass while the page scrolls is a fade, not a blink. */
+    transition:
+      background-color 0.18s ease,
+      box-shadow 0.18s ease;
     background: var(--glass-fill);
     -webkit-backdrop-filter: blur(18px) saturate(1.6);
     backdrop-filter: blur(14px) var(--lens,) saturate(1.6);
@@ -205,4 +219,229 @@
    over the bright horizon. A utility, so that variants like [[data-sky]_&]: work with it. */
 @utility on-scene {
   text-shadow: var(--scene-shadow);
+}
+
+/*
+ * Motion. Short and soft: things arrive once, presses spring, nothing loops. Every animation here stops under
+ * prefers-reduced-motion (base layer above). Delays come from --i (position in a list) and --d (extra wait).
+ */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+@keyframes rise-blur {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+    filter: blur(10px);
+  }
+}
+@keyframes scene-in {
+  from {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+}
+@keyframes slide-from-end {
+  from {
+    opacity: 0;
+    transform: translateX(28px);
+  }
+}
+@keyframes slide-from-start {
+  from {
+    opacity: 0;
+    transform: translateX(-28px);
+  }
+}
+@keyframes tab-pop {
+  40% {
+    transform: translateY(-3px) scale(1.16);
+  }
+}
+@keyframes logo-drop {
+  0% {
+    opacity: 0;
+    transform: translateY(-40%) scale(0.9);
+  }
+  55% {
+    opacity: 1;
+    transform: translateY(5%) scale(1.03);
+  }
+  78% {
+    transform: translateY(-2%);
+  }
+}
+@keyframes road-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* The same drawing under another name, so that hovering the logo starts it again. */
+@keyframes road-redraw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes arrive-glow {
+  0% {
+    background-color: color-mix(in srgb, var(--color-accent) 26%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 45%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+}
+@keyframes leave-fade {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@utility rise {
+  animation: rise 0.55s var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 45ms + var(--d, 0ms));
+}
+@utility rise-blur {
+  animation: rise-blur 0.9s var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 110ms + var(--d, 0ms));
+}
+@utility scene-in {
+  animation: scene-in 1.6s var(--ease-soft) both;
+}
+@utility step-forward {
+  animation: slide-from-end 0.42s var(--ease-soft) both;
+}
+@utility step-back {
+  animation: slide-from-start 0.42s var(--ease-soft) both;
+}
+@utility tab-pop {
+  animation: tab-pop 0.45s var(--ease-spring);
+}
+@utility arrive {
+  animation: arrive-glow 1.4s var(--ease-soft) both;
+  animation-delay: calc(var(--i, 0) * 80ms + 0.2s);
+}
+@utility leave {
+  animation: leave-fade 0.6s ease both;
+  animation-delay: 0.2s;
+}
+/* Pressed controls give a little and spring back. */
+@utility press {
+  transition-property: transform, filter, background-color, border-color, box-shadow, color;
+  transition-duration: 0.22s;
+  transition-timing-function: var(--ease-spring);
+  &:active {
+    transform: scale(0.96);
+  }
+}
+
+/* The landing's entrance plays once per visit (landing.tsx sets data-intro-done). */
+[data-intro-done] .intro :is(.rise, .rise-blur, .scene-in) {
+  animation: none;
+}
+
+/* The logo: the pin drops into place, then the S road draws itself. Hover draws it again. */
+.logo-pin {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: logo-drop 0.75s var(--ease-spring) both;
+}
+.logo-road {
+  stroke-dasharray: 1;
+  animation: road-draw 0.9s 0.35s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+.logo-dot {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-in 0.3s 0.3s var(--ease-spring) both;
+}
+.logo-mark {
+  filter: drop-shadow(0 1px 3px rgb(4 10 24 / 0.35));
+}
+@media (hover: hover) {
+  .logo:hover .logo-road {
+    animation: road-redraw 0.8s cubic-bezier(0.65, 0, 0.35, 1) both;
+  }
+}
+
+/*
+ * Moving between sections (React <ViewTransition>, app-shell.tsx): the page slides a little towards the tab
+ * that was chosen, other links cross-fade. The header, the tab bar and the scene stay where they are.
+ */
+@keyframes vt-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes vt-slide {
+  from {
+    translate: var(--slide-offset) 0;
+  }
+}
+@keyframes vt-rise {
+  from {
+    translate: 0 12px;
+  }
+}
+::view-transition-old(.nav-forward) {
+  --slide-offset: -48px;
+  animation:
+    0.16s ease-in both reverse vt-fade,
+    0.38s var(--ease-soft) both reverse vt-slide;
+}
+::view-transition-new(.nav-forward) {
+  --slide-offset: 48px;
+  animation:
+    0.24s ease-out 0.12s both vt-fade,
+    0.42s var(--ease-soft) both vt-slide;
+}
+::view-transition-old(.nav-back) {
+  --slide-offset: 48px;
+  animation:
+    0.16s ease-in both reverse vt-fade,
+    0.38s var(--ease-soft) both reverse vt-slide;
+}
+::view-transition-new(.nav-back) {
+  --slide-offset: -48px;
+  animation:
+    0.24s ease-out 0.12s both vt-fade,
+    0.42s var(--ease-soft) both vt-slide;
+}
+::view-transition-old(.page-fade) {
+  animation: 0.16s ease-in both reverse vt-fade;
+}
+::view-transition-new(.page-fade) {
+  animation:
+    0.28s ease-out 0.1s both vt-fade,
+    0.4s var(--ease-soft) both vt-rise;
+}
+::view-transition-group(site-header),
+::view-transition-group(tab-bar) {
+  animation: none;
+}
+::view-transition-old(site-header),
+::view-transition-old(tab-bar) {
+  display: none;
+}
+::view-transition-new(site-header),
+::view-transition-new(tab-bar) {
+  animation: none;
+}
+::view-transition-group(scene) {
+  animation-duration: 0.35s;
 }

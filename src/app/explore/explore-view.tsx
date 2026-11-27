@@ -19,7 +19,7 @@ export function ExploreView() {
   const { state, retry } = useRegionPack();
 
   return (
-    <Page title={t.title} className="max-w-7xl!" panel={false}>
+    <Page title={t.title} panel={false}>
       {state.status === "loading" ? (
         <p role="status" className="text-mute">
           {t.loading}

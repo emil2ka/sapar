@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, ViewTransition, type ReactNode } from "react";
 import { glassRef } from "@/components/glass/glass-registry";
 import { startReportQueue } from "@/components/report/queue";
 import { cx } from "@/components/ui/cx";
@@ -16,6 +16,18 @@ import { Logo } from "./logo";
 import { SkyButton } from "./sky-switch";
 import { NativeBridge } from "./native-bridge";
 import { BOTTOM_NAV, HEADER_NAV, isCurrent } from "./nav-items";
+
+/**
+ * How a page arrives (globals.css, "Moving between sections"): towards the tab that was chosen, a soft
+ * cross-fade from any other link. Browser back and forward use the cross-fade too.
+ */
+const PAGE_MOTION = { "nav-forward": "nav-forward", "nav-back": "nav-back", default: "page-fade" };
+
+/** Tabs to the right of the current one slide in from the right, and the other way round. */
+function direction(from: number, to: number): string[] | undefined {
+  if (from === -1 || from === to) return undefined;
+  return [to > from ? "nav-forward" : "nav-back"];
+}
 
 export function AppShell({ children }: { children: ReactNode }) {
   const locale = useLocale();
@@ -48,7 +60,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           tabIndex={-1}
           className="min-w-0 flex-1 pb-[calc(6rem+env(safe-area-inset-bottom))] outline-none lg:pb-0"
         >
-          {children}
+          <ViewTransition key={pathname} enter={PAGE_MOTION} exit={PAGE_MOTION} default="none">
+            <div>{children}</div>
+          </ViewTransition>
         </main>
       </div>
       <BottomNav />
@@ -68,6 +82,7 @@ function Header() {
   const pathname = usePathname();
   return (
     <header
+      style={{ viewTransitionName: "site-header" }}
       className={cx(
         "sticky top-0 z-30 bg-ground pt-[env(safe-area-inset-top)] text-ink",
         "[[data-sky]_&]:on-scene [[data-sky]_&]:bg-transparent [[data-sky]_&]:bg-linear-to-b [[data-sky]_&]:from-ground/90 [[data-sky]_&]:via-ground/55 [[data-sky]_&]:to-transparent",
@@ -77,18 +92,19 @@ function Header() {
         "max-lg:[[data-bare]_&]:hidden",
       )}
     >
-      <div className="mx-auto flex h-16 items-center justify-between gap-4 px-6 lg:h-20 lg:px-12">
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-6 lg:h-20 lg:px-12">
         <div className="flex items-center gap-8 xl:gap-10">
           <Link href="/" aria-label={t.home} className="inline-flex min-h-11 items-center">
             <Logo />
           </Link>
           <nav aria-label={t.navLabel} className="hidden items-center gap-6 lg:flex xl:gap-8">
-            {HEADER_NAV.map((item) => {
+            {HEADER_NAV.map((item, i) => {
               const current = isCurrent(pathname, item);
               return (
                 <Link
                   key={item.key}
                   href={item.href}
+                  transitionTypes={direction(HEADER_NAV.findIndex((one) => isCurrent(pathname, one)), i)}
                   aria-current={current ? "page" : undefined}
                   className={cx(
                     "inline-flex min-h-11 items-center underline-offset-8 decoration-2 hover:underline",
@@ -127,6 +143,7 @@ function BottomNav() {
       ref={glassRef}
       data-glass="bar"
       aria-label={t.navLabel}
+      style={{ viewTransitionName: "tab-bar" }}
       className="glass fixed inset-x-3 bottom-[calc(0.875rem+env(safe-area-inset-bottom))] z-30 mx-auto h-[4.25rem] max-w-md rounded-[2.125rem] lg:hidden"
     >
       <div className="absolute inset-[0.4375rem]">
@@ -146,13 +163,14 @@ function BottomNav() {
               <li key={item.key} className="min-w-0">
                 <Link
                   href={item.href}
+                  transitionTypes={direction(index, i)}
                   aria-current={current ? "page" : undefined}
                   className={cx(
-                    "flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-tight transition-colors min-[380px]:text-xs",
+                    "press flex h-full flex-col items-center justify-center gap-0.5 rounded-full text-[0.6875rem] leading-tight min-[380px]:text-xs",
                     current ? "font-semibold text-on-primary" : "text-ink",
                   )}
                 >
-                  <Icon name={item.icon} className="size-[1.375rem]" />
+                  <Icon name={item.icon} className={cx("size-[1.375rem]", current && "tab-pop")} />
                   {t[item.key]}
                 </Link>
               </li>

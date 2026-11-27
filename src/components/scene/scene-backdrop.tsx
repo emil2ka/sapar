@@ -109,7 +109,7 @@ export function SceneBackdrop({ scene, phase, route = null, candidates, classNam
       {/* A blob made on the device from the picture above: there is nothing for next/image to optimise. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       {overlay ? <img ref={painted} src={overlay} alt="" className={look} /> : null}
-      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none invisible absolute inset-0 size-full" />
+      <canvas ref={canvas} aria-hidden="true" className="pointer-events-none invisible absolute inset-0 size-full transition-opacity duration-150" />
     </>
   );
 }

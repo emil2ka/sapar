@@ -118,10 +118,32 @@ describe("groupWarnings", () => {
     ]);
   });
 
+  it("reads every code the engine writes, so none reaches the screen as a raw code", () => {
+    expect(
+      groupWarnings([
+        "night_driving:2",
+        "night_driving:1",
+        "night_driving:2",
+        "transfer_estimate:kaindy",
+        "wait_reported:charyn",
+        "price_reported:charyn",
+        "over_daily_limit:almaty",
+        "over_budget:almaty",
+      ]),
+    ).toEqual([
+      { code: "over_budget" },
+      { code: "over_daily_limit" },
+      { code: "night_driving", days: [1, 2] },
+      { code: "wait_reported", poiIds: ["charyn"] },
+      { code: "price_reported", poiIds: ["charyn"] },
+      { code: "transfer_estimate", poiIds: ["kaindy"] },
+    ]);
+  });
+
   it("keeps a code it does not know", () => {
-    expect(groupWarnings(["over_daily_limit:3", "odd"])).toEqual([
-      { code: "other", raw: "over_daily_limit:3" },
+    expect(groupWarnings(["odd", "night_driving:x"])).toEqual([
       { code: "other", raw: "odd" },
+      { code: "other", raw: "night_driving:x" },
     ]);
     expect(groupWarnings([])).toEqual([]);
   });

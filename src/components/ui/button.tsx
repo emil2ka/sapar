@@ -18,7 +18,7 @@ const VARIANT: Record<ButtonVariant, string> = {
 /** Shared by Button and links that look like buttons. */
 export function buttonClass(variant: ButtonVariant = "primary", className?: string): string {
   return cx(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base transition-colors",
+    "press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base",
     "disabled:pointer-events-none disabled:opacity-50",
     VARIANT[variant],
     className,
@@ -45,7 +45,7 @@ export function Button({ variant = "primary", className, type = "button", ...pro
       data-glass={glass.kind}
       type={type}
       className={cx(
-        "glass inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base transition-[filter]",
+        "glass press inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 text-base",
         "disabled:pointer-events-none disabled:opacity-50",
         glass.look,
         className,

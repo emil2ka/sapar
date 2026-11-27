@@ -15,6 +15,13 @@ const KINDS: ReadonlySet<string> = new Set<GlassKind>(["pane", "bar", "solid", "
 const LIGHT: readonly [number, number] = [-0.66, -0.75];
 /** How long the loop keeps measuring after the last event: CSS transitions move glass without events. */
 const SETTLE_MS = 700;
+/**
+ * While the page scrolls, WebGL glass would be drawn a frame or two after the text moved, and the text would
+ * slide out of its button. So the CSS glass, which scrolls with the text, stands in until scrolling stops.
+ * The same while one page slides into another (view transitions, app-shell.tsx).
+ */
+const SCROLL_IDLE_MS = 160;
+const NAVIGATION_MS = 650;
 
 const items = new Set<HTMLElement>();
 let stage: Stage | null = null;
@@ -31,6 +38,9 @@ let frame = 0;
 let touch: [number, number, number] = [0, 0, 0];
 let touchFade = 0;
 let listening = false;
+let moving = false;
+let moveIdle = 0;
+let moveUntil = 0;
 
 /** Ref callback for any element with `data-glass`. Returns the cleanup React 19 calls on unmount. */
 export function glassRef(element: HTMLElement | null): (() => void) | undefined {
@@ -126,9 +136,19 @@ function listen(): void {
   if (listening) return;
   listening = true;
   const wake = () => kick();
-  for (const type of ["scroll", "resize", "transitionrun", "transitionend", "animationstart", "pointermove", "pointerup", "keydown"]) {
+  for (const type of ["resize", "transitionrun", "transitionend", "animationstart", "animationend", "pointermove", "pointerup", "keydown"]) {
     window.addEventListener(type, wake, { capture: true, passive: true });
   }
+  // Capture also hears scrolling inside elements (a sheet, a dialog), which does not bubble.
+  window.addEventListener("scroll", () => holdCss(SCROLL_IDLE_MS), { capture: true, passive: true });
+  window.addEventListener(
+    "click",
+    (event) => {
+      const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+      if (link instanceof HTMLAnchorElement && link.origin === window.location.origin) holdCss(NAVIGATION_MS);
+    },
+    { capture: true, passive: true },
+  );
   window.addEventListener(
     "pointerdown",
     (event) => {
@@ -141,6 +161,28 @@ function listen(): void {
     },
     { capture: true, passive: true },
   );
+}
+
+/** CSS glass for `ms` after the last call, then WebGL again. Also for entrances that move glass (landing.tsx). */
+export function holdCss(ms: number): void {
+  if (typeof window === "undefined") return;
+  // A short hold (a scroll) never cuts a longer one (a page change) short.
+  const until = performance.now() + ms;
+  if (until > moveUntil) {
+    moveUntil = until;
+    window.clearTimeout(moveIdle);
+    moveIdle = window.setTimeout(release, ms);
+  }
+  if (moving) return;
+  moving = true;
+  for (const element of items) element.removeAttribute("data-glass-live");
+  if (stage) stage.canvas.style.opacity = "0";
+}
+
+function release(): void {
+  moving = false;
+  lastKey = "";
+  kick();
 }
 
 /** Keeps measuring for a while; draws only when something moved. */
@@ -158,7 +200,7 @@ function tick(now: number): void {
 }
 
 function draw(): void {
-  if (!stage || !engine || !imageReady) return;
+  if (!stage || !engine || !imageReady || moving) return;
   const { canvas, image } = stage;
   if (image.naturalWidth === 0 || image.currentSrc !== uploadedSrc) return;
   const area = canvas.getBoundingClientRect();
@@ -183,12 +225,15 @@ function draw(): void {
     // Fixed bars see the scene only on full-screen scenes; elsewhere page content scrolls under them and
     // only CSS frost can show it.
     const barOk = kind !== "bar" || floating;
+    // A dialog lies in the top layer, above the canvas: glass drawn there would be hidden under it.
+    const inDialog = element.closest("dialog") !== null;
     // The canvas covers the viewport, so glass half out of view is simply cut by its edge.
     const shown =
       KINDS.has(kind) &&
       !nested &&
       holderDrawn &&
       barOk &&
+      !inDialog &&
       rect.width >= 1 &&
       rect.height >= 1 &&
       rect.right > area.left &&
@@ -228,4 +273,5 @@ function draw(): void {
   }
   engine.draw(panes, controls, LIGHT, touch);
   canvas.style.visibility = "visible";
+  canvas.style.opacity = "1";
 }

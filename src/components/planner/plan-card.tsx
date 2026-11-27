@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { CountUp } from "@/components/ui/count-up";
 import type { Plan, Profile, RegionPack, TripInput } from "@/domain/types";
 import { formatDistance, formatDuration, formatKzt } from "@/i18n/format";
 import type { PlannerText } from "@/i18n/planner";
@@ -23,17 +24,21 @@ type PlanCardProps = {
   saving: boolean;
   disabled: boolean;
   saveFailed: boolean;
+  /** Place in the list: cards arrive one after another. */
+  index: number;
 };
 
-export function PlanCard({ t, profile, plan, input, pack, nameOf, onChoose, saving, disabled, saveFailed }: PlanCardProps) {
+export function PlanCard({ t, profile, plan, input, pack, nameOf, onChoose, saving, disabled, saveFailed, index }: PlanCardProps) {
   const locale = useLocale();
   const name = t[`profile_${profile}`];
   const warnings = groupWarnings(plan.warnings);
 
   return (
-    <ProfileCard title={name} about={t[`about_${profile}`]}>
+    <ProfileCard title={name} about={t[`about_${profile}`]} index={index}>
       <div>
-        <p className="text-2xl font-semibold tabular-nums">{formatKzt(plan.cost.total)}</p>
+        <p className="text-2xl font-semibold tabular-nums">
+          <CountUp value={plan.cost.total} format={formatKzt} />
+        </p>
         <p className="mt-0.5 text-sm text-mute">
           {t.budgetShare(formatKzt(plan.cost.total + input.reserveKzt), formatKzt(input.budgetKzt))}
         </p>
@@ -41,7 +46,7 @@ export function PlanCard({ t, profile, plan, input, pack, nameOf, onChoose, savi
 
       <dl className="grid grid-cols-3 gap-2 border-y border-line py-3">
         <Fact term={t.distance} value={formatDistance(plan.distanceM, locale)} />
-        <Fact term={t.driving} value={formatDuration(plan.driveMinutes, locale)} />
+        <Fact term={t.driving} value={<CountUp value={plan.driveMinutes} format={(minutes) => formatDuration(minutes, locale)} />} />
         <Fact term={t.placesCount} value={String(visitCount(plan, pack))} />
       </dl>
 
@@ -102,10 +107,10 @@ export function PlanCard({ t, profile, plan, input, pack, nameOf, onChoose, savi
 }
 
 /** Frame shared by a plan and by a profile that has none, so both read as one comparison. */
-export function ProfileCard({ title, about, children }: { title: string; about: string; children: ReactNode }) {
+export function ProfileCard({ title, about, index = 0, children }: { title: string; about: string; index?: number; children: ReactNode }) {
   const titleId = useId();
   return (
-    <article aria-labelledby={titleId} className="min-w-0">
+    <article aria-labelledby={titleId} className="rise min-w-0" style={{ "--i": index * 3 } as CSSProperties}>
       <Card className="flex h-full flex-col gap-5">
         <header>
           <h2 id={titleId} className="text-lg font-semibold">
@@ -119,7 +124,7 @@ export function ProfileCard({ title, about, children }: { title: string; about: 
   );
 }
 
-function Fact({ term, value }: { term: string; value: string }) {
+function Fact({ term, value }: { term: string; value: ReactNode }) {
   return (
     <div className="min-w-0">
       <dt className="text-sm text-mute">{term}</dt>
@@ -150,6 +155,18 @@ function warningText(t: PlannerText, warning: PlanWarning, nameOf: (poiId: strin
           ...warning.edges.map((edge) => `${nameOf(edge.from)} → ${nameOf(edge.to)}`),
         ].join(", "),
       );
+    case "night_driving":
+      return t.warningNight(warning.days);
+    case "transfer_estimate":
+      return t.warningTransfer(warning.poiIds.map(nameOf).join(", "));
+    case "wait_reported":
+      return t.warningWait(warning.poiIds.map(nameOf).join(", "));
+    case "price_reported":
+      return t.warningPrice(warning.poiIds.map(nameOf).join(", "));
+    case "over_daily_limit":
+      return t.warningOverDay;
+    case "over_budget":
+      return t.warningOverBudget;
     case "other":
       return t.warningOther(warning.raw);
   }

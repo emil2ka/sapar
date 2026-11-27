@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { cx } from "@/components/ui/cx";
 import type { Proposal } from "@/domain/contracts";
 import { explainDiff } from "@/domain/explain";
@@ -136,8 +137,13 @@ function Side({ title, items, nameOf }: { title: string; items: readonly ReviewI
         <p className="mt-1 text-mute">{t.nothingThatDay}</p>
       ) : (
         <ol className="mt-1 space-y-2">
-          {items.map(({ stop, overnight, mark }) => (
-            <li key={`${stop.poiId}-${stop.arrivalMinute}-${stop.departureMinute}`} className="break-words">
+          {items.map(({ stop, overnight, mark }, i) => (
+            <li
+              key={`${stop.poiId}-${stop.arrivalMinute}-${stop.departureMinute}`}
+              // A new stop glows gold once, a dropped one fades: the eye goes straight to what changed.
+              className={cx("break-words", mark === "added" && "arrive -mx-2 rounded-xl px-2", mark === "removed" && "leave")}
+              style={{ "--i": i } as CSSProperties}
+            >
               <span className={cx(mark === "removed" && "line-through")}>{overnight ? t.nextNight(nameOf(stop.poiId)) : nameOf(stop.poiId)}</span>
               <span className="block text-sm tabular-nums text-mute">
                 {overnight

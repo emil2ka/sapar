@@ -17,13 +17,14 @@ export function Page({ title, children, className, scene = "region", panel = tru
   const phase = useScenePhase();
   return (
     <>
-      <div className="fixed inset-0 -z-10 overflow-hidden">
+      {/* Named, so that it stays in place while the page slides (app-shell.tsx). */}
+      <div className="fixed inset-0 -z-10 overflow-hidden" style={{ viewTransitionName: "scene" }}>
         <SceneBackdrop scene={scene} phase={phase} />
       </div>
-      <div className={cx("mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:px-12 lg:py-12", className)}>
-        <h1 className="on-scene px-2 text-3xl font-light tracking-tight text-balance lg:px-0 lg:text-5xl">{title}</h1>
+      <div className={cx("mx-auto w-full max-w-6xl px-4 py-8 sm:px-6 lg:px-12 lg:py-12", className)}>
+        <h1 className="on-scene rise px-2 text-3xl font-light tracking-tight text-balance lg:px-0 lg:text-5xl">{title}</h1>
         {panel ? (
-          <div ref={glassRef} data-glass="pane" className="glass mt-6 rounded-[2rem] p-5 sm:p-7">
+          <div ref={glassRef} data-glass="pane" className="glass rise mt-6 rounded-[2rem] p-5 [--d:80ms] sm:p-7">
             {children}
           </div>
         ) : (

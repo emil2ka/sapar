@@ -82,12 +82,28 @@ export type PlanWarning =
   | { code: "demo_data" }
   | { code: "opening_hours_unknown"; poiIds: string[] }
   | { code: "unverified_closure"; poiIds: string[]; edges: { from: string; to: string }[] }
+  | { code: "night_driving"; days: number[] }
+  | { code: "transfer_estimate"; poiIds: string[] }
+  | { code: "wait_reported"; poiIds: string[] }
+  | { code: "price_reported"; poiIds: string[] }
+  | { code: "over_daily_limit" }
+  | { code: "over_budget" }
   | { code: "other"; raw: string };
 
-/** `code:subjectId` strings → one entry per code. An unknown code is kept, never hidden. */
+type PlaceCode = "opening_hours_unknown" | "transfer_estimate" | "wait_reported" | "price_reported";
+
+/** `code:subjectId` strings → one entry per code, the most important first. An unknown code is kept, never hidden. */
 export function groupWarnings(warnings: readonly string[]): PlanWarning[] {
   let demo = false;
-  const hours: string[] = [];
+  let overDay = false;
+  let overBudget = false;
+  const places: Record<PlaceCode, string[]> = {
+    opening_hours_unknown: [],
+    transfer_estimate: [],
+    wait_reported: [],
+    price_reported: [],
+  };
+  const nightDays: number[] = [];
   const closurePois: string[] = [];
   const closureEdges: { from: string; to: string }[] = [];
   const other: PlanWarning[] = [];
@@ -96,9 +112,15 @@ export function groupWarnings(warnings: readonly string[]): PlanWarning[] {
     const colon = warning.indexOf(":");
     const code = colon === -1 ? warning : warning.slice(0, colon);
     const subject = colon === -1 ? "" : warning.slice(colon + 1);
+    const day = Number(subject);
     if (code === WARNING.demoData) demo = true;
-    else if (code === WARNING.openingHoursUnknown && subject !== "") hours.push(subject);
-    else if (code === WARNING.unverifiedClosure && subject !== "") {
+    else if (code === WARNING.overDailyLimit) overDay = true;
+    else if (code === WARNING.overBudget) overBudget = true;
+    else if (code === WARNING.nightDriving && Number.isInteger(day) && day > 0) {
+      if (!nightDays.includes(day)) nightDays.push(day);
+    } else if (isPlaceCode(code) && subject !== "") {
+      if (!places[code].includes(subject)) places[code].push(subject);
+    } else if (code === WARNING.unverifiedClosure && subject !== "") {
       const [from, to] = subject.split("__");
       if (to === undefined) closurePois.push(subject);
       else closureEdges.push({ from, to });
@@ -109,10 +131,24 @@ export function groupWarnings(warnings: readonly string[]): PlanWarning[] {
   if (closurePois.length > 0 || closureEdges.length > 0) {
     grouped.push({ code: "unverified_closure", poiIds: closurePois, edges: closureEdges });
   }
-  if (hours.length > 0) grouped.push({ code: "opening_hours_unknown", poiIds: hours });
+  if (overBudget) grouped.push({ code: "over_budget" });
+  if (overDay) grouped.push({ code: "over_daily_limit" });
+  if (nightDays.length > 0) grouped.push({ code: "night_driving", days: nightDays.toSorted((a, b) => a - b) });
+  for (const code of ["wait_reported", "price_reported", "opening_hours_unknown", "transfer_estimate"] as const) {
+    if (places[code].length > 0) grouped.push({ code, poiIds: places[code] });
+  }
   grouped.push(...other);
   if (demo) grouped.push({ code: "demo_data" });
   return grouped;
+}
+
+function isPlaceCode(code: string): code is PlaceCode {
+  return (
+    code === WARNING.openingHoursUnknown ||
+    code === WARNING.transferEstimate ||
+    code === WARNING.waitReported ||
+    code === WARNING.priceReported
+  );
 }
 
 // ---- dates ---------------------------------------------------------------------------------------

@@ -256,7 +256,7 @@ export function TripWorkspace({ trip, pack, sheetOpen, onOpenSheet, onCloseSheet
 
   return (
     <>
-      <div className="fixed inset-0 overflow-hidden">
+      <div className="fixed inset-0 overflow-hidden" style={{ viewTransitionName: "scene" }}>
         <SceneBackdrop scene="road" phase={phase} route={sceneRoute} candidates={SCENES} />
       </div>
       <TripTop
