@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { createReportApi } from "@/components/report/report-api";
 import { resolveServerTarget, type ServerTarget } from "@/components/report/server-target";
-import { sessionRequestInit } from "@/components/report/session";
 import type { ReportPayload } from "@/domain/contracts";
 import { communityEvent } from "@/domain/events";
 
@@ -17,15 +16,19 @@ const SAME_ORIGIN: ServerTarget = { configured: true, base: "" };
 
 function api(answer: () => Response | Promise<Response>, target: ServerTarget = SAME_ORIGIN) {
   const calls: { url: string; init: RequestInit }[] = [];
+  const session = { id: "5f0c0d1e-2b3a-4c5d-8e9f-0a1b2c3d4e5f", get: () => session.id, set: (id: string) => void (session.id = id) };
   const client = createReportApi(
     async () => target,
     async (input, init) => {
       calls.push({ url: String(input), init: init ?? {} });
       return answer();
     },
+    session,
   );
-  return { client, calls };
+  return { client, calls, session };
 }
+
+const header = (init: RequestInit, name: string) => new Headers(init.headers).get(name);
 
 const error = (status: number, code: string, details?: unknown) =>
   Response.json({ error: { code, message: `about ${code}`, ...(details === undefined ? {} : { details }) } }, { status });
@@ -53,16 +56,25 @@ describe("submit", () => {
     const { client, calls } = api(() => Response.json({ reportId: PAYLOAD.id, events: [EVENT] }, { status: 201 }));
     expect(await client.submit(PAYLOAD)).toEqual({ kind: "accepted", publishedCount: 1 });
     expect(calls[0].url).toBe("/api/reports");
-    expect(calls[0].init).toMatchObject({ method: "POST", credentials: "same-origin" });
+    expect(calls[0].init).toMatchObject({ method: "POST" });
+    expect(header(calls[0].init, "X-Sapar-Session")).toBe("5f0c0d1e-2b3a-4c5d-8e9f-0a1b2c3d4e5f");
     expect(JSON.parse(String(calls[0].init.body))).toEqual(PAYLOAD);
   });
 
-  it("goes to the configured server", async () => {
+  it("goes to the configured server with the session in a header, as the APK does", async () => {
     const { client, calls } = api(() => Response.json({ reportId: PAYLOAD.id, events: [] }), { configured: true, base: "https://sapar.example" });
     await client.submit(PAYLOAD);
     expect(calls[0].url).toBe("https://sapar.example/api/reports");
-    expect(calls[0].init.credentials).toBe("include");
-    expect(sessionRequestInit("")).toEqual({ credentials: "same-origin", headers: {} });
+    expect(calls[0].init.credentials).toBe("omit");
+    expect(header(calls[0].init, "X-Sapar-Session")).toBe("5f0c0d1e-2b3a-4c5d-8e9f-0a1b2c3d4e5f");
+  });
+
+  it("keeps the session the server gives", async () => {
+    const issued = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
+    const answer = () => Response.json({ reportId: PAYLOAD.id, events: [] }, { headers: { "X-Sapar-Session": issued } });
+    const { client, session } = api(answer);
+    await client.submit(PAYLOAD);
+    expect(session.id).toBe(issued);
   });
 
   it.each([
@@ -110,7 +122,11 @@ describe("submit", () => {
     try {
       const client = createReportApi(
         async () => SAME_ORIGIN,
-        (_, init) => new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))),
+        (_, init) =>
+        new Promise((_resolve, reject) => {
+          if (init?.signal?.aborted) reject(new Error("aborted"));
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        }),
       );
       const outcome = client.submit(PAYLOAD);
       await vi.advanceTimersByTimeAsync(20_000);
@@ -143,7 +159,11 @@ describe("extract", () => {
     const abort = new AbortController();
     const client = createReportApi(
       async () => SAME_ORIGIN,
-      (_, init) => new Promise((_resolve, reject) => init?.signal?.addEventListener("abort", () => reject(new Error("aborted")))),
+      (_, init) =>
+        new Promise((_resolve, reject) => {
+          if (init?.signal?.aborted) reject(new Error("aborted"));
+          init?.signal?.addEventListener("abort", () => reject(new Error("aborted")));
+        }),
     );
     const outcome = client.extract(request, abort.signal);
     await Promise.resolve();

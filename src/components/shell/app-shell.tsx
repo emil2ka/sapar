@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 import { glassRef } from "@/components/glass/glass-registry";
+import { startReportQueue } from "@/components/report/queue";
 import { cx } from "@/components/ui/cx";
 import { Icon } from "@/components/ui/icon";
 import { phoneMessages } from "@/i18n/phone";
@@ -24,6 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = locale;
   }, [locale]);
+
+  // Reports stored on the device go out from any page, not only from the report screen.
+  useEffect(() => startReportQueue(), []);
 
   // The phone window frames the whole app, so it has no shell of its own.
   if (pathname === "/phone") return <>{children}</>;

@@ -8,6 +8,7 @@ import { relaySourceLabels, type RelayText } from "@/i18n/relay";
 import { eventTypeLabels } from "@/i18n/report";
 import { useLocale } from "@/i18n/use-locale";
 import type { SignedEvent } from "./relay-port";
+import { asUnverified } from "./incoming";
 import { placeLabel } from "./relay-places";
 
 type EventItemProps = { t: RelayText; item: SignedEvent; pack: RegionPack | null; now: number; children?: ReactNode };
@@ -15,7 +16,9 @@ type EventItemProps = { t: RelayText; item: SignedEvent; pack: RegionPack | null
 /** One event with everything that is known about where it comes from. All text is plain text. */
 export function EventItem({ t, item, pack, now, children }: EventItemProps) {
   const locale = useLocale();
-  const { event, hops, polarity } = item;
+  // What another phone signed is kept as it came; it is shown as one traveler's unverified word.
+  const event = asUnverified(item.event);
+  const { hops, polarity } = item;
   const place = placeLabel(event, pack);
   const age = minutesBetween(Date.parse(event.observedAt), now);
   const left = minutesBetween(now, Date.parse(event.expiresAt));

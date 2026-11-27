@@ -1,12 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { acceptIncoming, asUnverified, plainText, type IncomingContext } from "@/components/relay/incoming";
-import { ownEvents, prepareTransfer, selectOutgoing, unsigned } from "@/components/relay/outgoing";
+import { signOwn } from "@/components/relay/device-key";
+import { ownEvents, prepareTransfer, selectOutgoing } from "@/components/relay/outgoing";
 import { MAX_EVENTS, MAX_HOPS, RelayError, type RelayCodec, type SignedEvent } from "@/components/relay/relay-port";
-import { createRelayState, MAX_STORED } from "@/components/relay/relay-state";
-import { createTemporaryMemoryEventStore } from "@/components/relay/temporary-memory-event-store";
-import { temporaryUnsignedRelay as codec } from "@/components/relay/temporary-unsigned-relay";
+import { createRelayState, MAX_STORED, type RelayEventStore } from "@/components/relay/relay-state";
+import { signedRelay as codec } from "@/components/relay/signed-relay";
 import { newDraft, transition, type QueuedReport, type ReportStep } from "@/components/report/report-state";
 import { isEventActive } from "@/domain/events";
+import { createDeviceKeyPair, verifySignedEvent } from "@/domain/relay";
 import { TravelEventSchema } from "@/domain/schemas";
 
 const NOW = "2026-11-26T07:00:00Z";
@@ -27,9 +28,24 @@ function item(id: string, patch: Partial<SignedEvent["event"]> = {}, hops = 0): 
       ...patch,
     },
     polarity: "present",
-    publicKey: "",
-    signature: "",
+    // Only the shape: the state and the rules below never check signatures, the decoder does.
+    publicKey: "pk",
+    signature: "sig",
     hops,
+  };
+}
+
+const PAIR = createDeviceKeyPair();
+const signed = async (events: SignedEvent[]) => (await signOwn(events.map((one) => one.event), await PAIR)).map((one, i) => ({ ...one, hops: events[i].hops }));
+
+function memoryStore(initial: readonly SignedEvent[] = []): RelayEventStore {
+  let rows = [...initial];
+  return {
+    persistent: false,
+    load: async () => [...rows],
+    save: async (events) => {
+      rows = [...events];
+    },
   };
 }
 
@@ -46,9 +62,14 @@ describe("acceptIncoming", () => {
     expect(acceptIncoming([item("a", {}, 2)], context())).toEqual({ accepted: [item("a", {}, 3)], rejected: {} });
   });
 
-  it("makes an event that claims to be official an unverified traveler's report", () => {
+  it("keeps what was signed as it came", () => {
+    const [kept] = acceptIncoming([item("a", { description: "  Закрыто\n " }, 1)], context()).accepted;
+    expect(kept).toEqual(item("a", { description: "  Закрыто\n " }, 2));
+  });
+
+  it("shows an event that claims to be official as an unverified traveler's report", () => {
     const claim = item("a", { type: "closure", status: "confirmed", source: "official", confidence: 1, severity: "critical", expiresAt: "2099-01-01T00:00:00Z" });
-    const [{ event }] = acceptIncoming([claim], context()).accepted;
+    const event = asUnverified(claim.event);
     expect(event).toMatchObject({ status: "unverified", source: "community", confidence: 0.4, expiresAt: "2026-11-26T12:30:00Z" });
     expect(TravelEventSchema.safeParse(event).success).toBe(true);
     expect(isEventActive(event, NOW)).toBe(true);
@@ -64,8 +85,9 @@ describe("acceptIncoming", () => {
   it.each([
     ["expired", item("a", { expiresAt: NOW })],
     ["expired", item("a", { status: "expired" })],
-    // Lived longer than its type allows, whatever it says about itself.
-    ["expired", item("a", { observedAt: "2026-11-26T04:00:00Z", expiresAt: "2026-11-27T00:00:00Z" })],
+    // Claims to live longer than its type allows: a signed event cannot be cut down, so it is refused.
+    ["bad_time", item("a", { observedAt: "2026-11-26T04:00:00Z", expiresAt: "2026-11-27T00:00:00Z" })],
+    ["bad_time", item("a", { expiresAt: "2099-01-01T00:00:00Z" })],
     ["too_many_hops", item("a", {}, MAX_HOPS)],
     ["unknown_place", item("a", { poiId: "atlantis" })],
     ["unknown_place", item("a", { poiId: undefined, edgeId: "a__b" })],
@@ -90,11 +112,11 @@ describe("acceptIncoming", () => {
 
   it("keeps a demo event a demo event", () => {
     const { accepted } = acceptIncoming([item("a", { source: "demo", status: "confirmed" })], context({ demoAllowed: true }));
-    expect(accepted[0].event).toMatchObject({ source: "demo", status: "unverified" });
+    expect(asUnverified(accepted[0].event)).toMatchObject({ source: "demo", status: "unverified" });
   });
 
   it("is the same for every phone and every repeat", () => {
-    const claim = item("a", { source: "official", confidence: 1, expiresAt: "2099-01-01T00:00:00Z", description: "  Закрыто\n‮ " });
+    const claim = item("a", { confidence: 1, description: "  Закрыто\n‮ " });
     const once = acceptIncoming([claim], context()).accepted;
     const twice = acceptIncoming([{ ...once[0], hops: claim.hops }], context()).accepted;
     expect(twice).toEqual(once);
@@ -140,20 +162,26 @@ describe("outgoing events", () => {
       report("f", false, CONFIRM, SEND, { type: "refused", reason: "conflict", message: "" }, { type: "edit", newId: uuid("0") }),
     ];
     expect(states.map((r) => r.state)).toEqual(["draft", "queued", "sending", "synced", "needs_confirmation", "draft"]);
-    expect(ownEvents(states).map((i) => i.event.id)).toEqual(["b", "c", "d"].flatMap((l) => [`${uuid(l)}:0`, `${uuid(l)}:1`]));
+    expect(ownEvents(states).map((event) => event.id)).toEqual(["b", "c", "d"].flatMap((l) => [`${uuid(l)}:0`, `${uuid(l)}:1`]));
   });
 
-  it("are unverified, have a stable id and no hops", () => {
+  it("are unverified and have a stable id", () => {
     const queued = report("b", false, CONFIRM);
     const [first] = ownEvents([queued]);
-    expect(first).toMatchObject({ hops: 0, publicKey: "", signature: "", polarity: "present" });
-    expect(first.event).toMatchObject({ id: `${uuid("b")}:0`, status: "unverified", source: "community", confidence: 0.4, waitMinutes: 40, observedAt: "2026-11-26T06:30:15Z" });
-    expect(TravelEventSchema.safeParse(first.event).success).toBe(true);
+    expect(first).toMatchObject({ id: `${uuid("b")}:0`, status: "unverified", source: "community", confidence: 0.4, waitMinutes: 40, observedAt: "2026-11-26T06:30:15Z" });
+    expect(TravelEventSchema.safeParse(first).success).toBe(true);
     expect(ownEvents([report("b", false, CONFIRM, SEND)])).toEqual(ownEvents([queued]));
   });
 
+  it("are signed by this phone with no hops", async () => {
+    const [first] = await signOwn(ownEvents([report("b", false, CONFIRM)]), await PAIR);
+    expect(first).toMatchObject({ hops: 0, polarity: "present" });
+    expect(await verifySignedEvent(first)).toBe(true);
+    expect(await verifySignedEvent({ ...first, event: { ...first.event, description: "Другое" } })).toBe(false);
+  });
+
   it("of a rehearsal are demo events", () => {
-    expect(ownEvents([report("b", true, CONFIRM)]).map((i) => i.event.source)).toEqual(["demo", "demo"]);
+    expect(ownEvents([report("b", true, CONFIRM)]).map((event) => event.source)).toEqual(["demo", "demo"]);
   });
 
   it("never mix demo and real", () => {
@@ -174,7 +202,7 @@ describe("outgoing events", () => {
   });
 
   it("fit into one transfer, and the rest is counted", async () => {
-    const events = Array.from({ length: MAX_EVENTS + 3 }, (_, i) => item(`e${i}`));
+    const events = await signed(Array.from({ length: MAX_EVENTS + 3 }, (_, i) => item(`e${i}`)));
     const transfer = await prepareTransfer(codec, events);
     expect(transfer.sent).toHaveLength(MAX_EVENTS);
     expect(transfer.omitted).toBe(3);
@@ -207,7 +235,7 @@ describe("outgoing events", () => {
 
 describe("received events", () => {
   const setup = (initial: SignedEvent[] = []) => {
-    const store = createTemporaryMemoryEventStore(initial);
+    const store = memoryStore(initial);
     return { store, state: createRelayState(codec, store) };
   };
 
@@ -231,7 +259,7 @@ describe("received events", () => {
 
   it("go through three phones with a growing number of hops", async () => {
     const phones = [setup().state, setup().state, setup().state];
-    let outgoing = [unsigned(item("a").event)];
+    let outgoing = await signed([item("a")]);
     const hops: number[] = [];
     for (const phone of phones) {
       const decoder = codec.createRelayDecoder();

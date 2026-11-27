@@ -115,15 +115,15 @@ describe("reports and the real server code", () => {
     expect(report(second)).toMatchObject({ state: "queued", issue: "rate_limited" });
   });
 
-  it("KNOWN until N1: without the cookie a repeated send is a conflict, and the person decides", async () => {
+  it("without the cookie, as from the APK, a lost answer is sent again in the same session and not doubled", async () => {
     const { queue, send, report, live, world, settle } = setup({ keepsCookie: false });
     await queue.start();
     world.loseAnswers = 1;
     const id = await send();
     await queue.retryNow(id);
     await settle();
-    expect(world.statuses).toEqual([201, 409]);
-    expect(report(id)).toMatchObject({ state: "needs_confirmation", issue: "conflict" });
+    expect(world.statuses).toEqual([201, 200]);
+    expect(report(id)?.state).toBe("synced");
     expect(await live()).toHaveLength(2);
   });
 

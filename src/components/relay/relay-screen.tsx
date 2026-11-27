@@ -27,8 +27,8 @@ export function RelayScreen() {
     <Page title={t.title}>
       <p className="max-w-prose leading-relaxed text-mute">{t.intro}</p>
       <div className="mt-5 max-w-prose space-y-1 border-l-2 border-warn pl-3 text-sm">
-        <p className="font-medium">{t.unsignedTitle}</p>
-        <p>{t.unsignedText}</p>
+        <p className="font-medium">{t.trustTitle}</p>
+        <p>{t.trustText}</p>
         {view.persistent ? null : <p className="text-mute">{t.memoryNote}</p>}
       </div>
 

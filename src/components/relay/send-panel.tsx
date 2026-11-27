@@ -1,21 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { DEMO_MODE } from "@/components/report/demo-mode";
 import { newUuid } from "@/components/report/new-uuid";
 import type { QueuedReport } from "@/components/report/report-state";
 import { communityEvent } from "@/domain/events";
-import type { RegionPack } from "@/domain/types";
+import type { RegionPack, TravelEvent } from "@/domain/types";
 import type { RelayText } from "@/i18n/relay";
 import { ChoiceGroup } from "./choice-group";
 import { EventItem } from "./event-item";
-import { ownEvents, prepareTransfer, selectOutgoing, unsigned, type Transfer } from "./outgoing";
+import { signOwn } from "./device-key";
+import { ownEvents, prepareTransfer, selectOutgoing, type Transfer } from "./outgoing";
 import { QrPlayer } from "./qr-player";
-import { relay, RelayError } from "./relay";
+import { relay, RelayError, type SignedEvent } from "./relay";
 import type { RelayView } from "./relay-state";
 import { relayState } from "./relay-store";
+import { canRelay } from "./signed-relay";
 
 type SendPanelProps = { t: RelayText; reports: readonly QueuedReport[]; view: RelayView; pack: RegionPack | null; now: number };
 
@@ -30,7 +32,8 @@ export function SendPanel({ t, reports, view, pack, now }: SendPanelProps) {
 
   const demo = DEMO_MODE && group === "demo";
   const received = demo ? view.demo : view.received;
-  const events = now === 0 ? [] : selectOutgoing(relay, ownEvents(reports), received, new Date(now).toISOString(), demo);
+  const own = useSigned(reports);
+  const events = now === 0 || own === null ? [] : selectOutgoing(relay, own, received, new Date(now).toISOString(), demo);
 
   const show = async () => {
     setPreparing(true);
@@ -55,7 +58,9 @@ export function SendPanel({ t, reports, view, pack, now }: SendPanelProps) {
       reportedAt: at,
       now: at,
     });
-    relayState.addDemo(unsigned({ ...event, source: "demo" }), at).catch(() => setError("store"));
+    signOwn([{ ...event, source: "demo" }])
+      .then(([signed]) => (signed ? relayState.addDemo(signed, at) : Promise.reject(new Error("unsigned"))))
+      .catch(() => setError(canRelay() ? "store" : "unsupported"));
   };
 
   return (
@@ -122,11 +127,26 @@ export function SendPanel({ t, reports, view, pack, now }: SendPanelProps) {
           <p className="max-w-prose text-sm text-mute">{t.sendWhat}</p>
           <ul className="mt-3 divide-y divide-line border-y border-line">
             {(shown?.transfer.sent ?? events).map((item) => (
-              <EventItem key={item.event.id} t={t} item={item} pack={pack} now={now} />
+              <EventItem key={`${item.event.id}|${item.publicKey}`} t={t} item={item} pack={pack} now={now} />
             ))}
           </ul>
         </div>
       ) : null}
     </section>
   );
+}
+
+/** Own events signed with this phone's key; null while signing. Without signatures nothing of its own is sent. */
+function useSigned(reports: readonly QueuedReport[]): SignedEvent[] | null {
+  const drafts = useMemo(() => ownEvents(reports), [reports]);
+  const [signed, setSigned] = useState<{ drafts: readonly TravelEvent[]; events: SignedEvent[] } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const done = (events: SignedEvent[]) => live && setSigned({ drafts, events });
+    (canRelay() ? signOwn(drafts) : Promise.resolve([])).then(done, () => done([]));
+    return () => {
+      live = false;
+    };
+  }, [drafts]);
+  return signed?.drafts === drafts ? signed.events : null;
 }

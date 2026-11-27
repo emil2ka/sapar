@@ -1,10 +1,8 @@
 /**
- * Rules for events that came from another phone. Without signatures anyone can write anything, so an
- * incoming event can only be a short-lived unverified warning: it cannot be official, confirmed, more
- * certain than one traveler's report, or live longer than its type does. Pure.
- *
- * N7 (B): a signed event cannot be changed. Keep the original for passing on and apply `asUnverified`
- * to what the app shows and plans with.
+ * Rules for events that came from another phone. A signature says which phone wrote an event, not that
+ * it is true, so an incoming event can only be a short-lived unverified warning. The relay format already
+ * drops official and confirmed ones. A signed event cannot be changed: the original is kept for passing on,
+ * one that claims to live longer than its type does is refused, and the app shows `asUnverified` of it. Pure.
  */
 import { COMMUNITY_CONFIDENCE, EVENT_TTL_MINUTES } from "@/domain/events";
 import type { TravelEvent } from "@/domain/types";
@@ -48,8 +46,9 @@ function acceptOne(item: SignedEvent, { now, ownIds, known, demoAllowed }: Incom
   if (item.event.status === "expired") return "expired";
   const event = asUnverified(item.event);
   if (event.description === "") return "empty_text";
+  if (event.expiresAt !== item.event.expiresAt) return "bad_time";
   if (Date.parse(event.expiresAt) <= nowMs) return "expired";
-  return { event, polarity: item.polarity, publicKey: "", signature: "", hops: item.hops + 1 };
+  return { ...item, hops: item.hops + 1 };
 }
 
 function isKnownPlace({ poiId, edgeId }: TravelEvent, known: IncomingContext["known"]): boolean {
