@@ -56,3 +56,6 @@ __pycache__/
 
 # APK and IPA copied in only for a website deploy (README, «Выложить сайт»)
 /public/files/
+
+# On-device model for the iOS app, made by ml/export_web.py (hundreds of MB, not in git)
+/ml/web-model/

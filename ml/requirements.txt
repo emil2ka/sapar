@@ -8,3 +8,9 @@ accelerate
 peft
 sentencepiece
 protobuf
+
+# Export for the iPhone app (ml/export_web.py): ONNX with a KV cache, 4-bit weights
+optimum-onnx
+onnx
+onnx-ir
+onnxruntime

@@ -55,6 +55,14 @@ npx cap open ios
 
 В Xcode: слева проект App → вкладка Signing & Capabilities → Team: ваш Apple ID (Add Account…). Если Xcode пишет, что идентификатор занят, поменяйте Bundle Identifier, например на `kz.sapar.app.ivan`. Сверху выберите подключённый iPhone и нажмите ▶. Дальше пункты 3 и 4 из способа с IPA.
 
+**Офлайн-ИИ на iPhone.** Модель (дообученная Gemma 3 270M Нурлыжана) работает внутри приложения на WebGPU, нужна iOS 26 или новее. В git её нет, перед `npm run ios:sync` её собирают из адаптера `ml/models/gemma270-sapar-lora` (Python 3.11+ с пакетами из `ml/requirements.txt`, `optimum-onnx`, `onnx-ir`):
+
+```bash
+python ml/export_web.py
+```
+
+Получится папка `ml/web-model` (около 300 МБ), `ios:sync` положит её в приложение. Без неё приложение собирается без модели и честно пишет об этом на экране «Офлайн и ИИ».
+
 ### Компьютер
 
 Откройте сайт. Вид телефона: <https://saparhack.vercel.app/phone>.

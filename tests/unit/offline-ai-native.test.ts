@@ -26,9 +26,10 @@ describe("offline AI over the Android plugin", () => {
   });
 
   it("reports the plugin status and says the device is the reason when the phone is refused", async () => {
-    expect(await onAndroid(fakePlugin()).status()).toEqual({ state: "ready", ramMb: 6000, freeMb: 2500 });
+    // The plugin cannot download yet, so the model only comes with the build: no download button.
+    expect(await onAndroid(fakePlugin()).status()).toEqual({ state: "ready", ramMb: 6000, freeMb: 2500, delivery: "bundled" });
     const refused = fakePlugin({ status: async () => ({ state: "unsupported", ramMb: 3000, freeMb: 900 }) });
-    expect(await onAndroid(refused).status()).toEqual({ state: "unsupported", ramMb: 3000, freeMb: 900, reason: "device" });
+    expect(await onAndroid(refused).status()).toEqual({ state: "unsupported", ramMb: 3000, freeMb: 900, delivery: "bundled", reason: "device" });
   });
 
   it("loads the plugin once", async () => {

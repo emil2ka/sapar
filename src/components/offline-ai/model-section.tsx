@@ -62,10 +62,9 @@ function ModelState({ t, view }: { t: OfflineAiText; view: OfflineAiView }) {
 
 function factRows(status: OfflineAiStatus, t: OfflineAiText): (readonly [string, string])[] {
   const rows: (readonly [string, string])[] = [[t.aiState, stateLabel(status.state, t)]];
-  // A website cannot measure the phone, and two lines of "unknown" help nobody.
-  if (status.state === "unsupported" && status.ramMb === null && status.freeMb === null) return rows;
-  rows.push([t.ram, status.ramMb === null ? t.unknown : formatMegabytes(status.ramMb)]);
-  rows.push([t.free, status.freeMb === null ? t.unknown : formatMegabytes(status.freeMb)]);
+  // Only what was measured: a website or the web engine cannot see the phone's memory.
+  if (status.ramMb !== null) rows.push([t.ram, formatMegabytes(status.ramMb)]);
+  if (status.freeMb !== null) rows.push([t.free, formatMegabytes(status.freeMb)]);
   if (status.state !== "unsupported") rows.push([t.size, t.sizeExpected(formatMegabytes(EXPECTED_MODEL_MB))]);
   return rows;
 }
@@ -91,6 +90,8 @@ function reasonText(reason: UnsupportedReason | undefined, t: OfflineAiText): st
       return t.reasonPlugin;
     case "device":
       return t.reasonDevice;
+    case "webgpu":
+      return t.reasonWebGpu;
     case undefined:
       return t.reasonUnknown;
   }
@@ -104,10 +105,11 @@ function statusLine(view: OfflineAiView, status: OfflineAiStatus, t: OfflineAiTe
     case "unsupported":
       return reasonText(status.reason, t);
     case "ready":
-      return t.readyHint;
+      return status.delivery === "bundled" ? t.readyBundled : t.readyHint;
     case "failed":
-      return t.errorDownload;
+      return status.delivery === "bundled" ? t.errorLoad : t.errorDownload;
     case "absent":
+      return status.delivery === "bundled" ? t.notBundled : null;
     case "downloading":
       return null;
   }
@@ -116,6 +118,8 @@ function statusLine(view: OfflineAiView, status: OfflineAiStatus, t: OfflineAiTe
 function Actions({ t, view, status }: { t: OfflineAiText; view: OfflineAiView; status: OfflineAiStatus }) {
   const loading = view.progress !== null || status.state === "downloading";
   if (loading) return <Progress t={t} progress={view.progress} />;
+  // A model that only comes inside the app has nothing to download or delete here.
+  if (status.delivery === "bundled") return null;
 
   const remove = (
     <ConfirmAction
@@ -139,7 +143,6 @@ function Actions({ t, view, status }: { t: OfflineAiText; view: OfflineAiView; s
             {status.state === "failed" ? remove : null}
           </div>
           <p className="text-sm text-mute">{t.downloadHint}</p>
-          {status.freeMb !== null && status.freeMb < EXPECTED_MODEL_MB * 1.2 ? <p className="text-sm text-warn">{t.lowSpace}</p> : null}
         </div>
       );
     case "ready":

@@ -55,7 +55,9 @@ export function createDeviceOfflineAi(
       const found = await target();
       if ("reason" in found) return { state: "unsupported", ramMb: null, freeMb: null, reason: found.reason };
       const { state, ramMb, freeMb } = await found.plugin.status();
-      return { state, ramMb, freeMb, ...(state === "unsupported" ? { reason: "device" as const } : {}) };
+      // The plugin cannot download yet (N6: "download is not implemented yet"): the model only comes with
+      // `adb push`, so the screen must not offer a button that always fails. Drop this once it can.
+      return { state, ramMb, freeMb, delivery: "bundled" as const, ...(state === "unsupported" ? { reason: "device" as const } : {}) };
     },
     /** The plugin rejects until the real download (with SHA-256 and progress) lands in N6. */
     download: async () => (await plugin()).download(),
